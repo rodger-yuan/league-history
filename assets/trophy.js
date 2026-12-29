@@ -1,5 +1,6 @@
 // A 3D league trophy: a gold football carrying a portrait medallion, standing
-// on a five-sided base with one engraved plate per champion, five to a layer.
+// on a five-sided base. Each side is a column of five plates, newest champion
+// at the top; the next five years are on the next side round.
 // Drag to turn it; click a plate to open that season.
 //
 // Loaded on demand (it pulls in three.js), and only draws a frame when
@@ -9,6 +10,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "./vendor/RoomEnvironment.js";
 
 const FACES = 5;
+const ROWS = 5;
 const PLATE_W = 1.34;
 const PLATE_H = 0.6;
 const PLATE_PX = 800;
@@ -405,8 +407,10 @@ function buildTrophy({ name, champions, portrait: portraitKind }) {
   const ebony = new THREE.MeshPhysicalMaterial({ color: 0x0d0b0a, metalness: 0.1, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 });
   const plateMat = (map) => new THREE.MeshStandardMaterial({ map, metalness: 0.55, roughness: 0.42 });
 
-  // Champions run oldest to newest: five to a layer, new layers added below.
-  const rows = Math.max(1, Math.ceil(champions.length / FACES));
+  // Champions arrive newest first. Each side holds a column of ROWS plates,
+  // newest at the top, and the next ROWS years continue on the next side.
+  // Plates without a champion yet are left blank.
+  const rows = ROWS;
   const rowH = PLATE_H + 0.14;
   const plates = [];
   const baseR = 1.62;
@@ -427,7 +431,7 @@ function buildTrophy({ name, champions, portrait: portraitKind }) {
   const plateGeo = new THREE.PlaneGeometry(PLATE_W, PLATE_H);
   for (let row = 0; row < rows; row++) {
     for (let face = 0; face < FACES; face++) {
-      const index = row * FACES + face;
+      const index = face * ROWS + row;
       const entry = champions[index] || null;
       const plate = new THREE.Mesh(plateGeo, plateMat(platePlate(entry)));
       if (entry) {
@@ -566,7 +570,7 @@ export function mountTrophy(stage, { name, champions, portrait, reduceMotion = f
   let dragging = false;
   let velocity = 0;
   // Start with the newest champion's plate facing the viewer.
-  const home = -(((Math.max(champions.length, 1) - 1) % FACES) * STEP);
+  const home = 0; // the side with the newest champions
   let angle = home;
   let pitch = 0;
   let goal = null; // angle being eased toward, or null

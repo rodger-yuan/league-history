@@ -258,9 +258,9 @@ const ordinal = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 <
 const PER_LAYER = 5;
 
 function renderTrophy(league, decided, fallback) {
-  // Oldest first: that is the order the plates go round the base.
+  // Newest first: each side of the base is a column of five, newest on top.
   const champions = [...decided]
-    .sort((a, b) => a.year - b.year)
+    .sort((a, b) => b.year - a.year)
     .map(championEntry)
     .map((c) => ({ ...c, titleLabel: c.badge }));
   const stage = h("div", { class: "trophy-stage", "aria-hidden": "true" }, h("div", { class: "trophy-loading" }));
@@ -274,7 +274,7 @@ function renderTrophy(league, decided, fallback) {
   // The caption names whoever is on the plates facing the viewer, and is the
   // keyboard and screen-reader way into each season's details.
   const show = (face) => {
-    const onFace = champions.filter((_, i) => i % PER_LAYER === face);
+    const onFace = champions.filter((_, i) => Math.floor(i / PER_LAYER) === face);
     caption.replaceChildren(
       ...(onFace.length
         ? onFace.map((c) => {
@@ -291,7 +291,7 @@ function renderTrophy(league, decided, fallback) {
         : [h("span", { class: "empty" }, "Awaiting a champion")]),
     );
   };
-  show((champions.length - 1) % PER_LAYER);
+  show(0);
 
   const section = h(
     "div",
