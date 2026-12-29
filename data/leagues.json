@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:38:37.430Z",
+ "generatedAt": "2026-12-29T17:39:12.382Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -419,7 +419,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:38:36.159Z"
+   "updatedAt": "2026-12-29T17:39:11.761Z"
   },
   {
    "key": "beat-boys",
@@ -4664,39 +4664,39 @@
     ],
     "leastSeasonPoints": [
      {
-      "year": 2015,
-      "owner": "Eric",
-      "record": "2-11",
-      "points": 940.12,
-      "perGame": 72.32
-     },
-     {
-      "year": 2014,
-      "owner": "Jimmy",
-      "record": "2-11",
-      "points": 963.82,
-      "perGame": 74.14
-     },
-     {
-      "year": 2016,
-      "owner": "Paul",
-      "record": "3-10",
-      "points": 978.54,
-      "perGame": 75.27
-     },
-     {
-      "year": 2017,
+      "year": 2026,
       "owner": "Matt B",
-      "record": "6-7",
-      "points": 979.62,
-      "perGame": 75.36
+      "record": "1-13",
+      "points": 1242.3,
+      "perGame": 88.74
      },
      {
-      "year": 2017,
-      "owner": "Josh",
-      "record": "4-9",
-      "points": 984.72,
-      "perGame": 75.75
+      "year": 2019,
+      "owner": "John",
+      "record": "5-8",
+      "points": 1212.44,
+      "perGame": 93.26
+     },
+     {
+      "year": 2022,
+      "owner": "Zeke",
+      "record": "3-11",
+      "points": 1345.1,
+      "perGame": 96.08
+     },
+     {
+      "year": 2026,
+      "owner": "Songwen",
+      "record": "3-11",
+      "points": 1370.5,
+      "perGame": 97.89
+     },
+     {
+      "year": 2022,
+      "owner": "Eric",
+      "record": "5-9",
+      "points": 1381.4,
+      "perGame": 98.67
      }
     ],
     "mostWeekPoints": [
@@ -4743,44 +4743,44 @@
     ],
     "leastWeekPoints": [
      {
-      "year": 2014,
-      "week": 11,
-      "owner": "Matt B",
-      "points": 32.6,
-      "opponent": "Reese",
-      "oppPoints": 104.34
+      "year": 2026,
+      "week": 13,
+      "owner": "Songwen",
+      "points": 49.4,
+      "opponent": "Cole",
+      "oppPoints": 136.7
      },
      {
-      "year": 2015,
-      "week": 8,
-      "owner": "Eric",
-      "points": 34.5,
+      "year": 2019,
+      "week": 13,
+      "owner": "John",
+      "points": 51.12,
       "opponent": "Josh",
-      "oppPoints": 103.04
+      "oppPoints": 82.72
      },
      {
-      "year": 2014,
-      "week": 10,
+      "year": 2025,
+      "week": 7,
+      "owner": "Reese",
+      "points": 51.4,
+      "opponent": "Jimmy",
+      "oppPoints": 77.2
+     },
+     {
+      "year": 2021,
+      "week": 8,
+      "owner": "Peter",
+      "points": 54.1,
+      "opponent": "Jimmy",
+      "oppPoints": 77
+     },
+     {
+      "year": 2025,
+      "week": 13,
       "owner": "Matt B",
-      "points": 36.42,
-      "opponent": "Gregory",
-      "oppPoints": 100.16
-     },
-     {
-      "year": 2017,
-      "week": 9,
-      "owner": "Josh",
-      "points": 37.6,
-      "opponent": "Billy",
-      "oppPoints": 76.34
-     },
-     {
-      "year": 2016,
-      "week": 3,
-      "owner": "Zeke",
-      "points": 37.98,
-      "opponent": "Songwen",
-      "oppPoints": 126.3
+      "points": 55.8,
+      "opponent": "John",
+      "oppPoints": 111.3
      }
     ]
    },

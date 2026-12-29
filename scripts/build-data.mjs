@@ -161,6 +161,8 @@ function summarize(seasons, cfg = {}) {
 
   const top = (rows, cmp) => [...rows].sort(cmp).slice(0, TOP_N);
   const strip = ({ pct, ...r }) => r;
+  // Low-scoring records can be limited to seasons since a scoring change (lowScoringFrom).
+  const lowOk = (r) => r.year >= (cfg.lowScoringFrom || 0);
   return {
     seasons: seasons.map((s) => s.year).sort(),
     // Everyone in the league as of its latest season, so the boards can show
@@ -174,9 +176,9 @@ function summarize(seasons, cfg = {}) {
       worstRecord: top(seasonRows, (a, b) => a.pct - b.pct || a.points - b.points).map(strip),
       // Ranked by the weekly average, so seasons of different lengths compare fairly.
       mostSeasonPoints: top(seasonRows, (a, b) => b.perGame - a.perGame).map(strip),
-      leastSeasonPoints: top(seasonRows, (a, b) => a.perGame - b.perGame).map(strip),
+      leastSeasonPoints: top(seasonRows.filter(lowOk), (a, b) => a.perGame - b.perGame).map(strip),
       mostWeekPoints: top(weekRows, (a, b) => b.points - a.points),
-      leastWeekPoints: top(weekRows, (a, b) => a.points - b.points),
+      leastWeekPoints: top(weekRows.filter(lowOk), (a, b) => a.points - b.points),
     },
   };
 }
