@@ -10,7 +10,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
 http
   .createServer(async (req, res) => {
     let p = decodeURIComponent(req.url.split("?")[0]);
-    if (p === "/") p = "/index.html";
+    if (p.endsWith("/")) p += "index.html";
     const file = join(root, normalize(p).replace(/^(\.\.[/\\])+/, ""));
     try {
       const data = await readFile(file);

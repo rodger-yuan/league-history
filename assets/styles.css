@@ -1993,3 +1993,8 @@ dl {
 .panel:focus-visible {
   outline: none;
 }
+
+/* League-specific pages hide the switcher when there is only one league. */
+.tabs-wrap[hidden] {
+  display: none;
+}

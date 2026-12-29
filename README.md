@@ -56,3 +56,7 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 ## Trade King
 
 `"tradeKing": { "from": 2016 }` on an ESPN league adds a board under the Sackos for whoever completed the most trades each season (ESPN's per-team trade count), shared when tied.
+
+## League-specific pages
+
+`boston/` shows only Big Tone's (no switcher) and `san-diego/` shows only the two Beat Boys leagues. Each is a copy of `index.html` with `data-only="<league keys>"` on `<html>` and `../` asset paths, so a change to `index.html` needs repeating in both. All league data is still in the one public `data/leagues.json`; the pages only choose what to show.

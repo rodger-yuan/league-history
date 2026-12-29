@@ -834,7 +834,7 @@ function select(index, { focus = false, push = true, animate = true } = {}) {
       t.tabIndex = i === index ? 0 : -1;
     });
     panels.forEach((p, i) => (p.hidden = i !== index));
-    const [a, b] = ACCENTS[index % ACCENTS.length];
+    const [a, b] = ACCENTS[leagues[index].accent % ACCENTS.length];
     root.style.setProperty("--accent", a);
     root.style.setProperty("--accent-2", b);
     movePill();
@@ -883,7 +883,7 @@ new ResizeObserver(movePill).observe(tablist);
 async function boot() {
   let data;
   try {
-    const res = await fetch("data/leagues.json", { cache: "no-cache" });
+    const res = await fetch(new URL("../data/leagues.json", import.meta.url), { cache: "no-cache" });
     if (!res.ok) throw new Error(res.status);
     data = await res.json();
   } catch {
@@ -893,7 +893,11 @@ async function boot() {
     return;
   }
 
-  leagues = data.leagues;
+  // A page can show just some leagues: <html data-only="key,key">. Each keeps
+  // the colour it has on the main page; a single league needs no switcher.
+  const only = document.documentElement.dataset.only?.split(",").filter(Boolean);
+  leagues = data.leagues.map((l, i) => ({ ...l, accent: i })).filter((l) => !only?.length || only.includes(l.key));
+  if (leagues.length < 2) document.querySelector(".tabs-wrap").hidden = true;
   leagues.forEach((league, i) => {
     const tab = h(
       "button",
@@ -905,7 +909,7 @@ async function boot() {
         "aria-controls": `panel-${league.key}`,
         "aria-selected": "false",
         tabindex: "-1",
-        style: `--tab-accent:${ACCENTS[i % ACCENTS.length][0]}`,
+        style: `--tab-accent:${ACCENTS[league.accent % ACCENTS.length][0]}`,
       },
       h("span", { class: "dot", "aria-hidden": "true" }),
       league.name,
