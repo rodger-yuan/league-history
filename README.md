@@ -12,7 +12,7 @@ Champions and all-time records for three fantasy football leagues: one on Sleepe
 
 Records count regular-season games only.
 
-The Sacko (last place) is decided differently by platform: on Sleeper it is the team that loses the losers bracket (the bracket is a toilet bowl, so the loser of each game moves on and the loser of its final is the Sacko); on ESPN it is the team with the fewest regular-season points.
+The Sacko (last place) is decided differently by platform: on Sleeper it is the team that loses the losers bracket (the bracket is a toilet bowl, so the loser of each game moves on and the loser of its final is the Sacko); on ESPN it is the team with the worst regular-season record, with fewest points scored as the tiebreaker.
 
 The site shows manager names, not team names. Each league's `managers` list in `leagues.config.json` maps a manager's ESPN or Sleeper id to the name to display; edit a name there and rebuild. `firstSeason` leaves earlier years in the archive but out of the site.
 

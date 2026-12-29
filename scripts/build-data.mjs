@@ -623,9 +623,10 @@ function espnToSeason(d, year, cfg = {}) {
   const ranked = list.some((t) => t.finalRank > 0);
   const complete = ranked && anyUndecided === 0;
   const regularDone = regularUndecided === 0 && list.some((t) => t.wins + t.losses + t.ties > 0);
-  // The Sacko: fewest points over the regular season.
+  // The Sacko: worst regular-season record, with fewest points as the tiebreaker.
   const played = list.filter((t) => t.wins + t.losses + t.ties > 0);
-  const sacko = regularDone && played.length ? played.reduce((a, b) => (b.points < a.points ? b : a)).id : null;
+  const pct = (t) => (t.wins + t.ties / 2) / (t.wins + t.losses + t.ties);
+  const sacko = regularDone && played.length ? [...played].sort((a, b) => pct(a) - pct(b) || a.points - b.points)[0].id : null;
   const champion = complete ? list.find((t) => t.finalRank === 1)?.id ?? null : null;
   const details = {};
   const shared = list.filter((t) => (cfg.coChampions?.[year] || []).includes(t.owner)).map((t) => t.id);
