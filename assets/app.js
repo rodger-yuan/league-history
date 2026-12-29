@@ -163,6 +163,7 @@ function renderPanel(league, index) {
     h("div", { class: "section-head reveal" }, h("h2", {}, "League records"), h("p", {}, "All-time")),
     renderTally(league, "Championships", decided.flatMap(championEntries), "trophy", ["title", "titles"]),
     renderTally(league, "Sackos", (league.sackos || []).map(sackoEntry), "poop", ["sacko", "sackos"]),
+    renderTally(league, "Trade King", league.tradeKings || [], "handshake", ["year", "years"]),
     RECORD_ROWS.map((row) =>
       h(
         "div",
@@ -195,12 +196,14 @@ function renderTally(league, label, entries, kind, [one, many]) {
     "div",
     { class: `tally-row is-${kind}` },
     h("h3", { class: "row-label reveal" }, label),
-    h(
-      "p",
-      { class: "tally-hint reveal", "aria-hidden": "true" },
-      h("span", { class: "tap-dot" }),
-      kind === "trophy" ? "Click a trophy for that season's stats" : "Click a poop for that season's stats",
-    ),
+    kind === "handshake"
+      ? h("p", { class: "tally-hint reveal" }, "Most trades completed in a season")
+      : h(
+          "p",
+          { class: "tally-hint reveal", "aria-hidden": "true" },
+          h("span", { class: "tap-dot" }),
+          kind === "trophy" ? "Click a trophy for that season's stats" : "Click a poop for that season's stats",
+        ),
     h(
       "ul",
       { class: "tally reveal" },
@@ -212,6 +215,15 @@ function renderTally(league, label, entries, kind, [one, many]) {
             "div",
             { class: "tokens" },
             r.list.map((e) => {
+              // Trade King tokens are a plain badge, not a button.
+              if (kind === "handshake")
+                return h(
+                  "span",
+                  { class: "token is-static", style: `--i:${Math.min(n++, 24)}` },
+                  h("span", { class: "poop", "aria-hidden": "true" }, "🤝"),
+                  h("small", {}, e.year),
+                  h("small", { class: "token-count" }, `${e.trades} trades`),
+                );
               const btn = h(
                 "button",
                 {

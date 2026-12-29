@@ -146,12 +146,26 @@ function summarize(seasons, cfg = {}) {
     x.number = sackoCount.get(x.owner);
   }
 
+  // Trade King: most trades completed in a season, shared when tied. Only for
+  // leagues that ask for it, from the first year they name.
+  const tradeKings = [];
+  if (cfg.tradeKing) {
+    for (const s of seasons) {
+      if (s.year < (cfg.tradeKing.from || 0) || !s.regularSeasonComplete) continue;
+      const most = Math.max(0, ...s.teams.map((t) => t.trades || 0));
+      if (!most) continue;
+      for (const t of s.teams) if (t.trades === most) tradeKings.push({ year: s.year, owner: t.owner || t.team, trades: most });
+    }
+    tradeKings.sort((a, b) => b.year - a.year);
+  }
+
   const top = (rows, cmp) => [...rows].sort(cmp).slice(0, TOP_N);
   const strip = ({ pct, ...r }) => r;
   return {
     seasons: seasons.map((s) => s.year).sort(),
     champions: champions.sort((a, b) => b.year - a.year),
     sackos,
+    ...(cfg.tradeKing ? { tradeKings } : {}),
     records: {
       bestRecord: top(seasonRows, (a, b) => b.pct - a.pct || b.points - a.points).map(strip),
       worstRecord: top(seasonRows, (a, b) => a.pct - b.pct || a.points - b.points).map(strip),
@@ -575,6 +589,7 @@ function espnToSeason(d, year, cfg = {}) {
         ties: 0,
         points: 0,
         finalRank: t.rankCalculatedFinal || 0,
+        trades: t.transactionCounter?.trades ?? null,
       },
     ]),
   );

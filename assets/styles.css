@@ -1409,3 +1409,25 @@ dl {
   color: var(--muted);
   font-size: 0.92rem;
 }
+
+/* Trade King badges: same shape as the other tokens, but not clickable. */
+.token.is-static {
+  width: 50px;
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  cursor: default;
+}
+.tally.in .token.is-static:hover {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.token .token-count {
+  color: var(--gold);
+  font-size: 0.6rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}

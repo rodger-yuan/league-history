@@ -52,3 +52,7 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 ## Co-champions
 
 `"coChampions": { "2022": ["Josh"] }` on a league gives that manager a share of that year's title alongside ESPN's champion. A co-champion is marked with an asterisk on the plate, the Championships board and the popup.
+
+## Trade King
+
+`"tradeKing": { "from": 2016 }` on an ESPN league adds a board under the Sackos for whoever completed the most trades each season (ESPN's per-team trade count), shared when tied.

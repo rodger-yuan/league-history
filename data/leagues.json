@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:17:10.866Z",
+ "generatedAt": "2026-12-29T17:23:06.664Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -407,7 +407,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:17:10.164Z"
+   "updatedAt": "2026-12-29T17:23:05.956Z"
   },
   {
    "key": "beat-boys",
@@ -2367,7 +2367,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:15:29.587Z"
+   "updatedAt": "2026-12-29T17:23:06.279Z"
   },
   {
    "key": "espn-806354",
@@ -4438,6 +4438,78 @@
      "number": 1
     }
    ],
+   "tradeKings": [
+    {
+     "year": 2026,
+     "owner": "Paul",
+     "trades": 6
+    },
+    {
+     "year": 2026,
+     "owner": "Rodger",
+     "trades": 6
+    },
+    {
+     "year": 2025,
+     "owner": "Paul",
+     "trades": 13
+    },
+    {
+     "year": 2024,
+     "owner": "Paul",
+     "trades": 14
+    },
+    {
+     "year": 2023,
+     "owner": "Paul",
+     "trades": 10
+    },
+    {
+     "year": 2022,
+     "owner": "Matt K",
+     "trades": 8
+    },
+    {
+     "year": 2022,
+     "owner": "Rodger",
+     "trades": 8
+    },
+    {
+     "year": 2021,
+     "owner": "Paul",
+     "trades": 8
+    },
+    {
+     "year": 2020,
+     "owner": "Rodger",
+     "trades": 8
+    },
+    {
+     "year": 2019,
+     "owner": "Rodger",
+     "trades": 13
+    },
+    {
+     "year": 2018,
+     "owner": "Rodger",
+     "trades": 7
+    },
+    {
+     "year": 2017,
+     "owner": "Rodger",
+     "trades": 8
+    },
+    {
+     "year": 2016,
+     "owner": "Peter",
+     "trades": 3
+    },
+    {
+     "year": 2016,
+     "owner": "Billy",
+     "trades": 3
+    }
+   ],
    "records": {
     "bestRecord": [
      {
@@ -4674,7 +4746,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:17:10.839Z"
+   "updatedAt": "2026-12-29T17:23:06.638Z"
   }
  ]
 }
