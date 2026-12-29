@@ -237,7 +237,7 @@ function renderTally(league, label, entries, kind, [one, many]) {
       "button",
       { class: "token", type: "button", style, "aria-label": `${r.owner}, ${e.year} ${e.kind}. Open season details` },
       kind === "trophy" ? svg(ICON.cup, "cup") : h("span", { class: "poop", "aria-hidden": "true" }, "💩"),
-      h("small", { class: kind === "trophy" ? "plaque" : "" }, e.year),
+      h("small", { class: "plaque" }, e.year),
       e.asterisk ? h("i", { class: "aster", "aria-hidden": "true" }, "*") : null,
     );
     btn.addEventListener("click", () => openSeason(league, e));
@@ -247,16 +247,19 @@ function renderTally(league, label, entries, kind, [one, many]) {
   const countText = (r) => {
     const count = r.list.length;
     if (count) return `${count} ${count === 1 ? one : many}`;
-    return kind === "trophy" ? "No titles yet" : kind === "poop" ? "Golden throne" : "Never Trade King";
+    return kind === "trophy" ? "No titles yet" : kind === "poop" ? "Never last" : "Never Trade King";
   };
 
-  // A glass-fronted cabinet: trophies (or handshakes) on lit shelves, the
-  // manager's name on a brass plate. Empty ones are dark and cobwebbed.
+  // A glass-fronted cabinet with the manager's name on a brass plate. It is
+  // one shelf high, or two columns' worth once there is a third thing to show.
+  // Sackos go in a rotting one; a manager with none keeps theirs spotless.
   const cabinet = (r) => {
     const count = r.list.length;
+    const rot = kind === "poop";
+    const state = rot ? (count ? " is-rot" : " is-clean") : count ? "" : " is-empty";
     return h(
       "div",
-      { class: `cab${count ? "" : " is-empty"}` },
+      { class: `cab${state}` },
       h("span", { class: "cab-crown", "aria-hidden": "true" }),
       h(
         "div",
@@ -264,35 +267,12 @@ function renderTally(league, label, entries, kind, [one, many]) {
         h("div", { class: "tokens" }, r.list.map((e) => token(r, e))),
         count
           ? null
-          : h("p", { class: "cab-void" }, h("span", { class: "cab-web", "aria-hidden": "true" }, "🕸️"), h("span", { class: "cab-tag" }, "Empty")),
+          : rot
+            ? h("p", { class: "cab-void" }, h("span", { class: "cab-sparkle", "aria-hidden": "true" }, "✨"))
+            : h("p", { class: "cab-void" }, h("span", { class: "cab-web", "aria-hidden": "true" }, "🕸️"), h("span", { class: "cab-tag" }, "Empty")),
+        rot && count ? h("span", { class: "cab-fly", "aria-hidden": "true" }, "🪰") : null,
       ),
       h("div", { class: "cab-plinth" }, h("span", { class: "cab-plate" }, r.owner)),
-    );
-  };
-
-  // A toilet holding the poops, dirtier with every Sacko; solid gold with none.
-  const toilet = (r) => {
-    const count = r.list.length;
-    return h(
-      "div",
-      { class: `loo${count ? "" : " is-gold"}`, "data-dirt": Math.min(count, 4) },
-      count ? null : h("span", { class: "loo-crown", "aria-hidden": "true" }, "👑"),
-      count >= 3 ? h("span", { class: "loo-fly", "aria-hidden": "true" }, "🪰") : null,
-      count >= 4 ? h("span", { class: "loo-fly two", "aria-hidden": "true" }, "🪰") : null,
-      count >= 4 ? h("span", { class: "loo-stink", "aria-hidden": "true" }, h("i"), h("i"), h("i")) : null,
-      h("span", { class: "loo-tank", "aria-hidden": "true" }, h("span", { class: "loo-handle" })),
-      h(
-        "div",
-        { class: "loo-seat" },
-        h(
-          "div",
-          { class: "loo-water" },
-          count ? h("div", { class: "tokens" }, r.list.map((e) => token(r, e))) : h("span", { class: "loo-shine", "aria-hidden": "true" }, "✨"),
-        ),
-      ),
-      h("span", { class: "loo-body", "aria-hidden": "true" }),
-      h("span", { class: "loo-foot", "aria-hidden": "true" }),
-      h("span", { class: "loo-floor", "aria-hidden": "true" }),
     );
   };
 
@@ -302,9 +282,9 @@ function renderTally(league, label, entries, kind, [one, many]) {
     ranked.map((r) =>
       h(
         "li",
-        {},
-        kind === "poop" ? toilet(r) : cabinet(r),
-        kind === "poop" ? h("p", { class: "tally-name" }, r.owner) : h("span", { class: "visually-hidden" }, r.owner),
+        { class: r.list.length > 2 ? "is-tall" : null },
+        cabinet(r),
+        h("span", { class: "visually-hidden" }, r.owner),
         h("p", { class: "tally-count" }, countText(r)),
       ),
     ),
@@ -382,10 +362,10 @@ const sackoEntry = (s) => ({
 });
 
 const ordinal = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : Math.min(n % 10, 4) % 4]}`;
-const PER_LAYER = 5;
+const PER_LAYER = 4;
 
 function renderTrophy(league, decided, fallback) {
-  // Newest first: each side of the base is a column of five, newest on top.
+  // Newest first: each side of the base is a column of four, newest on top.
   const champions = [...decided]
     .sort((a, b) => b.year - a.year)
     .map((c) => {
@@ -396,33 +376,18 @@ function renderTrophy(league, decided, fallback) {
         : { ...all[0], all };
     });
   const stage = h("div", { class: "trophy-stage", "aria-hidden": "true" }, h("div", { class: "trophy-loading" }));
-  const caption = h("div", { class: "trophy-caption", "aria-live": "polite" });
+  const caption = h("p", { class: "visually-hidden", "aria-live": "polite" });
   const arrow = (dir, label) =>
     h("button", { class: "trophy-arrow", type: "button", "aria-label": label, disabled: true }, svg(ICON.chevron, dir));
   const prev = arrow("left", "Turn the trophy left");
   const next = arrow("right", "Turn the trophy right");
   const open = (c) => openSeason(league, c);
 
-  // The caption names whoever is on the plates facing the viewer, and is the
-  // keyboard and screen-reader way into each season's details.
+  // Screen readers hear which seasons face the viewer; the plates themselves
+  // (and the boards below) open each season's details.
   const show = (face) => {
     const onFace = champions.filter((_, i) => Math.floor(i / PER_LAYER) === face);
-    caption.replaceChildren(
-      ...(onFace.length
-        ? onFace.flatMap((p) => p.all).map((c) => {
-            const btn = h(
-              "button",
-              { class: "trophy-pick", type: "button", "aria-label": `${c.year}, ${c.owner}, ${c.titleLabel}. Open season details` },
-              h("b", {}, c.year),
-              h("span", {}, c.owner, c.asterisk ? h("i", { class: "aster" }, "*") : null),
-              c.titleLabel ? h("small", {}, c.titleLabel) : null,
-              svg(ICON.chevron, "go"),
-            );
-            btn.addEventListener("click", () => open(c));
-            return btn;
-          })
-        : [h("span", { class: "empty" }, "Awaiting a champion")]),
-    );
+    caption.textContent = onFace.length ? onFace.map((c) => `${c.year} ${c.owner}`).join(", ") : "Awaiting a champion";
   };
   show(0);
 
@@ -432,13 +397,19 @@ function renderTrophy(league, decided, fallback) {
     h("p", { class: "hero-kicker" }, "The championship trophy"),
     h("h2", { class: "trophy-name" }, league.trophy.name),
     stage,
-    h("div", { class: "trophy-ctl" }, prev, caption, next),
+    caption,
     h(
-      "p",
-      { class: "trophy-hint", "aria-hidden": "true" },
-      h("span", { class: "tap-dot" }),
-      "Click any name plate for that season's stats",
-      h("small", {}, "Drag to rotate"),
+      "div",
+      { class: "trophy-ctl" },
+      prev,
+      h(
+        "p",
+        { class: "trophy-hint", "aria-hidden": "true" },
+        h("span", { class: "tap-dot" }),
+        "Click any name plate for that season's stats",
+        h("small", {}, "Drag to rotate"),
+      ),
+      next,
     ),
   );
 

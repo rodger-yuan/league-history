@@ -10,9 +10,9 @@ import * as THREE from "three";
 import { RoomEnvironment } from "./vendor/RoomEnvironment.js";
 
 const FACES = 5;
-const ROWS = 5;
+const ROWS = 4;
 const PLATE_W = 1.34;
-const PLATE_H = 0.6;
+const PLATE_H = 0.78;
 const PLATE_PX = 800;
 const STEP = (Math.PI * 2) / FACES;
 const DISPLAY = '"Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif';
@@ -326,25 +326,30 @@ function platePlate(entry) {
     if (!entry) return;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    fitText(g, String(entry.year), w - 260, 176);
-    engrave(g, String(entry.year), w / 2, h * 0.27);
+    fitText(g, String(entry.year), w - 260, 168);
+    engrave(g, String(entry.year), w / 2, h * 0.2);
     const owner = entry.owner.toUpperCase();
-    fitText(g, owner, w - (entry.asterisk ? 400 : 260), 104, 700);
+    fitText(g, owner, w - (entry.asterisk ? 420 : 250), 150, 800);
     if (entry.asterisk) {
-      // A big asterisk after the name of a shared title.
+      // A big red asterisk after the name of a shared title.
       const nameW = g.measureText(owner).width;
       const nameFont = g.font;
-      engrave(g, owner, w / 2 - 62, h * 0.61);
-      g.font = `900 190px ${DISPLAY}`;
+      engrave(g, owner, w / 2 - 66, h * 0.54);
+      g.font = `900 230px ${DISPLAY}`;
       g.textAlign = "left";
-      engrave(g, "*", w / 2 - 62 + nameW / 2 + 6, h * 0.61 + 34);
+      const ax = w / 2 - 66 + nameW / 2 + 8;
+      const ay = h * 0.54 + 44;
+      g.fillStyle = "rgba(60,0,0,.55)";
+      g.fillText("*", ax + 3, ay + 4);
+      g.fillStyle = "#d4141c";
+      g.fillText("*", ax, ay);
       g.textAlign = "center";
       g.font = nameFont;
-    } else engrave(g, owner, w / 2, h * 0.61);
+    } else engrave(g, owner, w / 2, h * 0.54);
     if (entry.titleLabel) {
-      g.font = `700 46px ${DISPLAY}`;
-      g.letterSpacing = "7px";
-      engrave(g, entry.titleLabel.toUpperCase(), w / 2, h * 0.86);
+      g.font = `800 76px ${DISPLAY}`;
+      g.letterSpacing = "8px";
+      engrave(g, entry.titleLabel.toUpperCase(), w / 2, h * 0.85);
       g.letterSpacing = "0px";
     }
     // A dark "open" button at the right edge: the sign that the plate is clickable.

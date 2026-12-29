@@ -1724,272 +1724,132 @@ dl {
   background: #8c8273;
 }
 
-/* ---------- Toilets ---------- */
+/* One shelf by default; a cabinet with three or more takes the whole column. */
+.cab-body,
+.cab .tokens {
+  min-height: 78px;
+}
+.tally-row .tally li.is-tall {
+  grid-row: span 2;
+}
+.tally-row .tally {
+  align-items: stretch;
+}
 
-.loo {
-  --por: #f1eee6;
-  --por-light: #ffffff;
-  --por-dark: #b9b3a4;
-  --water: #9bdcff;
-  --water-deep: #2f7fb8;
-  --grime: 0;
-  position: relative;
-  display: grid;
-  justify-items: center;
-  width: min(100%, 158px);
-  margin: 0 auto;
-  padding-top: 8px;
+/* ---------- Sackos: a rotting cabinet ---------- */
+
+.cab.is-rot .cab-crown,
+.cab.is-rot .cab-plinth {
+  filter: hue-rotate(38deg) saturate(0.55) brightness(0.62);
 }
-.loo[data-dirt="2"] {
-  --por: #e2d7b4;
-  --por-light: #f3ecd0;
-  --por-dark: #a8996b;
-  --water: #b9c77f;
-  --water-deep: #62753a;
-  --grime: 0.4;
-}
-.loo[data-dirt="3"] {
-  --por: #c9b582;
-  --por-light: #dfd0a4;
-  --por-dark: #8a7645;
-  --water: #9c8a45;
-  --water-deep: #54461c;
-  --grime: 0.7;
-}
-.loo[data-dirt="4"] {
-  --por: #a68a57;
-  --por-light: #c2a874;
-  --por-dark: #65502c;
-  --water: #74522a;
-  --water-deep: #33210c;
-  --grime: 1;
-}
-/* Every porcelain part is shaded like a cylinder: dark edges, a bright band. */
-.loo-tank,
-.loo-body,
-.loo-foot {
-  background: linear-gradient(90deg, var(--por-dark), var(--por) 20%, var(--por-light) 38%, var(--por) 58%, var(--por-dark));
-}
-.loo-tank {
-  position: relative;
-  width: 64%;
-  height: 50px;
-  border-radius: 6px 6px 5px 5px;
-  box-shadow: inset 0 -10px 10px -4px rgba(0, 0, 0, 0.28);
-}
-/* The lid. */
-.loo-tank::before {
-  content: "";
-  position: absolute;
-  top: -6px;
-  left: -5px;
-  right: -5px;
-  height: 10px;
-  border-radius: 5px;
-  background: linear-gradient(180deg, var(--por-light), var(--por) 55%, var(--por-dark));
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
-}
-/* Chrome flush lever. */
-.loo-handle {
-  position: absolute;
-  top: 13px;
-  left: 9px;
-  width: 17px;
-  height: 5px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #fff, #9aa3ad 55%, #5d656e);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-}
-.loo-handle::before {
-  content: "";
-  position: absolute;
-  top: -2px;
-  left: -3px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #8d96a0 60%, #4d545c);
-}
-/* Grime: blotches and runs that fade in with each Sacko. */
-.loo-tank::after,
-.loo-body::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
+.cab.is-rot .cab-body {
+  border-image: linear-gradient(90deg, #7d7a45 0, #4a4a22 4%, #1f200c 8%, #1f200c 92%, #4a4a22 96%, #7d7a45 100%) 1;
+  /* A sickly lamp over a stained, mouldy back wall. */
   background:
-    radial-gradient(10px 8px at 24% 58%, #4a3212 60%, transparent 62%),
-    radial-gradient(6px 12px at 62% 78%, #5a3d17 60%, transparent 62%),
-    radial-gradient(5px 5px at 78% 30%, #6b4a1c 60%, transparent 62%),
-    radial-gradient(4px 14px at 44% 70%, rgba(74, 50, 18, 0.8) 60%, transparent 62%),
-    linear-gradient(180deg, transparent 35%, rgba(74, 50, 18, 0.6));
-  opacity: var(--grime);
+    radial-gradient(70% 60% at 50% 0%, rgba(190, 220, 90, 0.4), transparent 72%),
+    radial-gradient(22px 16px at 14% 78%, rgba(70, 95, 30, 0.9) 55%, transparent 60%),
+    radial-gradient(16px 20px at 86% 30%, rgba(60, 80, 25, 0.85) 55%, transparent 60%),
+    radial-gradient(12px 9px at 70% 88%, rgba(95, 70, 25, 0.9) 55%, transparent 60%),
+    radial-gradient(9px 12px at 30% 18%, rgba(80, 100, 35, 0.8) 55%, transparent 60%),
+    linear-gradient(180deg, #3b3a17, #1c1a0a 70%, #100e05);
 }
-/* The seat: a thick ring seen from above and in front. */
-.loo-seat {
-  position: relative;
-  z-index: 2;
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: -9px;
-  padding: 9px 12px 13px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, var(--por-light), var(--por) 50%, var(--por-dark));
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.85),
-    inset 0 -3px 4px rgba(0, 0, 0, 0.18),
-    0 6px 0 var(--por-dark),
-    0 7px 0 rgba(0, 0, 0, 0.35),
-    0 14px 12px rgba(0, 0, 0, 0.45);
+.cab.is-rot .cab-body::before {
+  background: #dff08a;
+  box-shadow: 0 0 16px 5px rgba(190, 220, 90, 0.6);
 }
-.loo-water {
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  min-height: 62px;
-  padding: 8px 4px 6px;
-  border-radius: 50%;
+/* Cracked, grimy glass. */
+.cab.is-rot .cab-body::after {
   background:
-    radial-gradient(46% 30% at 34% 24%, rgba(255, 255, 255, 0.65), transparent 72%),
-    radial-gradient(closest-side, var(--water), var(--water-deep));
-  box-shadow:
-    inset 0 10px 12px rgba(0, 0, 0, 0.6),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.4),
-    inset 0 0 0 calc(var(--grime) * 6px) rgba(74, 50, 18, 0.62),
-    0 1px 0 rgba(255, 255, 255, 0.6);
+    linear-gradient(64deg, transparent 0 61%, rgba(255, 255, 255, 0.5) 61% 61.6%, transparent 61.6%),
+    linear-gradient(118deg, transparent 0 67%, rgba(255, 255, 255, 0.4) 67% 67.5%, transparent 67.5%),
+    linear-gradient(98deg, transparent 0 72%, rgba(255, 255, 255, 0.3) 72% 72.4%, transparent 72.4%),
+    linear-gradient(112deg, transparent 0 20%, rgba(220, 240, 160, 0.1) 20% 28%, transparent 28%),
+    radial-gradient(60% 40% at 100% 100%, rgba(80, 60, 20, 0.55), transparent 70%),
+    radial-gradient(50% 35% at 0% 100%, rgba(70, 90, 30, 0.45), transparent 70%);
 }
-.loo-body {
-  position: relative;
-  z-index: 1;
-  width: 72%;
-  height: 46px;
-  margin-top: -22px;
-  border-radius: 0 0 50% 50% / 0 0 92% 92%;
-  box-shadow: inset 0 -12px 12px -4px rgba(0, 0, 0, 0.3);
+.cab.is-rot .tokens {
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 68px,
+    rgba(210, 230, 140, 0.45) 68px 69px,
+    #6d6a35 69px 71px,
+    #34331a 71px 74px,
+    rgba(0, 0, 0, 0.6) 74px 78px
+  );
 }
-.loo-foot {
-  position: relative;
-  width: 48%;
-  height: 22px;
-  margin-top: -9px;
-  border-radius: 0 0 4px 4px;
-  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
-  box-shadow: inset 0 8px 8px -4px rgba(0, 0, 0, 0.45);
+.cab.is-rot .token {
+  padding-bottom: 12px;
 }
-.loo-floor {
-  width: 92%;
-  height: 14px;
-  margin-top: -8px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
-  z-index: 0;
+.cab .poop {
+  font-size: 28px;
+  line-height: 34px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6));
 }
-.loo .tokens {
-  gap: 0;
+.cab.is-rot .plaque,
+.cab.is-rot .token small.plaque {
+  background: linear-gradient(180deg, #c9cf8a, #8a8f3c 55%, #4f5320);
+  color: #1c1f08;
 }
-.loo .token {
-  width: 42px;
-  min-height: 0;
-  padding: 1px 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
+.cab.is-rot .cab-plate {
+  background:
+    radial-gradient(2px 2px at 5px 50%, #2b2f10 60%, transparent 62%),
+    radial-gradient(2px 2px at calc(100% - 5px) 50%, #2b2f10 60%, transparent 62%),
+    radial-gradient(9px 6px at 78% 30%, rgba(60, 110, 70, 0.75) 55%, transparent 60%),
+    radial-gradient(7px 8px at 16% 76%, rgba(60, 110, 70, 0.7) 55%, transparent 60%),
+    linear-gradient(135deg, #d6d39a, #a39a4c 45%, #5f5a22 80%, #8f8a42);
 }
-.loo .poop {
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
-}
-.loo .token small {
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-}
-.tally.in .loo .token:hover {
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.4), transparent);
-  box-shadow: none;
-  transform: translateY(-3px) scale(1.16);
-}
-.loo-fly {
+.cab-fly {
   position: absolute;
   top: 6px;
-  left: 2px;
+  right: 8px;
   z-index: 3;
-  font-size: 15px;
-  animation: loo-buzz 2.6s ease-in-out infinite;
+  font-size: 14px;
+  animation: cab-buzz 2.8s ease-in-out infinite;
+  pointer-events: none;
 }
-.loo-fly.two {
-  top: 44px;
-  left: auto;
-  right: -2px;
-  animation-duration: 3.4s;
-  animation-direction: reverse;
-}
-@keyframes loo-buzz {
+@keyframes cab-buzz {
   0%, 100% { transform: translate(0, 0) rotate(-10deg); }
-  25% { transform: translate(9px, -6px) rotate(14deg); }
-  50% { transform: translate(3px, 7px) rotate(-6deg); }
-  75% { transform: translate(-6px, -3px) rotate(10deg); }
+  25% { transform: translate(-12px, 8px) rotate(14deg); }
+  50% { transform: translate(-4px, 22px) rotate(-6deg); }
+  75% { transform: translate(-20px, 4px) rotate(10deg); }
 }
-.loo-stink {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  z-index: 3;
-  display: flex;
-  gap: 9px;
-  transform: translateX(-50%);
+/* Never last: a spotless, polished cabinet with nothing to hide. */
+.cab.is-clean .cab-body {
+  background:
+    radial-gradient(70% 60% at 50% 0%, rgba(255, 240, 190, 0.55), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, #24406b, #0f1d36 70%, #0a1426);
 }
-.loo-stink i {
-  width: 4px;
-  height: 18px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, transparent, #9bbf3f);
-  animation: loo-waft 2.2s ease-in-out infinite;
-}
-.loo-stink i:nth-child(2) { animation-delay: 0.5s; height: 24px; }
-.loo-stink i:nth-child(3) { animation-delay: 1s; }
-@keyframes loo-waft {
-  0% { transform: translateY(8px) skewX(0); opacity: 0; }
-  40% { opacity: 0.9; }
-  100% { transform: translateY(-10px) skewX(-18deg); opacity: 0; }
-}
-
-/* The golden throne, for a manager who has never finished last. */
-.loo.is-gold {
-  --por: #f3c24f;
-  --por-light: #fff6c8;
-  --por-dark: #8f6312;
-  --water: #fffbe6;
-  --water-deep: #e8b53c;
-  filter: drop-shadow(0 0 16px rgba(246, 196, 83, 0.5));
-}
-.loo.is-gold .loo-handle {
-  background: linear-gradient(180deg, #fff, #ffe08a 55%, #b8862b);
-}
-.loo-crown {
-  position: absolute;
-  top: -12px;
-  z-index: 3;
-  font-size: 20px;
-  line-height: 1;
-}
-.loo-shine {
+.cab-sparkle {
   font-size: 26px;
-  animation: loo-twinkle 2.4s ease-in-out infinite;
+  margin-top: -10px;
+  animation: cab-twinkle 2.4s ease-in-out infinite;
 }
-@keyframes loo-twinkle {
+@keyframes cab-twinkle {
   0%, 100% { transform: scale(0.85) rotate(-8deg); opacity: 0.7; }
   50% { transform: scale(1.15) rotate(8deg); opacity: 1; }
 }
+.cab.is-empty .cab-tag {
+  margin-top: -6px;
+}
+.cab.is-empty .cab-tag::before {
+  height: 16px;
+}
+.cab.is-empty .cab-web {
+  font-size: 26px;
+}
+/* Trophy controls: arrows either side of the hint, now the buttons are gone. */
+.trophy-ctl {
+  align-items: center;
+  gap: 10px;
+}
+.trophy-ctl .trophy-hint {
+  margin-top: 0;
+}
 @media (prefers-reduced-motion: reduce) {
-  .loo-fly,
-  .loo-stink i,
-  .loo-shine {
+  .cab-fly,
+  .cab-sparkle {
     animation: none;
-  }
-  .loo-stink i {
-    opacity: 0.7;
-  }
-  .tally-row .tally {
-    scroll-behavior: auto;
   }
 }
 
