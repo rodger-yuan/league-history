@@ -1,0 +1,299 @@
+{
+ "generatedAt": "2026-12-29T15:35:55.153Z",
+ "leagues": [
+  {
+   "key": "dynasty",
+   "platform": "sleeper",
+   "name": "Beat Boys Dynasty",
+   "seasons": [
+    2025,
+    2026
+   ],
+   "champions": [
+    {
+     "year": 2026,
+     "inProgress": true,
+     "champion": null,
+     "runnerUp": null
+    },
+    {
+     "year": 2025,
+     "inProgress": false,
+     "champion": {
+      "team": "Cuck for Shough",
+      "owner": "sismanis",
+      "record": "12-2",
+      "points": 2240.14
+     },
+     "runnerUp": {
+      "team": "Team ethanpaulson",
+      "owner": "ethanpaulson",
+      "record": "11-3",
+      "points": 2137.78
+     }
+    }
+   ],
+   "records": {
+    "bestRecord": [
+     {
+      "year": 2025,
+      "team": "Cuck for Shough",
+      "owner": "sismanis",
+      "record": "12-2",
+      "points": 2240.14
+     },
+     {
+      "year": 2026,
+      "team": "Ejaculate Concepcion",
+      "owner": "TheRealMac",
+      "record": "11-2",
+      "points": 2294.54
+     },
+     {
+      "year": 2026,
+      "team": "Cuck for Shough",
+      "owner": "sismanis",
+      "record": "11-2",
+      "points": 2139.66
+     },
+     {
+      "year": 2025,
+      "team": "Team ethanpaulson",
+      "owner": "ethanpaulson",
+      "record": "11-3",
+      "points": 2137.78
+     },
+     {
+      "year": 2026,
+      "team": "Team ethanpaulson",
+      "owner": "ethanpaulson",
+      "record": "9-4",
+      "points": 1967.46
+     }
+    ],
+    "worstRecord": [
+     {
+      "year": 2026,
+      "team": "Sam Hinkie",
+      "owner": "rodgeryuan",
+      "record": "1-12",
+      "points": 1312.18
+     },
+     {
+      "year": 2026,
+      "team": "Sam Presti",
+      "owner": "harryredoglia",
+      "record": "1-12",
+      "points": 1416.16
+     },
+     {
+      "year": 2025,
+      "team": "Rizz'em 'Tism Chism",
+      "owner": "rodgeryuan",
+      "record": "2-12",
+      "points": 1730.94
+     },
+     {
+      "year": 2025,
+      "team": "Divorciado Wings",
+      "owner": "DanielMicheli",
+      "record": "2-12",
+      "points": 1819.8
+     },
+     {
+      "year": 2025,
+      "team": "Team sircovington",
+      "owner": "sircovington",
+      "record": "2-12",
+      "points": 1829.6
+     }
+    ],
+    "mostSeasonPoints": [
+     {
+      "year": 2026,
+      "team": "Ejaculate Concepcion",
+      "owner": "TheRealMac",
+      "record": "11-2",
+      "points": 2294.54
+     },
+     {
+      "year": 2025,
+      "team": "Cuck for Shough",
+      "owner": "sismanis",
+      "record": "12-2",
+      "points": 2240.14
+     },
+     {
+      "year": 2026,
+      "team": "Cuck for Shough",
+      "owner": "sismanis",
+      "record": "11-2",
+      "points": 2139.66
+     },
+     {
+      "year": 2025,
+      "team": "Team ethanpaulson",
+      "owner": "ethanpaulson",
+      "record": "11-3",
+      "points": 2137.78
+     },
+     {
+      "year": 2025,
+      "team": "Old curdy bastard",
+      "owner": "TheRealMac",
+      "record": "9-5",
+      "points": 2127.5
+     }
+    ],
+    "leastSeasonPoints": [
+     {
+      "year": 2026,
+      "team": "Sam Hinkie",
+      "owner": "rodgeryuan",
+      "record": "1-12",
+      "points": 1312.18
+     },
+     {
+      "year": 2026,
+      "team": "Sam Presti",
+      "owner": "harryredoglia",
+      "record": "1-12",
+      "points": 1416.16
+     },
+     {
+      "year": 2026,
+      "team": "Divorciado Wings",
+      "owner": "DanielMicheli",
+      "record": "5-8",
+      "points": 1621.04
+     },
+     {
+      "year": 2025,
+      "team": "Rizz'em 'Tism Chism",
+      "owner": "rodgeryuan",
+      "record": "2-12",
+      "points": 1730.94
+     },
+     {
+      "year": 2026,
+      "team": "Srynlds Chsn Brwn n Blck",
+      "owner": "bnglsnewchrgrs",
+      "record": "5-8",
+      "points": 1768.14
+     }
+    ],
+    "mostWeekPoints": [
+     {
+      "year": 2026,
+      "week": 10,
+      "team": "Joey B and his Mahoes",
+      "owner": "rjshanks",
+      "points": 238.28,
+      "opponent": "Srynlds Chsn Brwn n Blck",
+      "oppPoints": 136.22
+     },
+     {
+      "year": 2026,
+      "week": 12,
+      "team": "Team sircovington",
+      "owner": "sircovington",
+      "points": 232.52,
+      "opponent": "Sam Hinkie",
+      "oppPoints": 105.4
+     },
+     {
+      "year": 2026,
+      "week": 7,
+      "team": "Ejaculate Concepcion",
+      "owner": "TheRealMac",
+      "points": 225,
+      "opponent": "hot mayo",
+      "oppPoints": 189.06
+     },
+     {
+      "year": 2026,
+      "week": 12,
+      "team": "Ejaculate Concepcion",
+      "owner": "TheRealMac",
+      "points": 223.64,
+      "opponent": "Srynlds Chsn Brwn n Blck",
+      "oppPoints": 126.04
+     },
+     {
+      "year": 2026,
+      "week": 1,
+      "team": "Cuck for Shough",
+      "owner": "sismanis",
+      "points": 220.54,
+      "opponent": "Divorciado Wings",
+      "oppPoints": 141.8
+     }
+    ],
+    "leastWeekPoints": [
+     {
+      "year": 2026,
+      "week": 11,
+      "team": "Sam Hinkie",
+      "owner": "rodgeryuan",
+      "points": 62.4,
+      "opponent": "Srynlds Chsn Brwn n Blck",
+      "oppPoints": 102.84
+     },
+     {
+      "year": 2026,
+      "week": 13,
+      "team": "Sam Hinkie",
+      "owner": "rodgeryuan",
+      "points": 76.1,
+      "opponent": "Joey B and his Mahoes",
+      "oppPoints": 134.64
+     },
+     {
+      "year": 2026,
+      "week": 11,
+      "team": "Sam Presti",
+      "owner": "harryredoglia",
+      "points": 76.84,
+      "opponent": "Ejaculate Concepcion",
+      "oppPoints": 179.94
+     },
+     {
+      "year": 2026,
+      "week": 9,
+      "team": "Sam Presti",
+      "owner": "harryredoglia",
+      "points": 76.94,
+      "opponent": "Joey B and his Mahoes",
+      "oppPoints": 142.02
+     },
+     {
+      "year": 2025,
+      "week": 6,
+      "team": "Team sircovington",
+      "owner": "sircovington",
+      "points": 77.04,
+      "opponent": "Cuck for Shough",
+      "oppPoints": 119.38
+     }
+    ]
+   },
+   "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
+   "status": "ok",
+   "updatedAt": "2026-12-29T15:35:01.801Z"
+  },
+  {
+   "key": "beat-boys",
+   "platform": "espn",
+   "name": "Beat Boys",
+   "status": "pending",
+   "message": "This league's history hasn't been loaded yet."
+  },
+  {
+   "key": "espn-806354",
+   "platform": "espn",
+   "name": "ESPN League 806354",
+   "status": "pending",
+   "message": "This league's history hasn't been loaded yet."
+  }
+ ]
+}

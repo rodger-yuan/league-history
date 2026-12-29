@@ -1,0 +1,550 @@
+// The Trophy Room — renders data/leagues.json into tabs, champions and records.
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+const ACCENTS = [
+  ["#8f7dff", "#36d6c3"],
+  ["#ff6b4a", "#ffb347"],
+  ["#37d67a", "#4aa8ff"],
+  ["#ff5fa2", "#8f7dff"],
+];
+
+const RECORDS = [
+  { key: "bestRecord", label: "Best regular season", kind: "record", tone: "high" },
+  { key: "worstRecord", label: "Worst regular season", kind: "record", tone: "low" },
+  { key: "mostSeasonPoints", label: "Most points in a season", kind: "season", tone: "high" },
+  { key: "leastSeasonPoints", label: "Fewest points in a season", kind: "season", tone: "low" },
+  { key: "mostWeekPoints", label: "Most points in a week", kind: "week", tone: "high" },
+  { key: "leastWeekPoints", label: "Fewest points in a week", kind: "week", tone: "low" },
+];
+
+const fmt = (n) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// Tiny DOM builder. Text always goes in as text nodes, never as HTML.
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "style") el.style.cssText = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of children.flat()) {
+    if (c == null || c === false) continue;
+    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+function svg(markup, cls) {
+  const t = document.createElement("template");
+  t.innerHTML = markup.trim();
+  const el = t.content.firstElementChild;
+  if (cls) el.setAttribute("class", cls);
+  el.setAttribute("aria-hidden", "true");
+  return el;
+}
+
+const ICON = {
+  up: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2.5 14 12H2z"/></svg>',
+  down: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 13.5 2 4h12z"/></svg>',
+  chevron:
+    '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  trophy: `<svg viewBox="0 0 120 120">
+    <defs>
+      <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f6c453"/><stop offset="1" stop-color="#b9760f"/>
+      </linearGradient>
+      <linearGradient id="ts" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="tc"><path d="M36 14h48v30a24 24 0 0 1-48 0z"/></clipPath>
+    </defs>
+    <path d="M36 22H18c0 18 8 28 22 30M84 22h18c0 18-8 28-22 30" fill="none" stroke="url(#tg)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M36 14h48v30a24 24 0 0 1-48 0z" fill="url(#tg)"/>
+    <g clip-path="url(#tc)"><rect class="shine" x="30" y="10" width="22" height="64" fill="url(#ts)" transform="skewX(-18)"/></g>
+    <rect x="54" y="66" width="12" height="18" fill="url(#tg)"/>
+    <rect x="38" y="84" width="44" height="10" rx="3" fill="url(#tg)"/>
+    <rect x="30" y="94" width="60" height="12" rx="4" fill="#8a5a10"/>
+  </svg>`,
+};
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+
+function renderPanel(league, index) {
+  const panel = h("section", {
+    class: "panel",
+    role: "tabpanel",
+    id: `panel-${league.key}`,
+    "aria-labelledby": `tab-${league.key}`,
+    tabindex: "0",
+    hidden: true,
+  });
+
+  if (league.status !== "ok") {
+    panel.append(
+      h(
+        "div",
+        { class: "locked reveal" },
+        svg(ICON.lock),
+        h("h2", {}, league.name),
+        h("p", {}, league.message || "No history loaded for this league yet."),
+      ),
+    );
+    return panel;
+  }
+
+  const decided = league.champions.filter((c) => c.champion);
+  const reigning = decided[0];
+
+  if (reigning) panel.append(renderHero(league, reigning, decided.length));
+
+  // Championships
+  const champSection = h(
+    "div",
+    { class: "section" },
+    h(
+      "div",
+      { class: "section-head reveal" },
+      h("h2", {}, "Championships"),
+      h("p", {}, `${league.seasons[0]}–${league.seasons.at(-1)}`),
+    ),
+  );
+  const rings = ringCounts(decided);
+  if (decided.length > 1) {
+    champSection.append(
+      h(
+        "ul",
+        { class: "rings reveal", "aria-label": "Titles by manager" },
+        rings.map(([owner, n]) =>
+          h("li", { class: "ring" }, h("span", { class: "ring-count" }, n), owner, h("span", { class: "visually-hidden" }, n === 1 ? " title" : " titles")),
+        ),
+      ),
+    );
+  }
+  champSection.append(
+    h(
+      "ol",
+      { class: "timeline", reversed: true },
+      league.champions.map((c, i) => renderChampion(c, i)),
+    ),
+  );
+  panel.append(champSection);
+
+  // Records
+  const recSection = h(
+    "div",
+    { class: "section" },
+    h("div", { class: "section-head reveal" }, h("h2", {}, "League records"), h("p", {}, "All-time")),
+    h(
+      "div",
+      { class: "records" },
+      RECORDS.map((def, i) => renderRecord(def, league.records[def.key] || [], i, league.key)),
+    ),
+    league.notes ? h("p", { class: "note reveal" }, league.notes) : null,
+  );
+  panel.append(recSection);
+  return panel;
+}
+
+function ringCounts(decided) {
+  const counts = new Map();
+  for (const c of decided) {
+    const who = c.champion.owner || c.champion.team;
+    counts.set(who, (counts.get(who) || 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+function renderHero(league, c, titles) {
+  const stats = [
+    ["Season", c.year],
+    c.champion.record && ["Record", c.champion.record],
+    c.champion.points != null && ["Points", fmt(c.champion.points)],
+    ["Seasons played", league.seasons.length],
+  ].filter(Boolean);
+
+  const card = h(
+    "div",
+    { class: "hero-card" },
+    h(
+      "div",
+      { class: "hero-top" },
+      svg(ICON.trophy, "trophy"),
+      h(
+        "div",
+        {},
+        h("p", { class: "hero-kicker" }, `${c.year} champion`),
+        h("h2", { class: "hero-team" }, c.champion.team),
+        c.champion.owner ? h("p", { class: "hero-owner" }, `Managed by ${c.champion.owner}`) : null,
+      ),
+    ),
+    h(
+      "dl",
+      { class: "hero-stats" },
+      stats.map(([k, v]) => h("div", { class: "stat" }, h("dt", {}, k), h("dd", {}, v))),
+    ),
+  );
+  const hero = h("div", { class: "hero reveal", "data-confetti": "" }, card);
+  attachTilt(hero, card);
+  return hero;
+}
+
+function renderChampion(c, i) {
+  const li = h("li", { class: `champ reveal${c.champion ? "" : " pending"}`, style: `--i:${Math.min(i, 8)}` });
+  li.append(h("span", { class: "champ-year" }, c.year));
+  if (!c.champion) {
+    li.append(
+      h(
+        "div",
+        {},
+        h("p", { class: "champ-team" }, c.inProgress ? "Season in progress" : "No champion recorded"),
+        h("p", { class: "champ-meta" }, c.inProgress ? "The title is still up for grabs." : ""),
+      ),
+    );
+    return li;
+  }
+  const meta = h("p", { class: "champ-meta" });
+  if (c.champion.owner) meta.append(c.champion.owner);
+  if (c.champion.record) meta.append(c.champion.owner ? " · " : "", h("b", {}, c.champion.record));
+  if (c.champion.points != null) meta.append(" · ", h("b", {}, fmt(c.champion.points)), " pts");
+  li.append(
+    h(
+      "div",
+      {},
+      h("p", { class: "champ-team" }, c.champion.team),
+      meta,
+      c.runnerUp
+        ? h("p", { class: "champ-runner" }, `Runner-up: ${c.runnerUp.team}${c.runnerUp.owner ? ` (${c.runnerUp.owner})` : ""}`)
+        : null,
+    ),
+  );
+  return li;
+}
+
+function describe(def, r) {
+  const who = r.owner ? `${r.owner} · ` : "";
+  if (def.kind === "record") return { value: r.record, ctx: `${who}${r.year} · ${fmt(r.points)} pts` };
+  if (def.kind === "season") return { value: r.points, ctx: `${who}${r.year} · ${r.record}` };
+  const opp = r.opponent ? ` vs ${r.opponent}${r.oppPoints != null ? ` (${fmt(r.oppPoints)})` : ""}` : "";
+  return { value: r.points, ctx: `${who}Week ${r.week}, ${r.year}${opp}` };
+}
+
+function renderRecord(def, rows, i, leagueKey) {
+  const card = h("article", { class: `record reveal ${def.tone}`, style: `--i:${i}` });
+  card.append(h("h3", { class: "record-label" }, svg(def.tone === "high" ? ICON.up : ICON.down), def.label));
+
+  if (!rows.length) {
+    card.append(h("p", { class: "record-ctx", style: "margin-top:12px" }, "Not enough completed games yet."));
+    return card;
+  }
+
+  const top = rows[0];
+  const d = describe(def, top);
+  const value = h("p", { class: "record-value" });
+  if (typeof d.value === "number") {
+    // Screen readers get the final number; the animated digits are decorative.
+    const live = h("span", { "aria-hidden": "true", "data-count": d.value }, fmt(d.value));
+    value.append(live, h("span", { class: "visually-hidden" }, `${fmt(d.value)} points`), h("small", { "aria-hidden": "true" }, "pts"));
+  } else {
+    value.append(d.value);
+  }
+  card.append(value, h("p", { class: "record-team" }, top.team), h("p", { class: "record-ctx" }, d.ctx));
+
+  if (rows.length > 1) {
+    const listId = `list-${leagueKey}-${def.key}`;
+    const btn = h(
+      "button",
+      { class: "record-more", type: "button", "aria-expanded": "false", "aria-controls": listId },
+      `Next ${rows.length - 1}`,
+      svg(ICON.chevron),
+    );
+    const wrap = h(
+      "div",
+      { class: "record-list-wrap" },
+      h(
+        "div",
+        { id: listId },
+        h(
+          "ol",
+          { class: "record-list", start: "2" },
+          rows.slice(1).map((r, j) => {
+            const x = describe(def, r);
+            return h(
+              "li",
+              { style: `--i:${j}` },
+              h("span", { class: "who" }, r.team, h("span", {}, x.ctx)),
+              h("span", { class: "val" }, typeof x.value === "number" ? fmt(x.value) : x.value),
+            );
+          }),
+        ),
+      ),
+    );
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      wrap.classList.toggle("open", open);
+    });
+    card.append(btn, wrap);
+  }
+  attachSpotlight(card);
+  return card;
+}
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+// Reveal on scroll; count numbers up and fire confetti the first time they show.
+const seen = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      seen.unobserve(e.target);
+      e.target.classList.add("in");
+      e.target.querySelectorAll("[data-count]").forEach(countUp);
+      if (e.target.hasAttribute("data-confetti")) confetti(e.target.querySelector(".trophy"));
+    }
+  },
+  { threshold: 0.15, rootMargin: "0px 0px -6% 0px" },
+);
+
+function countUp(el) {
+  const target = Number(el.dataset.count);
+  if (reduceMotion.matches || !Number.isFinite(target)) return;
+  const delay = (Number(getComputedStyle(el.closest(".reveal")).getPropertyValue("--i")) || 0) * 70;
+  const duration = 1300;
+  let start;
+  el.textContent = fmt(0);
+  const tick = (now) => {
+    start ??= now + delay;
+    const t = Math.min(Math.max((now - start) / duration, 0), 1);
+    el.textContent = fmt(target * (1 - Math.pow(2, -10 * t)) * (t === 1 ? 1 : 1.001));
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = fmt(target);
+  };
+  requestAnimationFrame(tick);
+}
+
+function attachTilt(zone, card) {
+  let frame = 0;
+  zone.addEventListener("pointermove", (ev) => {
+    if (!finePointer.matches || reduceMotion.matches || ev.pointerType !== "mouse") return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const r = card.getBoundingClientRect();
+      const x = (ev.clientX - r.left) / r.width;
+      const y = (ev.clientY - r.top) / r.height;
+      card.classList.add("tilting");
+      card.style.setProperty("--ry", `${(x - 0.5) * 7}deg`);
+      card.style.setProperty("--rx", `${(0.5 - y) * 6}deg`);
+      card.style.setProperty("--mx", `${x * 100}%`);
+      card.style.setProperty("--my", `${y * 100}%`);
+    });
+  });
+  zone.addEventListener("pointerleave", () => {
+    cancelAnimationFrame(frame);
+    card.classList.remove("tilting");
+    for (const p of ["--rx", "--ry", "--mx", "--my"]) card.style.removeProperty(p);
+  });
+}
+
+function attachSpotlight(card) {
+  let frame = 0;
+  card.addEventListener("pointermove", (ev) => {
+    if (!finePointer.matches) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${ev.clientX - r.left}px`);
+      card.style.setProperty("--my", `${ev.clientY - r.top}px`);
+    });
+  });
+}
+
+// One short burst from the trophy. The canvas only runs while pieces are alive.
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+let pieces = [];
+let confettiFrame = 0;
+
+function confetti(origin) {
+  if (reduceMotion.matches || !origin || document.hidden) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const r = origin.getBoundingClientRect();
+  const ox = r.left + r.width / 2;
+  const oy = r.top + r.height / 3;
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  const colors = ["#f6c453", "#ffe9a8", "#ffffff", accent || "#8f7dff"];
+  for (let i = 0; i < 90; i++) {
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+    const speed = 5 + Math.random() * 9;
+    pieces.push({
+      x: ox,
+      y: oy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      w: 5 + Math.random() * 5,
+      h: 3 + Math.random() * 4,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.4,
+      color: colors[i % colors.length],
+      life: 1,
+    });
+  }
+  if (!confettiFrame) confettiFrame = requestAnimationFrame(stepConfetti);
+}
+
+function stepConfetti() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  pieces = pieces.filter((p) => p.life > 0 && p.y < innerHeight + 20);
+  for (const p of pieces) {
+    p.vy += 0.28;
+    p.vx *= 0.985;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vr;
+    p.life -= 0.009;
+    ctx.save();
+    ctx.globalAlpha = Math.min(p.life * 2, 1);
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  }
+  confettiFrame = pieces.length ? requestAnimationFrame(stepConfetti) : 0;
+  if (!pieces.length) ctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+// ---------------------------------------------------------------------------
+// Tabs
+// ---------------------------------------------------------------------------
+
+const tablist = document.getElementById("tabs");
+const panelsEl = document.getElementById("panels");
+let leagues = [];
+let active = -1;
+
+function movePill() {
+  const tab = tablist.querySelector('[aria-selected="true"]');
+  if (!tab) return;
+  tablist.style.setProperty("--pill-x", `${tab.offsetLeft}px`);
+  tablist.style.setProperty("--pill-w", `${tab.offsetWidth}px`);
+}
+
+function select(index, { focus = false, push = true, animate = true } = {}) {
+  if (index === active || !leagues[index]) return;
+  const prev = active;
+  active = index;
+  const tabs = [...tablist.querySelectorAll(".tab")];
+  const panels = [...panelsEl.querySelectorAll(".panel")];
+  const root = document.documentElement;
+
+  const swap = () => {
+    tabs.forEach((t, i) => {
+      t.setAttribute("aria-selected", String(i === index));
+      t.tabIndex = i === index ? 0 : -1;
+    });
+    panels.forEach((p, i) => (p.hidden = i !== index));
+    const [a, b] = ACCENTS[index % ACCENTS.length];
+    root.style.setProperty("--accent", a);
+    root.style.setProperty("--accent-2", b);
+    movePill();
+  };
+
+  root.style.setProperty("--dir", index > prev ? "1" : "-1");
+  const canAnimate = animate && prev !== -1 && !reduceMotion.matches;
+  if (canAnimate && document.startViewTransition) {
+    document.startViewTransition(swap);
+  } else {
+    swap();
+    if (canAnimate) {
+      const p = panels[index];
+      p.classList.add("fade-in");
+      p.addEventListener("animationend", () => p.classList.remove("fade-in"), { once: true });
+    }
+  }
+
+  tabs[index].scrollIntoView({ block: "nearest", inline: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
+  if (focus) tabs[index].focus();
+  if (push) history.replaceState(null, "", `#${leagues[index].key}`);
+  document.title = `${leagues[index].name} · The Trophy Room`;
+}
+
+tablist.addEventListener("keydown", (ev) => {
+  const n = leagues.length;
+  const next = { ArrowRight: (active + 1) % n, ArrowLeft: (active - 1 + n) % n, Home: 0, End: n - 1 }[ev.key];
+  if (next == null) return;
+  ev.preventDefault();
+  select(next, { focus: true });
+});
+
+window.addEventListener("hashchange", () => {
+  const i = leagues.findIndex((l) => l.key === location.hash.slice(1));
+  if (i >= 0) select(i, { push: false });
+});
+
+new ResizeObserver(movePill).observe(tablist);
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+
+async function boot() {
+  let data;
+  try {
+    const res = await fetch("data/leagues.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch {
+    panelsEl.replaceChildren(
+      h("div", { class: "locked", role: "alert" }, svg(ICON.lock), h("h2", {}, "Couldn't load the history"), h("p", {}, "Check your connection and reload the page.")),
+    );
+    return;
+  }
+
+  leagues = data.leagues;
+  leagues.forEach((league, i) => {
+    const tab = h(
+      "button",
+      {
+        class: "tab",
+        role: "tab",
+        type: "button",
+        id: `tab-${league.key}`,
+        "aria-controls": `panel-${league.key}`,
+        "aria-selected": "false",
+        tabindex: "-1",
+        style: `--tab-accent:${ACCENTS[i % ACCENTS.length][0]}`,
+      },
+      h("span", { class: "dot", "aria-hidden": "true" }),
+      league.name,
+    );
+    tab.addEventListener("click", () => select(i));
+    tablist.append(tab);
+  });
+
+  panelsEl.replaceChildren(...leagues.map(renderPanel));
+  panelsEl.querySelectorAll(".reveal").forEach((el) => seen.observe(el));
+
+  const fromHash = leagues.findIndex((l) => l.key === location.hash.slice(1));
+  select(fromHash >= 0 ? fromHash : 0, { push: false, animate: false });
+  // Let the pill land without sliding in from the corner, then enable its transition.
+  requestAnimationFrame(() => requestAnimationFrame(() => tablist.classList.add("ready")));
+  document.fonts?.ready.then(movePill);
+
+  if (data.generatedAt) {
+    const when = new Date(data.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    document.getElementById("updated").textContent = `Data from Sleeper and ESPN · Updated ${when}`;
+  }
+}
+
+boot();

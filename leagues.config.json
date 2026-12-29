@@ -1,0 +1,25 @@
+{
+  "leagues": [
+    {
+      "key": "dynasty",
+      "name": "Beat Boys Dynasty",
+      "platform": "sleeper",
+      "leagueId": "1312156446493794305",
+      "excludeKickerAndDefense": true
+    },
+    {
+      "key": "beat-boys",
+      "name": "Beat Boys",
+      "platform": "espn",
+      "game": "ffl",
+      "leagueId": "1391371"
+    },
+    {
+      "key": "espn-806354",
+      "name": null,
+      "platform": "espn",
+      "game": "ffl",
+      "leagueId": "806354"
+    }
+  ]
+}

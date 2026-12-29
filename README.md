@@ -1,0 +1,32 @@
+# The Trophy Room
+
+Champions and all-time records for three fantasy football leagues: one on Sleeper, two on ESPN. Each league is a tab.
+
+## How it works
+
+- `leagues.config.json` lists the leagues.
+- `node scripts/build-data.mjs` pulls each league and writes:
+  - `data/archive/<league>/<year>.json`: the permanent archive. It holds the full raw API responses for that season plus the normalized teams and weekly scores. A finished season is fetched once and never again, so it survives even if Sleeper or ESPN drop the history.
+  - `data/leagues.json`: champions and records, computed from the archive only. The page reads this file.
+- `.github/workflows/refresh.yml` runs the build every day, commits any new data, and deploys the site to GitHub Pages.
+
+Records count regular-season games only.
+
+## Private ESPN leagues
+
+Both ESPN leagues are private, so ESPN only serves them to a logged-in member. The build reads two cookies from your ESPN session, `espn_s2` and `SWID`:
+
+- Locally: put them in `.espn-cookies.json` (gitignored) as `{"espn_s2": "...", "swid": "{...}"}`.
+- On GitHub: add them as repository secrets named `ESPN_S2` and `ESPN_SWID`.
+
+To find them, log in at fantasy.espn.com, open the browser's developer tools, and look under Application > Cookies > espn.com.
+
+Without the cookies the ESPN tabs keep showing whatever is already in the archive.
+
+## Preview locally
+
+```bash
+node scripts/serve.mjs
+```
+
+Then open http://localhost:4190.
