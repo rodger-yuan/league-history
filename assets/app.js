@@ -105,7 +105,16 @@ function renderPanel(league, index) {
   const decided = league.champions.filter((c) => c.champion);
   const reigning = decided[0];
 
-  if (reigning) panel.append(renderHero(league, reigning, decided.length));
+  // A league with a named trophy gets the 3D trophy in place of the champion
+  // card and timeline; if it can't be drawn, those come back.
+  const classic = h("div", {});
+  if (league.trophy && decided.length && webglOk()) {
+    classic.hidden = true;
+    panel.append(renderTrophy(league, decided, classic));
+  }
+  panel.append(classic);
+
+  if (reigning) classic.append(renderHero(league, reigning, decided.length));
 
   // Championships
   const champSection = h(
@@ -137,7 +146,7 @@ function renderPanel(league, index) {
       league.champions.map((c, i) => renderChampion(c, i)),
     ),
   );
-  panel.append(champSection);
+  classic.append(champSection);
 
   // Records
   const recSection = h(
@@ -153,6 +162,80 @@ function renderPanel(league, index) {
   );
   panel.append(recSection);
   return panel;
+}
+
+function webglOk() {
+  try {
+    const c = document.createElement("canvas");
+    return Boolean(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl")));
+  } catch {
+    return false;
+  }
+}
+
+function renderTrophy(league, decided, fallback) {
+  const champions = decided.map((c) => ({ year: c.year, owner: c.champion.owner }));
+  const stage = h("div", { class: "trophy-stage", "aria-hidden": "true" }, h("div", { class: "trophy-loading" }));
+  const caption = h("p", { class: "trophy-caption", "aria-live": "polite" });
+  const arrow = (dir, label) =>
+    h("button", { class: "trophy-arrow", type: "button", "aria-label": label, disabled: true }, svg(ICON.chevron, dir));
+  const prev = arrow("left", "Turn to the newer champion");
+  const next = arrow("right", "Turn to the older champion");
+
+  const show = (face) => {
+    const onFace = champions.filter((_, i) => i % 8 === face);
+    caption.replaceChildren(
+      ...(onFace.length
+        ? onFace.flatMap((c, i) => [...(i ? [h("span", { class: "sep" }, "·")] : []), h("b", {}, c.year), " ", c.owner])
+        : [h("span", { class: "empty" }, "Awaiting a champion")]),
+    );
+  };
+  show(0);
+
+  const section = h(
+    "div",
+    { class: "trophy-sec reveal" },
+    h("p", { class: "hero-kicker" }, "The championship trophy"),
+    h("h2", { class: "trophy-name" }, league.trophy.name),
+    stage,
+    h("div", { class: "trophy-ctl" }, prev, caption, next),
+    h("p", { class: "trophy-hint", "aria-hidden": "true" }, "Drag to rotate"),
+    // The same information as plain text, for screen readers.
+    h(
+      "div",
+      { class: "visually-hidden" },
+      h("h3", {}, "Champions"),
+      h("ul", {}, champions.map((c) => h("li", {}, `${c.year}: ${c.owner}`))),
+    ),
+  );
+
+  // three.js is large, so it loads only once the trophy is about to be seen.
+  const io = new IntersectionObserver(
+    async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      try {
+        const { mountTrophy } = await import("./trophy.js");
+        stage.replaceChildren();
+        const trophy = mountTrophy(stage, {
+          name: league.trophy.name,
+          champions,
+          reduceMotion: reduceMotion.matches,
+          onFaceChange: show,
+        });
+        prev.disabled = next.disabled = false;
+        prev.addEventListener("click", () => trophy.step(-1));
+        next.addEventListener("click", () => trophy.step(1));
+      } catch (err) {
+        console.warn("Trophy unavailable, showing the list instead.", err);
+        section.remove();
+        fallback.hidden = false;
+      }
+    },
+    { rootMargin: "200px" },
+  );
+  io.observe(stage);
+  return section;
 }
 
 function ringCounts(decided) {

@@ -460,7 +460,7 @@ const out = [];
 
 for (const cfg of config.leagues) {
   const { entries, meta } = await loadArchive(cfg.key);
-  const base = { key: cfg.key, platform: cfg.platform };
+  const base = { key: cfg.key, platform: cfg.platform, ...(cfg.trophy ? { trophy: cfg.trophy } : {}) };
   let name = cfg.name || meta.name || `ESPN League ${cfg.leagueId ?? ""}`.trim();
   let problem = null;
 

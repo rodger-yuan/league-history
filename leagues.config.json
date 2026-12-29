@@ -6,6 +6,9 @@
       "platform": "sleeper",
       "leagueId": "1312156446493794305",
       "excludeKickerAndDefense": true,
+      "trophy": {
+        "name": "The Lindsay"
+      },
       "managers": {
         "1179530532420141056": "Alex",
         "473626055060484096": "Rodger",

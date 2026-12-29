@@ -1,9 +1,12 @@
 {
- "generatedAt": "2026-12-29T16:23:13.133Z",
+ "generatedAt": "2026-12-29T16:43:16.808Z",
  "leagues": [
   {
    "key": "dynasty",
    "platform": "sleeper",
+   "trophy": {
+    "name": "The Lindsay"
+   },
    "name": "Beat Boys Dynasty",
    "seasons": [
     2025,
@@ -645,7 +648,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:23:12.970Z"
+   "updatedAt": "2026-12-29T16:43:16.649Z"
   },
   {
    "key": "espn-806354",
@@ -1028,7 +1031,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:23:13.113Z"
+   "updatedAt": "2026-12-29T16:43:16.785Z"
   }
  ]
 }

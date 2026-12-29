@@ -14,6 +14,10 @@ Records count regular-season games only.
 
 The site shows manager names, not team names. Each league's `managers` list in `leagues.config.json` maps a manager's ESPN or Sleeper id to the name to display; edit a name there and rebuild. `firstSeason` leaves earlier years in the archive but out of the site.
 
+## The 3D trophy
+
+A league with a `trophy` entry in `leagues.config.json` (`{"name": "The Lindsay"}`) shows a draggable 3D trophy in place of the champion card and timeline. Champions are engraved on the eight plates around its base, newest at the front. The model, the portrait on the medallion and the plates are all drawn in code in `assets/trophy.js` using three.js (vendored in `assets/vendor/`, MIT licence). If WebGL isn't available the tab falls back to the champion card and timeline.
+
 ## Private ESPN leagues
 
 Both ESPN leagues are private, so ESPN only serves them to a logged-in member. The build reads two cookies from your ESPN session, `espn_s2` and `SWID`:
