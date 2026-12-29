@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T18:20:16.741Z",
+ "generatedAt": "2026-12-29T18:21:18.268Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -491,7 +491,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T18:20:16.051Z"
+   "updatedAt": "2026-12-29T18:21:17.592Z"
   },
   {
    "key": "beat-boys",
@@ -2540,7 +2540,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T18:19:31.966Z"
+   "updatedAt": "2026-12-29T18:21:17.946Z"
   },
   {
    "key": "espn-806354",
@@ -2551,8 +2551,6 @@
    },
    "name": "Big Tone's Tiny D*** Dad",
    "seasons": [
-    2014,
-    2015,
     2016,
     2017,
     2018,
@@ -3485,178 +3483,6 @@
       ],
       "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
-    },
-    {
-     "year": 2015,
-     "inProgress": false,
-     "champion": {
-      "owner": "Jimmy",
-      "record": "8-5",
-      "points": 1135.76,
-      "titleNumber": 1
-     },
-     "runnerUp": {
-      "owner": "Peter",
-      "record": "7-6",
-      "points": 1318
-     },
-     "detail": {
-      "record": "8-5",
-      "points": 1135.76,
-      "pointsAgainst": 1089.92,
-      "perGame": 87.37,
-      "teams": 14,
-      "standing": 5,
-      "scoringRank": 10,
-      "bestWeek": {
-       "week": 12,
-       "points": 133.58,
-       "opponent": "Matt B"
-      },
-      "bracket": "winners",
-      "playoffs": [
-       {
-        "round": "Quarterfinal",
-        "opponent": "Zeke",
-        "points": 138.3,
-        "oppPoints": 56.36,
-        "won": true
-       },
-       {
-        "round": "Semifinal",
-        "opponent": "Paul",
-        "points": 115.16,
-        "oppPoints": 104.1,
-        "won": true
-       },
-       {
-        "round": "Final",
-        "opponent": "Peter",
-        "points": 110.54,
-        "oppPoints": 66.58,
-        "won": true
-       }
-      ],
-      "topPlayers": [
-       {
-        "name": "Matthew Stafford",
-        "position": "QB",
-        "points": 302.78
-       },
-       {
-        "name": "Odell Beckham Jr.",
-        "position": "WR",
-        "points": 223.3
-       },
-       {
-        "name": "DeAngelo Williams",
-        "position": "RB",
-        "points": 191.4
-       },
-       {
-        "name": "Doug Baldwin",
-        "position": "WR",
-        "points": 190.9
-       },
-       {
-        "name": "Jeremy Hill",
-        "position": "RB",
-        "points": 155.3
-       },
-       {
-        "name": "Patriots D/ST",
-        "position": "DST",
-        "points": 141
-       }
-      ],
-      "playersNote": "Full-season points for the players on the roster at the end of the year."
-     }
-    },
-    {
-     "year": 2014,
-     "inProgress": false,
-     "champion": {
-      "owner": "Billy",
-      "record": "8-5",
-      "points": 1155.46,
-      "titleNumber": 1
-     },
-     "runnerUp": {
-      "owner": "Reese",
-      "record": "9-4",
-      "points": 1216.02
-     },
-     "detail": {
-      "record": "8-5",
-      "points": 1155.46,
-      "pointsAgainst": 1111.72,
-      "perGame": 88.88,
-      "teams": 14,
-      "standing": 3,
-      "scoringRank": 7,
-      "bestWeek": {
-       "week": 13,
-       "points": 117.8,
-       "opponent": "Paul"
-      },
-      "bracket": "winners",
-      "playoffs": [
-       {
-        "round": "Quarterfinal",
-        "opponent": "Matt K",
-        "points": 154.78,
-        "oppPoints": 100.16,
-        "won": true
-       },
-       {
-        "round": "Semifinal",
-        "opponent": "Peter",
-        "points": 108.58,
-        "oppPoints": 89.68,
-        "won": true
-       },
-       {
-        "round": "Final",
-        "opponent": "Reese",
-        "points": 83.68,
-        "oppPoints": 54.92,
-        "won": true
-       }
-      ],
-      "topPlayers": [
-       {
-        "name": "Tom Brady",
-        "position": "QB",
-        "points": 278.06
-       },
-       {
-        "name": "Odell Beckham Jr.",
-        "position": "WR",
-        "points": 204
-       },
-       {
-        "name": "Calvin Johnson",
-        "position": "WR",
-        "points": 155.7
-       },
-       {
-        "name": "Greg Olsen",
-        "position": "TE",
-        "points": 136.8
-       },
-       {
-        "name": "A.J. Green",
-        "position": "WR",
-        "points": 136.3
-       },
-       {
-        "name": "Steelers D/ST",
-        "position": "DST",
-        "points": 124
-       }
-      ],
-      "playersNote": "Full-season points for the players on the roster at the end of the year."
-     }
     }
    ],
    "sackos": [
@@ -3864,7 +3690,7 @@
       ],
       "playersNote": "Full-season points for the players on the roster at the end of the year."
      },
-     "number": 2
+     "number": 1
     },
     {
      "year": 2023,
@@ -4473,158 +4299,6 @@
       "playersNote": "Full-season points for the players on the roster at the end of the year."
      },
      "number": 1
-    },
-    {
-     "year": 2015,
-     "owner": "Eric",
-     "detail": {
-      "record": "2-11",
-      "points": 940.12,
-      "pointsAgainst": 1239.46,
-      "perGame": 72.32,
-      "teams": 14,
-      "standing": 14,
-      "scoringRank": 14,
-      "bestWeek": {
-       "week": 11,
-       "points": 100,
-       "opponent": "Songwen"
-      },
-      "bracket": "consolation",
-      "playoffs": [
-       {
-        "round": "Consolation",
-        "opponent": "Gregory",
-        "points": 81.08,
-        "oppPoints": 104.04,
-        "won": false
-       },
-       {
-        "round": "Consolation",
-        "opponent": "Songwen",
-        "points": 66.76,
-        "oppPoints": 118.4,
-        "won": false
-       },
-       {
-        "round": "Consolation",
-        "opponent": "Matt K",
-        "points": 47.36,
-        "oppPoints": 106.44,
-        "won": false
-       }
-      ],
-      "topPlayers": [
-       {
-        "name": "Russell Wilson",
-        "position": "QB",
-        "points": 344.26
-       },
-       {
-        "name": "Jameis Winston",
-        "position": "QB",
-        "points": 289.98
-       },
-       {
-        "name": "Michael Crabtree",
-        "position": "WR",
-        "points": 146.2
-       },
-       {
-        "name": "Giovani Bernard",
-        "position": "RB",
-        "points": 132.2
-       },
-       {
-        "name": "Randall Cobb",
-        "position": "WR",
-        "points": 129.9
-       },
-       {
-        "name": "Travis Benjamin",
-        "position": "WR",
-        "points": 129.8
-       }
-      ],
-      "playersNote": "Full-season points for the players on the roster at the end of the year."
-     },
-     "number": 1
-    },
-    {
-     "year": 2014,
-     "owner": "Jimmy",
-     "detail": {
-      "record": "2-11",
-      "points": 963.82,
-      "pointsAgainst": 1200.6,
-      "perGame": 74.14,
-      "teams": 14,
-      "standing": 14,
-      "scoringRank": 14,
-      "bestWeek": {
-       "week": 4,
-       "points": 122.42,
-       "opponent": "Songwen"
-      },
-      "bracket": "consolation",
-      "playoffs": [
-       {
-        "round": "Consolation",
-        "opponent": "John",
-        "points": 12,
-        "oppPoints": 77.6,
-        "won": false
-       },
-       {
-        "round": "Consolation",
-        "opponent": "Matt B",
-        "points": 16,
-        "oppPoints": 54.72,
-        "won": false
-       },
-       {
-        "round": "Consolation",
-        "opponent": "Songwen",
-        "points": 20,
-        "oppPoints": 50.2,
-        "won": false
-       }
-      ],
-      "topPlayers": [
-       {
-        "name": "Broncos D/ST",
-        "position": "DST",
-        "points": 123
-       },
-       {
-        "name": "Buccaneers D/ST",
-        "position": "DST",
-        "points": 107
-       },
-       {
-        "name": "Sebastian Janikowski",
-        "position": "K",
-        "points": 99
-       },
-       {
-        "name": "Redskins D/ST",
-        "position": "DST",
-        "points": 63
-       },
-       {
-        "name": "Adrian Peterson",
-        "position": "RB",
-        "points": 9.3
-       },
-       {
-        "name": "Vince Young",
-        "position": "QB",
-        "points": 0
-       }
-      ],
-      "playersNote": "Full-season points for the players on the roster at the end of the year."
-     },
-     "number": 1
     }
    ],
    "tradeKings": [
@@ -4709,13 +4383,6 @@
       "perGame": 140.72
      },
      {
-      "year": 2015,
-      "owner": "Paul",
-      "record": "11-2",
-      "points": 1273.84,
-      "perGame": 97.99
-     },
-     {
       "year": 2026,
       "owner": "Josh",
       "record": "11-3",
@@ -4735,6 +4402,13 @@
       "record": "11-3",
       "points": 1730,
       "perGame": 123.57
+     },
+     {
+      "year": 2018,
+      "owner": "Eric",
+      "record": "10-3",
+      "points": 1729.04,
+      "perGame": 133
      }
     ],
     "worstRecord": [
@@ -4744,20 +4418,6 @@
       "record": "1-13",
       "points": 1242.3,
       "perGame": 88.74
-     },
-     {
-      "year": 2015,
-      "owner": "Eric",
-      "record": "2-11",
-      "points": 940.12,
-      "perGame": 72.32
-     },
-     {
-      "year": 2014,
-      "owner": "Jimmy",
-      "record": "2-11",
-      "points": 963.82,
-      "perGame": 74.14
      },
      {
       "year": 2018,
@@ -4772,6 +4432,20 @@
       "record": "2-11",
       "points": 1479.3,
       "perGame": 113.79
+     },
+     {
+      "year": 2022,
+      "owner": "Zeke",
+      "record": "3-11",
+      "points": 1345.1,
+      "perGame": 96.08
+     },
+     {
+      "year": 2026,
+      "owner": "Songwen",
+      "record": "3-11",
+      "points": 1370.5,
+      "perGame": 97.89
      }
     ],
     "mostSeasonPoints": [
