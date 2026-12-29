@@ -1987,3 +1987,9 @@ dl {
     opacity: 0.85;
   }
 }
+
+/* A league panel is focusable only so screen readers can jump to it; a ring
+   around the whole page helps no one. */
+.panel:focus-visible {
+  outline: none;
+}

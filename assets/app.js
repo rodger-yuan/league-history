@@ -445,11 +445,20 @@ function renderTrophy(league, decided, fallback) {
 
 // One shared popup for a champion's season.
 let seasonDialog;
+let usingKeyboard = false;
+addEventListener("keydown", (ev) => ev.key === "Tab" && (usingKeyboard = true), true);
+addEventListener("pointerdown", () => (usingKeyboard = false), true);
 function openSeason(league, c) {
   if (!seasonDialog) {
     seasonDialog = h("dialog", { class: "season", "aria-labelledby": "season-title" });
     // A click on the dimmed backdrop lands on the dialog element itself.
     seasonDialog.addEventListener("click", (ev) => ev.target === seasonDialog && seasonDialog.close());
+    // Closing hands focus back to the page. After a tap or click that leaves
+    // an outline around whatever it lands on, so drop it; keyboard users keep
+    // their place (and their focus ring).
+    seasonDialog.addEventListener("close", () => {
+      if (!usingKeyboard) requestAnimationFrame(() => document.activeElement?.blur?.());
+    });
     document.body.append(seasonDialog);
   }
   const d = c.detail;
