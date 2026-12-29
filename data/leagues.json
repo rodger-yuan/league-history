@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:39:26.739Z",
+ "generatedAt": "2026-12-29T17:39:57.463Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -419,7 +419,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:39:26.117Z"
+   "updatedAt": "2026-12-29T17:39:56.807Z"
   },
   {
    "key": "beat-boys",
@@ -2269,39 +2269,39 @@
     ],
     "leastSeasonPoints": [
      {
-      "year": 2015,
-      "owner": "Eli",
-      "record": "2-11",
-      "points": 897,
-      "perGame": 69
-     },
-     {
-      "year": 2016,
+      "year": 2026,
       "owner": "Brett",
-      "record": "5-7",
-      "points": 889,
-      "perGame": 74.08
+      "record": "2-11",
+      "points": 1220.08,
+      "perGame": 93.85
      },
      {
-      "year": 2017,
-      "owner": "Mac",
-      "record": "2-9-1",
-      "points": 920,
-      "perGame": 76.67
-     },
-     {
-      "year": 2017,
-      "owner": "Ryan",
-      "record": "4-8",
-      "points": 937,
-      "perGame": 78.08
-     },
-     {
-      "year": 2017,
+      "year": 2024,
       "owner": "Ethan",
+      "record": "5-8",
+      "points": 1333.54,
+      "perGame": 102.58
+     },
+     {
+      "year": 2020,
+      "owner": "Rodger",
       "record": "5-7",
-      "points": 953,
-      "perGame": 79.42
+      "points": 1291.76,
+      "perGame": 107.65
+     },
+     {
+      "year": 2025,
+      "owner": "Harry",
+      "record": "3-10",
+      "points": 1403.82,
+      "perGame": 107.99
+     },
+     {
+      "year": 2021,
+      "owner": "Brett",
+      "record": "3-10",
+      "points": 1413.34,
+      "perGame": 108.72
      }
     ],
     "mostWeekPoints": [
@@ -2348,50 +2348,50 @@
     ],
     "leastWeekPoints": [
      {
-      "year": 2017,
-      "week": 3,
-      "owner": "Mac",
-      "points": 36,
-      "opponent": "Eli",
-      "oppPoints": 109
-     },
-     {
-      "year": 2016,
-      "week": 6,
-      "owner": "Brett",
-      "points": 38,
-      "opponent": "Mac",
-      "oppPoints": 133
-     },
-     {
-      "year": 2015,
+      "year": 2024,
       "week": 1,
-      "owner": "Eli",
-      "points": 43,
-      "opponent": "Mac",
-      "oppPoints": 123
-     },
-     {
-      "year": 2016,
-      "week": 11,
-      "owner": "Brett",
-      "points": 46,
-      "opponent": "Ethan",
-      "oppPoints": 76
-     },
-     {
-      "year": 2017,
-      "week": 9,
       "owner": "Ethan",
-      "points": 47,
+      "points": 48.56,
+      "opponent": "RJ",
+      "oppPoints": 131.68
+     },
+     {
+      "year": 2021,
+      "week": 10,
+      "owner": "Brett",
+      "points": 48.94,
+      "opponent": "Harry",
+      "oppPoints": 116.1
+     },
+     {
+      "year": 2025,
+      "week": 11,
+      "owner": "Harry",
+      "points": 53.2,
+      "opponent": "Ethan",
+      "oppPoints": 132.74
+     },
+     {
+      "year": 2023,
+      "week": 4,
+      "owner": "Brett",
+      "points": 57.34,
+      "opponent": "Eli",
+      "oppPoints": 143.62
+     },
+     {
+      "year": 2026,
+      "week": 13,
+      "owner": "Brett",
+      "points": 57.4,
       "opponent": "Daniel",
-      "oppPoints": 110
+      "oppPoints": 113.78
      }
     ]
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:39:26.452Z"
+   "updatedAt": "2026-12-29T17:39:57.113Z"
   },
   {
    "key": "espn-806354",
@@ -4786,7 +4786,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:28:57.731Z"
+   "updatedAt": "2026-12-29T17:39:57.434Z"
   }
  ]
 }

@@ -33,6 +33,7 @@
         "name": "The Lindsay",
         "portrait": "lindsay"
       },
+      "lowScoringFrom": 2020,
       "managers": {
         "{861CA018-48B1-4721-9CA0-1848B1D721C0}": "Harry",
         "{5294C70F-E69C-42B6-B895-DD2CBFA853C2}": "Josh",
