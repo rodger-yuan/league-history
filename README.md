@@ -48,3 +48,7 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 ## Manager names
 
 `managers` in `leagues.config.json` maps an account id to the name shown. When a team changes hands, give an object instead: `{ "name": "Billy", "from": { "2025": "Andrew" } }` shows Billy until 2024 and Andrew from 2025 on.
+
+## Co-champions
+
+`"coChampions": { "2022": ["Josh"] }` on a league gives that manager a share of that year's title alongside ESPN's champion. A co-champion is marked with an asterisk on the plate, the Championships board and the popup.

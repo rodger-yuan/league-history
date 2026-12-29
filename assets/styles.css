@@ -1377,3 +1377,35 @@ dl {
     opacity: 0;
   }
 }
+
+/* The asterisk on a shared title. */
+.aster {
+  color: #ff6b6b;
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 0;
+}
+.token {
+  position: relative;
+}
+.token .aster {
+  position: absolute;
+  top: 12px;
+  right: 1px;
+  font-size: 2rem;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.trophy-pick .aster {
+  margin-left: 2px;
+  font-size: 1.5em;
+  vertical-align: -0.2em;
+}
+#season-title .aster {
+  margin-left: 0.08em;
+}
+.season-shared {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}

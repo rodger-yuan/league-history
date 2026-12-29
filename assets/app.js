@@ -161,7 +161,7 @@ function renderPanel(league, index) {
     "div",
     { class: "section" },
     h("div", { class: "section-head reveal" }, h("h2", {}, "League records"), h("p", {}, "All-time")),
-    renderTally(league, "Championships", decided.map(championEntry), "trophy", ["title", "titles"]),
+    renderTally(league, "Championships", decided.flatMap(championEntries), "trophy", ["title", "titles"]),
     renderTally(league, "Sackos", (league.sackos || []).map(sackoEntry), "poop", ["sacko", "sackos"]),
     RECORD_ROWS.map((row) =>
       h(
@@ -222,6 +222,7 @@ function renderTally(league, label, entries, kind, [one, many]) {
                 },
                 kind === "trophy" ? svg(ICON.trophy, "mini-trophy") : h("span", { class: "poop", "aria-hidden": "true" }, "💩"),
                 h("small", {}, e.year),
+                e.asterisk ? h("i", { class: "aster", "aria-hidden": "true" }, "*") : null,
               );
               btn.addEventListener("click", () => openSeason(league, e));
               return btn;
@@ -248,10 +249,24 @@ function webglOk() {
 const championEntry = (c) => ({
   year: c.year,
   owner: c.champion.owner,
-  kind: "champion",
+  kind: c.co?.length ? "co-champion" : "champion",
   badge: c.champion.titleNumber ? `${ordinal(c.champion.titleNumber)} title` : "",
   detail: c.detail,
+  sharedWith: (c.co || []).map((x) => x.owner),
 });
+// A season's champion followed by any co-champions, who carry an asterisk.
+const championEntries = (c) => [
+  championEntry(c),
+  ...(c.co || []).map((x) => ({
+    year: c.year,
+    owner: x.owner,
+    kind: "co-champion",
+    badge: x.titleNumber ? `${ordinal(x.titleNumber)} title` : "",
+    detail: x.detail,
+    asterisk: true,
+    sharedWith: [c.champion.owner],
+  })),
+];
 const sackoEntry = (s) => ({
   year: s.year,
   owner: s.owner,
@@ -267,8 +282,13 @@ function renderTrophy(league, decided, fallback) {
   // Newest first: each side of the base is a column of five, newest on top.
   const champions = [...decided]
     .sort((a, b) => b.year - a.year)
-    .map(championEntry)
-    .map((c) => ({ ...c, titleLabel: c.badge }));
+    .map((c) => {
+      const all = championEntries(c).map((e) => ({ ...e, titleLabel: e.badge }));
+      // One plate per year: co-champions share it.
+      return all.length > 1
+        ? { ...all[0], all, owner: all.map((e) => e.owner).join(" & "), asterisk: true, titleLabel: "Co-champions" }
+        : { ...all[0], all };
+    });
   const stage = h("div", { class: "trophy-stage", "aria-hidden": "true" }, h("div", { class: "trophy-loading" }));
   const caption = h("div", { class: "trophy-caption", "aria-live": "polite" });
   const arrow = (dir, label) =>
@@ -283,12 +303,12 @@ function renderTrophy(league, decided, fallback) {
     const onFace = champions.filter((_, i) => Math.floor(i / PER_LAYER) === face);
     caption.replaceChildren(
       ...(onFace.length
-        ? onFace.map((c) => {
+        ? onFace.flatMap((p) => p.all).map((c) => {
             const btn = h(
               "button",
               { class: "trophy-pick", type: "button", "aria-label": `${c.year}, ${c.owner}, ${c.titleLabel}. Open season details` },
               h("b", {}, c.year),
-              h("span", {}, c.owner),
+              h("span", {}, c.owner, c.asterisk ? h("i", { class: "aster" }, "*") : null),
               c.titleLabel ? h("small", {}, c.titleLabel) : null,
               svg(ICON.chevron, "go"),
             );
@@ -330,7 +350,7 @@ function renderTrophy(league, decided, fallback) {
           champions,
           reduceMotion: reduceMotion.matches,
           onFaceChange: show,
-          onSelect: (i) => open(champions[i]),
+          onSelect: (i) => open(champions[i].all[0]),
         });
         prev.disabled = next.disabled = false;
         prev.addEventListener("click", () => trophy.step(-1));
@@ -425,8 +445,9 @@ function openSeason(league, c) {
   seasonDialog.replaceChildren(
     close,
     h("p", { class: "hero-kicker" }, `${league.name} · ${c.year} ${c.kind}`),
-    h("h2", { id: "season-title" }, sacko ? `${c.owner} 💩` : c.owner),
-    c.badge ? h("p", { class: "season-badge" }, c.badge) : null,
+    h("h2", { id: "season-title" }, sacko ? `${c.owner} 💩` : c.owner, c.asterisk ? h("i", { class: "aster" }, "*") : null),
+    c.badge ? h("p", { class: "season-badge" }, c.asterisk ? `${c.badge}*` : c.badge) : null,
+    c.sharedWith?.length ? h("p", { class: "season-shared" }, `${c.asterisk ? "* " : ""}Co-champion with ${c.sharedWith.join(" and ")}`) : null,
     ...body,
   );
   if (!seasonDialog.open) seasonDialog.showModal();
@@ -486,7 +507,7 @@ function renderChampion(c, i) {
     h(
       "div",
       {},
-      h("p", { class: "champ-team" }, c.champion.owner),
+      h("p", { class: "champ-team" }, [c.champion.owner, ...(c.co || []).map((x) => `${x.owner}*`)].join(" & ")),
       meta,
       c.runnerUp
         ? h("p", { class: "champ-runner" }, `Runner-up: ${c.runnerUp.owner}`)

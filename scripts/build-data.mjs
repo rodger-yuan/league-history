@@ -60,7 +60,13 @@ async function getJson(url, headers = {}) {
 //     weeks: [{ week, id, points, oppId, oppPoints }] }           (regular season)
 // ---------------------------------------------------------------------------
 
-function summarize(seasons) {
+// Teams the config names as co-champions of a season ("coChampions": { "2022": ["Josh"] }).
+function coChampionTeams(cfg, s) {
+  const names = cfg.coChampions?.[s.year] || [];
+  return s.teams.filter((t) => t.id !== s.champion && names.includes(t.owner));
+}
+
+function summarize(seasons, cfg = {}) {
   const champions = [];
   const seasonRows = [];
   const weekRows = [];
@@ -84,6 +90,10 @@ function summarize(seasons) {
       runnerUp: s.runnerUp != null ? label(s.runnerUp) : null,
       ...(s.details?.[s.champion] ? { detail: s.details[s.champion] } : {}),
     });
+    // Co-champions named in the config share the title, marked with an asterisk.
+    const shared = s.champion != null ? coChampionTeams(cfg, s) : [];
+    if (shared.length)
+      champions.at(-1).co = shared.map((t) => ({ ...label(t.id), asterisk: true, ...(s.details?.[t.id] ? { detail: s.details[t.id] } : {}) }));
 
     if (s.regularSeasonComplete) {
       for (const t of s.teams) {
@@ -116,8 +126,10 @@ function summarize(seasons) {
   const titles = new Map();
   for (const c of [...champions].sort((a, b) => a.year - b.year)) {
     if (!c.champion) continue;
-    titles.set(c.champion.owner, (titles.get(c.champion.owner) || 0) + 1);
-    c.champion.titleNumber = titles.get(c.champion.owner);
+    for (const who of [c.champion, ...(c.co || [])]) {
+      titles.set(who.owner, (titles.get(who.owner) || 0) + 1);
+      who.titleNumber = titles.get(who.owner);
+    }
   }
 
   const sackos = seasons
@@ -614,7 +626,8 @@ function espnToSeason(d, year, cfg = {}) {
   const sacko = regularDone && played.length ? played.reduce((a, b) => (b.points < a.points ? b : a)).id : null;
   const champion = complete ? list.find((t) => t.finalRank === 1)?.id ?? null : null;
   const details = {};
-  for (const id of [champion, sacko]) if (id != null) details[id] = espnTeamDetail(d, id, teams, weeks);
+  const shared = list.filter((t) => (cfg.coChampions?.[year] || []).includes(t.owner)).map((t) => t.id);
+  for (const id of new Set([champion, sacko, ...shared])) if (id != null) details[id] = espnTeamDetail(d, id, teams, weeks);
   return {
     sacko,
     details,
@@ -762,7 +775,7 @@ for (const cfg of config.leagues) {
   const counted = [...entries.values()].filter((e) => e.year >= (cfg.firstSeason ?? 0));
   if (counted.length) {
     const updatedAt = [...entries.values()].map((e) => e.fetchedAt).sort().at(-1);
-    out.push({ ...base, name, ...summarize(counted.map((e) => e.season)), notes: meta.notes || "Regular-season games only.", status: "ok", updatedAt });
+    out.push({ ...base, name, ...summarize(counted.map((e) => e.season), cfg), notes: meta.notes || "Regular-season games only.", status: "ok", updatedAt });
   } else {
     out.push({ ...base, name, status: "pending", message: problem?.message || "No seasons found." });
   }

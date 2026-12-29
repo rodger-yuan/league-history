@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:10:56.994Z",
+ "generatedAt": "2026-12-29T17:14:41.327Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -387,7 +387,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:09:34.623Z"
+   "updatedAt": "2026-12-29T17:14:40.694Z"
   },
   {
    "key": "beat-boys",
@@ -2327,7 +2327,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:09:34.979Z"
+   "updatedAt": "2026-12-29T17:14:41.015Z"
   },
   {
    "key": "espn-806354",
@@ -2531,7 +2531,7 @@
       "owner": "Josh",
       "record": "7-7",
       "points": 1640.8,
-      "titleNumber": 1
+      "titleNumber": 2
      },
      "runnerUp": {
       "owner": "Zeke",
@@ -2694,7 +2694,80 @@
        }
       ],
       "playersNote": "Full-season points for the players on the roster at the end of the year."
-     }
+     },
+     "co": [
+      {
+       "owner": "Josh",
+       "record": "10-4",
+       "points": 1867.4,
+       "asterisk": true,
+       "detail": {
+        "record": "10-4",
+        "points": 1867.4,
+        "pointsAgainst": 1553.9,
+        "perGame": 133.39,
+        "teams": 14,
+        "standing": 1,
+        "scoringRank": 1,
+        "bestWeek": {
+         "week": 13,
+         "points": 173.9,
+         "opponent": "Jimmy"
+        },
+        "bracket": "winners",
+        "playoffs": [
+         {
+          "round": "Semifinal",
+          "opponent": "Jimmy",
+          "points": 132,
+          "oppPoints": 98.6,
+          "won": true
+         },
+         {
+          "round": "Final",
+          "opponent": "Rodger",
+          "points": 77.9,
+          "oppPoints": 130.5,
+          "won": false
+         }
+        ],
+        "topPlayers": [
+         {
+          "name": "Joe Burrow",
+          "position": "QB",
+          "points": 347.7
+         },
+         {
+          "name": "Amon-Ra St. Brown",
+          "position": "WR",
+          "points": 267.6
+         },
+         {
+          "name": "Joe Mixon",
+          "position": "RB",
+          "points": 239.5
+         },
+         {
+          "name": "Tyler Lockett",
+          "position": "WR",
+          "points": 237.3
+         },
+         {
+          "name": "Chris Godwin",
+          "position": "WR",
+          "points": 222.8
+         },
+         {
+          "name": "Evan Engram",
+          "position": "TE",
+          "points": 176.9
+         }
+        ],
+        "playersNote": "Full-season points for the players on the roster at the end of the year."
+       },
+       "titleNumber": 1
+      }
+     ]
     },
     {
      "year": 2021,

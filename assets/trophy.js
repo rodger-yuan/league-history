@@ -328,8 +328,19 @@ function platePlate(entry) {
     g.textBaseline = "middle";
     fitText(g, String(entry.year), w - 260, 176);
     engrave(g, String(entry.year), w / 2, h * 0.27);
-    fitText(g, entry.owner.toUpperCase(), w - 260, 104, 700);
-    engrave(g, entry.owner.toUpperCase(), w / 2, h * 0.61);
+    const owner = entry.owner.toUpperCase();
+    fitText(g, owner, w - (entry.asterisk ? 400 : 260), 104, 700);
+    if (entry.asterisk) {
+      // A big asterisk after the name of a shared title.
+      const nameW = g.measureText(owner).width;
+      const nameFont = g.font;
+      engrave(g, owner, w / 2 - 62, h * 0.61);
+      g.font = `900 190px ${DISPLAY}`;
+      g.textAlign = "left";
+      engrave(g, "*", w / 2 - 62 + nameW / 2 + 6, h * 0.61 + 34);
+      g.textAlign = "center";
+      g.font = nameFont;
+    } else engrave(g, owner, w / 2, h * 0.61);
     if (entry.titleLabel) {
       g.font = `700 46px ${DISPLAY}`;
       g.letterSpacing = "7px";
