@@ -24,10 +24,10 @@ const RECORD_ROWS = [
     ],
   },
   {
-    label: "Points in a season",
+    label: "Points per week, season average",
     cards: [
-      { key: "mostSeasonPoints", label: "Most", kind: "season", tone: "high" },
-      { key: "leastSeasonPoints", label: "Fewest", kind: "season", tone: "low" },
+      { key: "mostSeasonPoints", label: "Highest", kind: "season", tone: "high" },
+      { key: "leastSeasonPoints", label: "Lowest", kind: "season", tone: "low" },
     ],
   },
   {
@@ -519,7 +519,7 @@ function renderChampion(c, i) {
 
 function describe(def, r) {
   if (def.kind === "record") return { value: r.record, ctx: `${r.year} · ${fmt(r.points)} pts` };
-  if (def.kind === "season") return { value: r.points, ctx: `${r.year} · ${r.record}` };
+  if (def.kind === "season") return { value: r.perGame ?? r.points, ctx: `${r.year} · ${r.record} · ${fmt(r.points)} total` };
   const opp = r.opponent ? ` vs ${r.opponent}${r.oppPoints != null ? ` (${fmt(r.oppPoints)})` : ""}` : "";
   return { value: r.points, ctx: `Week ${r.week}, ${r.year}${opp}` };
 }

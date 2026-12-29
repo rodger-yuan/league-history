@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:15:25.879Z",
+ "generatedAt": "2026-12-29T17:15:29.890Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -177,31 +177,36 @@
       "year": 2025,
       "owner": "Alex",
       "record": "12-2",
-      "points": 2240.14
+      "points": 2240.14,
+      "perGame": 160.01
      },
      {
       "year": 2026,
       "owner": "Mac",
       "record": "11-2",
-      "points": 2294.54
+      "points": 2294.54,
+      "perGame": 176.5
      },
      {
       "year": 2026,
       "owner": "Alex",
       "record": "11-2",
-      "points": 2139.66
+      "points": 2139.66,
+      "perGame": 164.59
      },
      {
       "year": 2025,
       "owner": "Ethan",
       "record": "11-3",
-      "points": 2137.78
+      "points": 2137.78,
+      "perGame": 152.7
      },
      {
       "year": 2026,
       "owner": "Ethan",
       "record": "9-4",
-      "points": 1967.46
+      "points": 1967.46,
+      "perGame": 151.34
      }
     ],
     "worstRecord": [
@@ -209,31 +214,36 @@
       "year": 2026,
       "owner": "Rodger",
       "record": "1-12",
-      "points": 1312.18
+      "points": 1312.18,
+      "perGame": 100.94
      },
      {
       "year": 2026,
       "owner": "Harry",
       "record": "1-12",
-      "points": 1416.16
+      "points": 1416.16,
+      "perGame": 108.94
      },
      {
       "year": 2025,
       "owner": "Rodger",
       "record": "2-12",
-      "points": 1730.94
+      "points": 1730.94,
+      "perGame": 123.64
      },
      {
       "year": 2025,
       "owner": "Daniel",
       "record": "2-12",
-      "points": 1819.8
+      "points": 1819.8,
+      "perGame": 129.99
      },
      {
       "year": 2025,
       "owner": "Brett",
       "record": "2-12",
-      "points": 1829.6
+      "points": 1829.6,
+      "perGame": 130.69
      }
     ],
     "mostSeasonPoints": [
@@ -241,31 +251,36 @@
       "year": 2026,
       "owner": "Mac",
       "record": "11-2",
-      "points": 2294.54
-     },
-     {
-      "year": 2025,
-      "owner": "Alex",
-      "record": "12-2",
-      "points": 2240.14
+      "points": 2294.54,
+      "perGame": 176.5
      },
      {
       "year": 2026,
       "owner": "Alex",
       "record": "11-2",
-      "points": 2139.66
+      "points": 2139.66,
+      "perGame": 164.59
+     },
+     {
+      "year": 2025,
+      "owner": "Alex",
+      "record": "12-2",
+      "points": 2240.14,
+      "perGame": 160.01
      },
      {
       "year": 2025,
       "owner": "Ethan",
       "record": "11-3",
-      "points": 2137.78
+      "points": 2137.78,
+      "perGame": 152.7
      },
      {
-      "year": 2025,
-      "owner": "Mac",
-      "record": "9-5",
-      "points": 2127.5
+      "year": 2026,
+      "owner": "RJ",
+      "record": "7-6",
+      "points": 1982.5,
+      "perGame": 152.5
      }
     ],
     "leastSeasonPoints": [
@@ -273,31 +288,36 @@
       "year": 2026,
       "owner": "Rodger",
       "record": "1-12",
-      "points": 1312.18
+      "points": 1312.18,
+      "perGame": 100.94
      },
      {
       "year": 2026,
       "owner": "Harry",
       "record": "1-12",
-      "points": 1416.16
-     },
-     {
-      "year": 2026,
-      "owner": "Daniel",
-      "record": "5-8",
-      "points": 1621.04
+      "points": 1416.16,
+      "perGame": 108.94
      },
      {
       "year": 2025,
       "owner": "Rodger",
       "record": "2-12",
-      "points": 1730.94
+      "points": 1730.94,
+      "perGame": 123.64
      },
      {
       "year": 2026,
-      "owner": "Josh",
+      "owner": "Daniel",
       "record": "5-8",
-      "points": 1768.14
+      "points": 1621.04,
+      "perGame": 124.7
+     },
+     {
+      "year": 2025,
+      "owner": "Daniel",
+      "record": "2-12",
+      "points": 1819.8,
+      "perGame": 129.99
      }
     ],
     "mostWeekPoints": [
@@ -387,7 +407,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:15:25.114Z"
+   "updatedAt": "2026-12-29T17:15:29.286Z"
   },
   {
    "key": "beat-boys",
@@ -2117,31 +2137,36 @@
       "year": 2025,
       "owner": "Daniel",
       "record": "11-2",
-      "points": 1846.38
+      "points": 1846.38,
+      "perGame": 142.03
      },
      {
       "year": 2018,
       "owner": "Ethan",
       "record": "10-2",
-      "points": 1469.64
+      "points": 1469.64,
+      "perGame": 122.47
      },
      {
       "year": 2026,
       "owner": "Josh",
       "record": "10-3",
-      "points": 1747.76
+      "points": 1747.76,
+      "perGame": 134.44
      },
      {
       "year": 2023,
       "owner": "RJ",
       "record": "10-3",
-      "points": 1703.5
+      "points": 1703.5,
+      "perGame": 131.04
      },
      {
       "year": 2021,
       "owner": "Harry",
       "record": "10-3",
-      "points": 1698.84
+      "points": 1698.84,
+      "perGame": 130.68
      }
     ],
     "worstRecord": [
@@ -2149,31 +2174,36 @@
       "year": 2015,
       "owner": "Eli",
       "record": "2-11",
-      "points": 897
+      "points": 897,
+      "perGame": 69
      },
      {
       "year": 2026,
       "owner": "Brett",
       "record": "2-11",
-      "points": 1220.08
+      "points": 1220.08,
+      "perGame": 93.85
      },
      {
       "year": 2017,
       "owner": "Mac",
       "record": "2-9-1",
-      "points": 920
+      "points": 920,
+      "perGame": 76.67
      },
      {
       "year": 2025,
       "owner": "Harry",
       "record": "3-10",
-      "points": 1403.82
+      "points": 1403.82,
+      "perGame": 107.99
      },
      {
       "year": 2021,
       "owner": "Brett",
       "record": "3-10",
-      "points": 1413.34
+      "points": 1413.34,
+      "perGame": 108.72
      }
     ],
     "mostSeasonPoints": [
@@ -2181,63 +2211,73 @@
       "year": 2025,
       "owner": "Daniel",
       "record": "11-2",
-      "points": 1846.38
+      "points": 1846.38,
+      "perGame": 142.03
+     },
+     {
+      "year": 2020,
+      "owner": "Josh",
+      "record": "9-3",
+      "points": 1687.08,
+      "perGame": 140.59
      },
      {
       "year": 2024,
       "owner": "Daniel",
       "record": "9-4",
-      "points": 1817.7
+      "points": 1817.7,
+      "perGame": 139.82
      },
      {
       "year": 2024,
       "owner": "Harry",
       "record": "9-4",
-      "points": 1763.54
+      "points": 1763.54,
+      "perGame": 135.66
      },
      {
       "year": 2021,
       "owner": "Eli",
       "record": "9-4",
-      "points": 1763.48
-     },
-     {
-      "year": 2022,
-      "owner": "RJ",
-      "record": "8-5",
-      "points": 1755.14
+      "points": 1763.48,
+      "perGame": 135.65
      }
     ],
     "leastSeasonPoints": [
      {
-      "year": 2016,
-      "owner": "Brett",
-      "record": "5-7",
-      "points": 889
-     },
-     {
       "year": 2015,
       "owner": "Eli",
       "record": "2-11",
-      "points": 897
+      "points": 897,
+      "perGame": 69
+     },
+     {
+      "year": 2016,
+      "owner": "Brett",
+      "record": "5-7",
+      "points": 889,
+      "perGame": 74.08
      },
      {
       "year": 2017,
       "owner": "Mac",
       "record": "2-9-1",
-      "points": 920
+      "points": 920,
+      "perGame": 76.67
      },
      {
       "year": 2017,
       "owner": "Ryan",
       "record": "4-8",
-      "points": 937
+      "points": 937,
+      "perGame": 78.08
      },
      {
       "year": 2017,
       "owner": "Ethan",
       "record": "5-7",
-      "points": 953
+      "points": 953,
+      "perGame": 79.42
      }
     ],
     "mostWeekPoints": [
@@ -2327,7 +2367,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:14:41.015Z"
+   "updatedAt": "2026-12-29T17:15:29.587Z"
   },
   {
    "key": "espn-806354",
@@ -4404,31 +4444,36 @@
       "year": 2018,
       "owner": "Rodger",
       "record": "12-1",
-      "points": 1829.32
+      "points": 1829.32,
+      "perGame": 140.72
      },
      {
       "year": 2015,
       "owner": "Paul",
       "record": "11-2",
-      "points": 1273.84
+      "points": 1273.84,
+      "perGame": 97.99
      },
      {
       "year": 2026,
       "owner": "Josh",
       "record": "11-3",
-      "points": 1888.9
+      "points": 1888.9,
+      "perGame": 134.92
      },
      {
       "year": 2024,
       "owner": "Billy",
       "record": "11-3",
-      "points": 1760.3
+      "points": 1760.3,
+      "perGame": 125.74
      },
      {
       "year": 2025,
       "owner": "Peter",
       "record": "11-3",
-      "points": 1730
+      "points": 1730,
+      "perGame": 123.57
      }
     ],
     "worstRecord": [
@@ -4436,63 +4481,73 @@
       "year": 2026,
       "owner": "Matt B",
       "record": "1-13",
-      "points": 1242.3
+      "points": 1242.3,
+      "perGame": 88.74
      },
      {
       "year": 2015,
       "owner": "Eric",
       "record": "2-11",
-      "points": 940.12
+      "points": 940.12,
+      "perGame": 72.32
      },
      {
       "year": 2014,
       "owner": "Jimmy",
       "record": "2-11",
-      "points": 963.82
+      "points": 963.82,
+      "perGame": 74.14
      },
      {
       "year": 2018,
       "owner": "John",
       "record": "2-11",
-      "points": 1315.82
+      "points": 1315.82,
+      "perGame": 101.22
      },
      {
       "year": 2018,
       "owner": "Josh",
       "record": "2-11",
-      "points": 1479.3
+      "points": 1479.3,
+      "perGame": 113.79
      }
     ],
     "mostSeasonPoints": [
      {
+      "year": 2018,
+      "owner": "Rodger",
+      "record": "12-1",
+      "points": 1829.32,
+      "perGame": 140.72
+     },
+     {
       "year": 2026,
       "owner": "Josh",
       "record": "11-3",
-      "points": 1888.9
+      "points": 1888.9,
+      "perGame": 134.92
      },
      {
       "year": 2022,
       "owner": "Josh",
       "record": "10-4",
-      "points": 1867.4
+      "points": 1867.4,
+      "perGame": 133.39
      },
      {
       "year": 2018,
-      "owner": "Rodger",
-      "record": "12-1",
-      "points": 1829.32
+      "owner": "Eric",
+      "record": "10-3",
+      "points": 1729.04,
+      "perGame": 133
      },
      {
       "year": 2021,
       "owner": "Cole",
       "record": "9-5",
-      "points": 1829.1
-     },
-     {
-      "year": 2024,
-      "owner": "Matt K",
-      "record": "9-5",
-      "points": 1777
+      "points": 1829.1,
+      "perGame": 130.65
      }
     ],
     "leastSeasonPoints": [
@@ -4500,31 +4555,36 @@
       "year": 2015,
       "owner": "Eric",
       "record": "2-11",
-      "points": 940.12
+      "points": 940.12,
+      "perGame": 72.32
      },
      {
       "year": 2014,
       "owner": "Jimmy",
       "record": "2-11",
-      "points": 963.82
+      "points": 963.82,
+      "perGame": 74.14
      },
      {
       "year": 2016,
       "owner": "Paul",
       "record": "3-10",
-      "points": 978.54
+      "points": 978.54,
+      "perGame": 75.27
      },
      {
       "year": 2017,
       "owner": "Matt B",
       "record": "6-7",
-      "points": 979.62
+      "points": 979.62,
+      "perGame": 75.36
      },
      {
       "year": 2017,
       "owner": "Josh",
       "record": "4-9",
-      "points": 984.72
+      "points": 984.72,
+      "perGame": 75.75
      }
     ],
     "mostWeekPoints": [
@@ -4614,7 +4674,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:15:25.824Z"
+   "updatedAt": "2026-12-29T17:15:29.874Z"
   }
  ]
 }

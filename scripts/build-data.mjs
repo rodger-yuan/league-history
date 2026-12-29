@@ -105,6 +105,7 @@ function summarize(seasons, cfg = {}) {
           record: fmtRecord(t),
           pct: (t.wins + t.ties / 2) / games,
           points: round2(t.points),
+          perGame: round2(t.points / games),
         });
       }
     }
@@ -154,8 +155,9 @@ function summarize(seasons, cfg = {}) {
     records: {
       bestRecord: top(seasonRows, (a, b) => b.pct - a.pct || b.points - a.points).map(strip),
       worstRecord: top(seasonRows, (a, b) => a.pct - b.pct || a.points - b.points).map(strip),
-      mostSeasonPoints: top(seasonRows, (a, b) => b.points - a.points).map(strip),
-      leastSeasonPoints: top(seasonRows, (a, b) => a.points - b.points).map(strip),
+      // Ranked by the weekly average, so seasons of different lengths compare fairly.
+      mostSeasonPoints: top(seasonRows, (a, b) => b.perGame - a.perGame).map(strip),
+      leastSeasonPoints: top(seasonRows, (a, b) => a.perGame - b.perGame).map(strip),
       mostWeekPoints: top(weekRows, (a, b) => b.points - a.points),
       leastWeekPoints: top(weekRows, (a, b) => a.points - b.points),
     },
