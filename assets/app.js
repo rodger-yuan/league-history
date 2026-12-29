@@ -519,14 +519,16 @@ function openSeason(league, c) {
     body.push(h("p", { class: "season-note" }, "No detailed stats are saved for this season."));
   }
 
-  seasonDialog.replaceChildren(
+  // replaceChildren would print a null as the word "null", so drop the gaps.
+  const parts = [
     close,
     h("p", { class: "hero-kicker" }, `${league.name} · ${c.year} ${c.kind}`),
     h("h2", { id: "season-title" }, sacko ? `${c.owner} 💩` : c.owner, c.asterisk ? h("i", { class: "aster" }, "*") : null),
     c.badge ? h("p", { class: "season-badge" }, c.asterisk ? `${c.badge}*` : c.badge) : null,
     c.sharedWith?.length ? h("p", { class: "season-shared" }, `${c.asterisk ? "* " : ""}Co-champion with ${c.sharedWith.join(" and ")}`) : null,
     ...body,
-  );
+  ];
+  seasonDialog.replaceChildren(...parts.filter(Boolean));
   if (!seasonDialog.open) seasonDialog.showModal();
 }
 
