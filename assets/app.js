@@ -405,8 +405,7 @@ function renderTrophy(league, decided, fallback) {
       h(
         "p",
         { class: "trophy-hint", "aria-hidden": "true" },
-        h("span", { class: "tap-dot" }),
-        "Click any name plate for that season's stats",
+        h("span", { class: "hint-main" }, h("span", { class: "tap-dot" }), h("span", {}, "Tap a name plate for season stats")),
         h("small", {}, "Drag to rotate"),
       ),
       next,

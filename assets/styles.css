@@ -1937,3 +1937,53 @@ dl {
     border-radius: 14px;
   }
 }
+
+/* ---------- Trophy hint ---------- */
+.hint-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+/* On phones: no pill, just two tidy centred lines between the arrows. */
+@media (max-width: 600px) {
+  .trophy-ctl {
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .trophy-ctl .trophy-hint {
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.9rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .trophy-hint small {
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .trophy-hint small::before {
+    content: none;
+  }
+}
+@media (max-width: 600px) {
+  .hint-main {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text);
+    text-wrap: balance;
+  }
+  .hint-main .tap-dot {
+    display: none;
+  }
+  .trophy-hint small {
+    color: var(--gold, #e8c66a);
+    opacity: 0.85;
+  }
+}
