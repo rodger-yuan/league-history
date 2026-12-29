@@ -196,6 +196,12 @@ function renderTally(league, label, entries, kind, [one, many]) {
     { class: `tally-row is-${kind}` },
     h("h3", { class: "row-label reveal" }, label),
     h(
+      "p",
+      { class: "tally-hint reveal", "aria-hidden": "true" },
+      h("span", { class: "tap-dot" }),
+      kind === "trophy" ? "Click a trophy for that season's stats" : "Click a poop for that season's stats",
+    ),
+    h(
       "ul",
       { class: "tally reveal" },
       ranked.map((r) =>
@@ -284,6 +290,7 @@ function renderTrophy(league, decided, fallback) {
               h("b", {}, c.year),
               h("span", {}, c.owner),
               c.titleLabel ? h("small", {}, c.titleLabel) : null,
+              svg(ICON.chevron, "go"),
             );
             btn.addEventListener("click", () => open(c));
             return btn;
@@ -300,7 +307,13 @@ function renderTrophy(league, decided, fallback) {
     h("h2", { class: "trophy-name" }, league.trophy.name),
     stage,
     h("div", { class: "trophy-ctl" }, prev, caption, next),
-    h("p", { class: "trophy-hint", "aria-hidden": "true" }, "Drag to rotate · Click a plate for the season"),
+    h(
+      "p",
+      { class: "trophy-hint", "aria-hidden": "true" },
+      h("span", { class: "tap-dot" }),
+      "Click any name plate for that season's stats",
+      h("small", {}, "Drag to rotate"),
+    ),
   );
 
   // three.js is large, so it loads only once the trophy is about to be seen.

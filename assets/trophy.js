@@ -326,9 +326,9 @@ function platePlate(entry) {
     if (!entry) return;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    fitText(g, String(entry.year), w - 120, 176);
+    fitText(g, String(entry.year), w - 260, 176);
     engrave(g, String(entry.year), w / 2, h * 0.27);
-    fitText(g, entry.owner.toUpperCase(), w - 120, 104, 700);
+    fitText(g, entry.owner.toUpperCase(), w - 260, 104, 700);
     engrave(g, entry.owner.toUpperCase(), w / 2, h * 0.61);
     if (entry.titleLabel) {
       g.font = `700 46px ${DISPLAY}`;
@@ -336,6 +336,22 @@ function platePlate(entry) {
       engrave(g, entry.titleLabel.toUpperCase(), w / 2, h * 0.86);
       g.letterSpacing = "0px";
     }
+    // A dark "open" button at the right edge: the sign that the plate is clickable.
+    const cx = w - 74;
+    const cy = h / 2;
+    g.fillStyle = "rgba(24,16,6,.88)";
+    g.beginPath();
+    g.arc(cx, cy, 42, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#ffe9a8";
+    g.lineWidth = 11;
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.beginPath();
+    g.moveTo(cx - 10, cy - 19);
+    g.lineTo(cx + 11, cy);
+    g.lineTo(cx - 10, cy + 19);
+    g.stroke();
   });
 }
 
@@ -405,7 +421,8 @@ function buildTrophy({ name, champions, portrait: portraitKind }) {
   const gold = new THREE.MeshPhysicalMaterial({ color: 0xf2bd52, metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.25 });
   const paleGold = new THREE.MeshStandardMaterial({ color: 0xfff0c4, metalness: 0.85, roughness: 0.3 });
   const ebony = new THREE.MeshPhysicalMaterial({ color: 0x0d0b0a, metalness: 0.1, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const plateMat = (map) => new THREE.MeshStandardMaterial({ map, metalness: 0.55, roughness: 0.42 });
+  const plateMat = (map) =>
+    new THREE.MeshStandardMaterial({ map, metalness: 0.55, roughness: 0.42, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0 });
 
   // Champions arrive newest first. Each side holds a column of ROWS plates,
   // newest at the top, and the next ROWS years continue on the next side.
@@ -684,11 +701,27 @@ export function mountTrophy(stage, { name, champions, portrait, reduceMotion = f
     stage.classList.add("dragging", "touched");
     kick();
   });
+  // The plate under the mouse lights up and lifts off the base.
+  let lit = null;
+  function light(index) {
+    const plate = index == null ? null : plates.find((p) => p.userData.index === index) || null;
+    if (plate === lit) return;
+    for (const [p, on] of [[lit, false], [plate, true]]) {
+      if (!p) continue;
+      p.material.emissiveIntensity = on ? 0.5 : 0;
+      p.scale.setScalar(on ? 1.06 : 1);
+    }
+    lit = plate;
+    stage.classList.toggle("on-plate", !!plate);
+    kick();
+  }
+  el.addEventListener("pointerleave", () => light(null));
   el.addEventListener("pointermove", (ev) => {
     if (!dragging) {
-      if (ev.pointerType === "mouse") stage.classList.toggle("on-plate", plateAt(ev) != null);
+      if (ev.pointerType === "mouse") light(plateAt(ev));
       return;
     }
+    light(null);
     const dx = ev.clientX - lastX;
     const dy = ev.clientY - lastY;
     const dt = Math.max(ev.timeStamp - lastT, 1);
