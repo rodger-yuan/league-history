@@ -1992,3 +1992,19 @@ dl {
     scroll-behavior: auto;
   }
 }
+
+/* Keep each champion button on one line on narrow screens. */
+.trophy-pick small {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .trophy-pick {
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 0.98rem;
+  }
+  .trophy-pick small {
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+  }
+}
