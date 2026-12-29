@@ -280,13 +280,21 @@ async function espnHeaders() {
 async function espnSeason(cfg, year, headers) {
   const game = cfg.game || "ffl";
   try {
-    return await getJson(`${ESPN}/${game}/seasons/${year}/segments/0/leagues/${cfg.leagueId}?${ESPN_VIEWS}`, headers);
+    try {
+      return await getJson(`${ESPN}/${game}/seasons/${year}/segments/0/leagues/${cfg.leagueId}?${ESPN_VIEWS}`, headers);
+    } catch (err) {
+      if (err.status === 401) throw err;
+      // Seasons before 2018 only exist on the history endpoint.
+      const arr = await getJson(`${ESPN}/${game}/leagueHistory/${cfg.leagueId}?seasonId=${year}&${ESPN_VIEWS}`, headers);
+      if (!Array.isArray(arr) || !arr[0]) throw err;
+      return arr[0];
+    }
   } catch (err) {
-    if (err.status === 401) throw err;
-    // Seasons before 2018 only exist on the history endpoint.
-    const arr = await getJson(`${ESPN}/${game}/leagueHistory/${cfg.leagueId}?seasonId=${year}&${ESPN_VIEWS}`, headers);
-    if (!Array.isArray(arr) || !arr[0]) throw err;
-    return arr[0];
+    // Fallback: a season saved by hand from a signed-in browser, as
+    // .espn-import/<leagueId>/<year>.json (the same JSON the API returns).
+    const local = await readJson(resolve(root, `.espn-import/${cfg.leagueId}/${year}.json`));
+    if (local) return local;
+    throw err;
   }
 }
 

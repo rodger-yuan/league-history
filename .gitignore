@@ -2,3 +2,4 @@ node_modules
 .cache
 .espn-cookies.json
 .DS_Store
+.espn-import

@@ -23,6 +23,8 @@ To find them, log in at fantasy.espn.com, open the browser's developer tools, an
 
 Without the cookies the ESPN tabs keep showing whatever is already in the archive.
 
+A season can also be dropped in by hand: save the API's JSON for it as `.espn-import/<leagueId>/<year>.json` (gitignored) and the build uses that file whenever ESPN refuses the live request. The 2014–2025 seasons were loaded this way from a signed-in browser.
+
 ## Preview locally
 
 ```bash
