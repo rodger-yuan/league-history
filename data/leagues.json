@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:09:11.748Z",
+ "generatedAt": "2026-12-29T17:09:35.311Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -387,7 +387,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:01:59.742Z"
+   "updatedAt": "2026-12-29T17:09:34.623Z"
   },
   {
    "key": "beat-boys",
@@ -2327,7 +2327,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:09:11.435Z"
+   "updatedAt": "2026-12-29T17:09:34.979Z"
   },
   {
    "key": "espn-806354",
@@ -4541,7 +4541,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:09:11.722Z"
+   "updatedAt": "2026-12-29T17:09:35.297Z"
   }
  ]
 }
