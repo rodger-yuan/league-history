@@ -44,3 +44,7 @@ Then open http://localhost:4190.
 ## Trophies
 
 Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its `portrait` (`lindsay` or `panda`, both painted in `assets/trophy.js`). The trophies and poops on the Championships and Sackos boards open the same season popup as the plates.
+
+## Manager names
+
+`managers` in `leagues.config.json` maps an account id to the name shown. When a team changes hands, give an object instead: `{ "name": "Billy", "from": { "2025": "Andrew" } }` shows Billy until 2024 and Andrew from 2025 on.

@@ -24,6 +24,17 @@ const OUT = resolve(root, "data/leagues.json");
 const TOP_N = 5;
 
 const round2 = (n) => Math.round(n * 100) / 100;
+
+// A manager's display name from the config. Usually a plain name; when a team
+// changed hands it is { name, from: { 2025: "New name" } }, where each year is
+// the first season the new name applies.
+function managerName(cfg, id, year) {
+  const m = cfg.managers?.[id];
+  if (m == null || typeof m === "string") return m ?? null;
+  let name = m.name ?? null;
+  for (const y of Object.keys(m.from || {}).map(Number).sort((a, b) => a - b)) if (year >= y) name = m.from[y];
+  return name;
+}
 const readJson = async (p) => {
   try {
     return JSON.parse(await readFile(p, "utf8"));
@@ -243,7 +254,7 @@ async function sleeperToSeason(raw, cfg) {
           id: r.roster_id,
           team: u?.metadata?.team_name || (u ? `Team ${u.display_name}` : `Roster ${r.roster_id}`),
           ownerId: r.owner_id ?? null,
-          owner: cfg.managers?.[r.owner_id] ?? u?.display_name ?? null,
+          owner: managerName(cfg, r.owner_id, Number(raw.league.season)) ?? u?.display_name ?? null,
           wins: 0,
           losses: 0,
           ties: 0,
@@ -527,7 +538,8 @@ function espnToSeason(d, year, cfg = {}) {
     return t.primaryOwner || (t.owners || [])[0] || null;
   };
   const ownerName = (t) => {
-    if (cfg.managers?.[ownerId(t)]) return cfg.managers[ownerId(t)];
+    const named = managerName(cfg, ownerId(t), year);
+    if (named) return named;
     const m = members.get(ownerId(t));
     if (!m) return null;
     const firstName = (m.firstName || "").trim();

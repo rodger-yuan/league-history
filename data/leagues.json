@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:09:00.186Z",
+ "generatedAt": "2026-12-29T17:09:11.748Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -2327,7 +2327,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:08:59.826Z"
+   "updatedAt": "2026-12-29T17:09:11.435Z"
   },
   {
    "key": "espn-806354",
@@ -2384,7 +2384,7 @@
       "bestWeek": {
        "week": 1,
        "points": 145.3,
-       "opponent": "Billy / Andrew"
+       "opponent": "Andrew"
       },
       "bracket": "winners",
       "playoffs": [
@@ -2555,7 +2555,7 @@
       "playoffs": [
        {
         "round": "Quarterfinal",
-        "opponent": "Billy / Andrew",
+        "opponent": "Billy",
         "points": 128.7,
         "oppPoints": 110.9,
         "won": true
@@ -2706,7 +2706,7 @@
       "titleNumber": 1
      },
      "runnerUp": {
-      "owner": "Billy / Andrew",
+      "owner": "Billy",
       "record": "7-7",
       "points": 1668.5
      },
@@ -2741,7 +2741,7 @@
        },
        {
         "round": "Final",
-        "opponent": "Billy / Andrew",
+        "opponent": "Billy",
         "points": 156.4,
         "oppPoints": 103.2,
         "won": true
@@ -3036,7 +3036,7 @@
       "titleNumber": 1
      },
      "runnerUp": {
-      "owner": "Billy / Andrew",
+      "owner": "Billy",
       "record": "10-3",
       "points": 1177.68
      },
@@ -3064,7 +3064,7 @@
        },
        {
         "round": "Final",
-        "opponent": "Billy / Andrew",
+        "opponent": "Billy",
         "points": 108.56,
         "oppPoints": 100.22,
         "won": true
@@ -3274,7 +3274,7 @@
      "year": 2014,
      "inProgress": false,
      "champion": {
-      "owner": "Billy / Andrew",
+      "owner": "Billy",
       "record": "8-5",
       "points": 1155.46,
       "titleNumber": 1
@@ -3439,7 +3439,7 @@
        },
        {
         "round": "Consolation",
-        "opponent": "Billy / Andrew",
+        "opponent": "Andrew",
         "points": 149.3,
         "oppPoints": 114.8,
         "won": true
@@ -3674,7 +3674,7 @@
        },
        {
         "round": "Consolation",
-        "opponent": "Billy / Andrew",
+        "opponent": "Billy",
         "points": 113.7,
         "oppPoints": 87.5,
         "won": true
@@ -3895,7 +3895,7 @@
        },
        {
         "round": "Consolation",
-        "opponent": "Billy / Andrew",
+        "opponent": "Billy",
         "points": 96.98,
         "oppPoints": 75.62,
         "won": true
@@ -4116,7 +4116,7 @@
       "playoffs": [
        {
         "round": "Consolation",
-        "opponent": "Billy / Andrew",
+        "opponent": "Billy",
         "points": 102.18,
         "oppPoints": 101.14,
         "won": true
@@ -4347,7 +4347,7 @@
      },
      {
       "year": 2024,
-      "owner": "Billy / Andrew",
+      "owner": "Billy",
       "record": "11-3",
       "points": 1760.3
      },
@@ -4466,7 +4466,7 @@
      {
       "year": 2026,
       "week": 12,
-      "owner": "Billy / Andrew",
+      "owner": "Andrew",
       "points": 198.9,
       "opponent": "Paul",
       "oppPoints": 102.2
@@ -4526,7 +4526,7 @@
       "week": 9,
       "owner": "Josh",
       "points": 37.6,
-      "opponent": "Billy / Andrew",
+      "opponent": "Billy",
       "oppPoints": 76.34
      },
      {
@@ -4541,7 +4541,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:09:00.161Z"
+   "updatedAt": "2026-12-29T17:09:11.722Z"
   }
  ]
 }
