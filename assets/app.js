@@ -63,7 +63,7 @@ let svgCount = 0;
 function svg(markup, cls) {
   const t = document.createElement("template");
   const n = ++svgCount;
-  t.innerHTML = markup.trim().replace(/\b(id="|url\(#)(t[gsc])\b/g, `$1$2${n}`);
+  t.innerHTML = markup.trim().replace(/\b(id="|url\(#)(t[a-z])\b/g, `$1$2${n}`);
   const el = t.content.firstElementChild;
   if (cls) el.setAttribute("class", cls);
   el.setAttribute("aria-hidden", "true");
@@ -76,6 +76,33 @@ const ICON = {
   chevron:
     '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  // The small cup inside a trophy cabinet.
+  cup: `<svg viewBox="0 0 64 70">
+    <defs>
+      <linearGradient id="ta" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8a5a0c"/><stop offset=".18" stop-color="#e9b441"/><stop offset=".36" stop-color="#fff4c4"/>
+        <stop offset=".55" stop-color="#f1bd4a"/><stop offset=".8" stop-color="#b9780f"/><stop offset="1" stop-color="#6e4406"/>
+      </linearGradient>
+      <linearGradient id="tb" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6b3f12"/><stop offset="1" stop-color="#2a1705"/>
+      </linearGradient>
+      <radialGradient id="td" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#5a3604"/><stop offset="1" stop-color="#a26d10"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="32" cy="67" rx="21" ry="3" fill="#000" opacity=".45"/>
+    <path d="M17 12H8c-1 11 4 19 13 21M47 12h9c1 11-4 19-13 21" fill="none" stroke="url(#ta)" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M16 8h32c0 17-5 28-16 30C21 36 16 25 16 8z" fill="url(#ta)"/>
+    <ellipse cx="32" cy="8" rx="16" ry="3.6" fill="url(#td)" stroke="#ffe9a8" stroke-width="1"/>
+    <path d="M22 13c0 10 2 17 6 21" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+    <path d="M32 19l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.800 4-.6z" fill="#fff6d0" opacity=".9"/>
+    <path d="M29 38h6l1.500 7h-9z" fill="url(#ta)"/>
+    <ellipse cx="32" cy="45.500" rx="7" ry="2.200" fill="url(#ta)"/>
+    <path d="M22 47h20l2 6H20z" fill="url(#ta)"/>
+    <rect x="15" y="53" width="34" height="12" rx="1.500" fill="url(#tb)"/>
+    <rect x="15" y="53" width="34" height="2" fill="#a8743b"/>
+    <rect x="24" y="57.500" width="16" height="5" rx="1" fill="url(#ta)"/>
+  </svg>`,
   trophy: `<svg viewBox="0 0 120 120">
     <defs>
       <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
@@ -187,48 +214,118 @@ function renderPanel(league, index) {
 function renderTally(league, label, entries, kind, [one, many]) {
   if (!entries.length) return null;
   const byOwner = new Map();
-  // Trophy cases and toilets are shown for every current manager, earned or not.
-  if (kind !== "handshake") for (const m of league.managers || []) byOwner.set(m, []);
+  // Cabinets and toilets are shown for every current manager, earned or not.
+  for (const m of league.managers || []) byOwner.set(m, []);
   for (const e of entries) byOwner.set(e.owner, [...(byOwner.get(e.owner) || []), e]);
   const ranked = [...byOwner.entries()]
     .map(([owner, list]) => ({ owner, list: list.sort((a, b) => a.year - b.year) }))
     .sort((a, b) => b.list.length - a.list.length || (b.list.at(-1)?.year ?? 0) - (a.list.at(-1)?.year ?? 0) || a.owner.localeCompare(b.owner));
-  // What holds each manager's tokens: a glass trophy case, or a toilet that
-  // gets dirtier with every Sacko (and is solid gold with none).
-  const hold = (r, tokens) => {
-    const count = r.list.length;
-    if (kind === "trophy")
+  let n = 0;
+
+  const token = (r, e) => {
+    const style = `--i:${Math.min(n++, 24)}`;
+    // Trade King handshakes are a plain statue, not a button.
+    if (kind === "handshake")
       return h(
-        "div",
-        { class: `case${count ? "" : " is-empty"}` },
-        h("span", { class: "case-top", "aria-hidden": "true" }),
-        h(
-          "div",
-          { class: "case-glass" },
-          count ? tokens : h("p", { class: "case-void" }, h("span", { "aria-hidden": "true" }, "🕸️"), "Empty"),
-        ),
-        h("span", { class: "case-base", "aria-hidden": "true" }),
+        "span",
+        { class: "token is-static", style },
+        h("span", { class: "statue", "aria-hidden": "true" }, h("span", {}, "🤝")),
+        h("small", { class: "plaque" }, e.year),
+        h("small", { class: "token-count" }, `${e.trades} trades`),
       );
-    if (kind === "poop")
-      return h(
-        "div",
-        { class: `loo${count ? "" : " is-gold"}`, "data-dirt": Math.min(count, 4) },
-        count ? null : h("span", { class: "loo-crown", "aria-hidden": "true" }, "👑"),
-        count >= 3 ? h("span", { class: "loo-fly", "aria-hidden": "true" }, "🪰") : null,
-        count >= 4 ? h("span", { class: "loo-fly two", "aria-hidden": "true" }, "🪰") : null,
-        count >= 4 ? h("span", { class: "loo-stink", "aria-hidden": "true" }, h("i"), h("i"), h("i")) : null,
-        h("span", { class: "loo-tank", "aria-hidden": "true" }),
-        h("div", { class: "loo-bowl" }, count ? tokens : h("span", { class: "loo-shine", "aria-hidden": "true" }, "✨")),
-        h("span", { class: "loo-foot", "aria-hidden": "true" }),
-      );
-    return tokens;
+    const btn = h(
+      "button",
+      { class: "token", type: "button", style, "aria-label": `${r.owner}, ${e.year} ${e.kind}. Open season details` },
+      kind === "trophy" ? svg(ICON.cup, "cup") : h("span", { class: "poop", "aria-hidden": "true" }, "💩"),
+      h("small", { class: kind === "trophy" ? "plaque" : "" }, e.year),
+      e.asterisk ? h("i", { class: "aster", "aria-hidden": "true" }, "*") : null,
+    );
+    btn.addEventListener("click", () => openSeason(league, e));
+    return btn;
   };
-  const tally = (r) => {
+
+  const countText = (r) => {
     const count = r.list.length;
     if (count) return `${count} ${count === 1 ? one : many}`;
-    return kind === "trophy" ? "No titles yet" : "Golden throne";
+    return kind === "trophy" ? "No titles yet" : kind === "poop" ? "Golden throne" : "Never Trade King";
   };
-  let n = 0;
+
+  // A glass-fronted cabinet: trophies (or handshakes) on lit shelves, the
+  // manager's name on a brass plate. Empty ones are dark and cobwebbed.
+  const cabinet = (r) => {
+    const count = r.list.length;
+    return h(
+      "div",
+      { class: `cab${count ? "" : " is-empty"}` },
+      h("span", { class: "cab-crown", "aria-hidden": "true" }),
+      h(
+        "div",
+        { class: "cab-body" },
+        h("div", { class: "tokens" }, r.list.map((e) => token(r, e))),
+        count
+          ? null
+          : h("p", { class: "cab-void" }, h("span", { class: "cab-web", "aria-hidden": "true" }, "🕸️"), h("span", { class: "cab-tag" }, "Empty")),
+      ),
+      h("div", { class: "cab-plinth" }, h("span", { class: "cab-plate" }, r.owner)),
+    );
+  };
+
+  // A toilet holding the poops, dirtier with every Sacko; solid gold with none.
+  const toilet = (r) => {
+    const count = r.list.length;
+    return h(
+      "div",
+      { class: `loo${count ? "" : " is-gold"}`, "data-dirt": Math.min(count, 4) },
+      count ? null : h("span", { class: "loo-crown", "aria-hidden": "true" }, "👑"),
+      count >= 3 ? h("span", { class: "loo-fly", "aria-hidden": "true" }, "🪰") : null,
+      count >= 4 ? h("span", { class: "loo-fly two", "aria-hidden": "true" }, "🪰") : null,
+      count >= 4 ? h("span", { class: "loo-stink", "aria-hidden": "true" }, h("i"), h("i"), h("i")) : null,
+      h("span", { class: "loo-tank", "aria-hidden": "true" }, h("span", { class: "loo-handle" })),
+      h(
+        "div",
+        { class: "loo-seat" },
+        h(
+          "div",
+          { class: "loo-water" },
+          count ? h("div", { class: "tokens" }, r.list.map((e) => token(r, e))) : h("span", { class: "loo-shine", "aria-hidden": "true" }, "✨"),
+        ),
+      ),
+      h("span", { class: "loo-body", "aria-hidden": "true" }),
+      h("span", { class: "loo-foot", "aria-hidden": "true" }),
+      h("span", { class: "loo-floor", "aria-hidden": "true" }),
+    );
+  };
+
+  const list = h(
+    "ul",
+    { class: "tally reveal", tabindex: "0", "aria-label": label },
+    ranked.map((r) =>
+      h(
+        "li",
+        {},
+        kind === "poop" ? toilet(r) : cabinet(r),
+        kind === "poop" ? h("p", { class: "tally-name" }, r.owner) : h("span", { class: "visually-hidden" }, r.owner),
+        h("p", { class: "tally-count" }, countText(r)),
+      ),
+    ),
+  );
+
+  // Two rows that scroll sideways a screenful at a time.
+  const arrow = (dir, text) => h("button", { class: `shelf-arrow ${dir}`, type: "button", "aria-label": text, hidden: true }, svg(ICON.chevron));
+  const prev = arrow("prev", `Earlier in ${label}`);
+  const next = arrow("next", `More in ${label}`);
+  const sync = () => {
+    const max = list.scrollWidth - list.clientWidth;
+    prev.hidden = next.hidden = max < 4;
+    prev.disabled = list.scrollLeft < 4;
+    next.disabled = list.scrollLeft > max - 4;
+  };
+  const page = (dir) => list.scrollBy({ left: dir * list.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+  prev.addEventListener("click", () => page(-1));
+  next.addEventListener("click", () => page(1));
+  list.addEventListener("scroll", sync, { passive: true });
+  new ResizeObserver(sync).observe(list);
+
   return h(
     "div",
     { class: `tally-row is-${kind}` },
@@ -241,50 +338,7 @@ function renderTally(league, label, entries, kind, [one, many]) {
           h("span", { class: "tap-dot" }),
           kind === "trophy" ? "Click a trophy for that season's stats" : "Click a poop for that season's stats",
         ),
-    h(
-      "ul",
-      { class: "tally reveal" },
-      ranked.map((r) =>
-        h(
-          "li",
-          {},
-          hold(
-            r,
-            h(
-            "div",
-            { class: "tokens" },
-            r.list.map((e) => {
-              // Trade King tokens are a plain badge, not a button.
-              if (kind === "handshake")
-                return h(
-                  "span",
-                  { class: "token is-static", style: `--i:${Math.min(n++, 24)}` },
-                  h("span", { class: "poop", "aria-hidden": "true" }, "🤝"),
-                  h("small", {}, e.year),
-                  h("small", { class: "token-count" }, `${e.trades} trades`),
-                );
-              const btn = h(
-                "button",
-                {
-                  class: "token",
-                  type: "button",
-                  style: `--i:${Math.min(n++, 24)}`,
-                  "aria-label": `${r.owner}, ${e.year} ${e.kind}. Open season details`,
-                },
-                kind === "trophy" ? svg(ICON.trophy, "mini-trophy") : h("span", { class: "poop", "aria-hidden": "true" }, "💩"),
-                h("small", {}, e.year),
-                e.asterisk ? h("i", { class: "aster", "aria-hidden": "true" }, "*") : null,
-              );
-              btn.addEventListener("click", () => openSeason(league, e));
-              return btn;
-            }),
-            ),
-          ),
-          h("p", { class: "tally-name" }, r.owner),
-          h("p", { class: "tally-count" }, tally(r)),
-        ),
-      ),
-    ),
+    h("div", { class: "shelf" }, prev, list, next),
   );
 }
 

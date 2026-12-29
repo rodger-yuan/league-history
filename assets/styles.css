@@ -988,10 +988,6 @@ dl {
   background: var(--surface);
   text-align: center;
 }
-.tally-row.is-trophy li:first-child {
-  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
-  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%), var(--surface);
-}
 .tokens {
   display: flex;
   flex-wrap: wrap;
@@ -1410,251 +1406,519 @@ dl {
   font-size: 0.92rem;
 }
 
-/* Trade King badges: same shape as the other tokens, but not clickable. */
-.token.is-static {
-  width: 50px;
-  padding-inline: 0;
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-  cursor: default;
-}
-.tally.in .token.is-static:hover {
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-  transform: none;
-}
-.token .token-count {
-  color: var(--gold);
-  font-size: 0.6rem;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
+/* ---------- Boards: two rows that scroll sideways ---------- */
 
-/* ---------- Trophy cases ---------- */
-
-.tally-row.is-trophy li:first-child {
-  border-color: var(--line);
-  background: var(--surface);
-}
-.tally-row.is-trophy .tally,
-.tally-row.is-poop .tally {
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-}
-.case {
-  width: 100%;
-  max-width: 150px;
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
-}
-.case-top,
-.case-base {
-  display: block;
-  height: 9px;
-  margin: 0 -4px;
-  border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(180deg, #8a5a2b, #4f3015);
-  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.35);
-}
-.case-base {
-  height: 11px;
-  border-radius: 2px 2px 5px 5px;
-}
-.case-glass {
+.shelf {
   position: relative;
-  min-height: 66px;
-  padding: 4px 6px 0;
-  border-inline: 5px solid #5d3a1a;
-  background:
-    linear-gradient(115deg, transparent 0 28%, rgba(255, 255, 255, 0.1) 28% 36%, transparent 36% 44%, rgba(255, 255, 255, 0.05) 44% 48%, transparent 48%),
-    radial-gradient(120% 80% at 50% 0%, rgba(246, 196, 83, 0.22), transparent 70%),
-    #17120c;
-  overflow: hidden;
 }
-/* One wooden shelf under each row of trophies. */
-.case-glass .tokens {
-  gap: 0 4px;
-  background: repeating-linear-gradient(180deg, transparent 0 57px, #7a4f26 57px 59px, #3f260f 59px 62px);
+.tally-row .tally {
+  --cols: 2;
+  --gap: 14px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-template-columns: none;
+  grid-auto-columns: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  gap: 22px var(--gap);
+  padding: 22px 2px 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
-.case .token {
-  width: 46px;
-  height: 62px;
-  min-height: 0;
-  padding: 6px 0 9px;
-  border-color: transparent;
+@media (min-width: 560px) {
+  .tally-row .tally { --cols: 3; }
+}
+@media (min-width: 780px) {
+  .tally-row .tally { --cols: 4; }
+}
+@media (min-width: 1000px) {
+  .tally-row .tally { --cols: 5; }
+}
+.tally-row .tally li {
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   background: none;
-  box-shadow: none;
+  scroll-snap-align: start;
 }
-.tally.in .case .token:hover {
-  border-color: transparent;
-  background: radial-gradient(closest-side, rgba(246, 196, 83, 0.35), transparent);
-  box-shadow: none;
-  transform: translateY(-3px) scale(1.14);
+.tally-row .tally-name {
+  margin-top: 10px;
 }
-.case.is-empty {
-  filter: none;
-  opacity: 0.75;
+.tally-row .tally-count {
+  margin-top: 6px;
 }
-.case.is-empty .case-top,
-.case.is-empty .case-base {
-  background: linear-gradient(180deg, #4a3a2c, #2c2219);
-  box-shadow: none;
-}
-.case.is-empty .case-glass {
-  border-inline-color: #382b1f;
-  background:
-    linear-gradient(115deg, transparent 0 28%, rgba(255, 255, 255, 0.04) 28% 36%, transparent 36%),
-    repeating-linear-gradient(180deg, transparent 0 57px, #33271b 57px 62px),
-    #0c0b0a;
-}
-.case-void {
+.shelf-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 2px;
-  height: 57px;
-  color: var(--faint);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: 50%;
+  background: rgba(14, 14, 20, 0.92);
+  color: var(--gold);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: opacity 0.2s, background 0.2s;
 }
-.case-void span {
+.shelf-arrow[hidden] {
+  display: none;
+}
+.shelf-arrow:hover {
+  background: #23232e;
+}
+.shelf-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.shelf-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+.shelf-arrow.prev {
+  left: -8px;
+}
+.shelf-arrow.prev svg {
+  transform: rotate(90deg);
+}
+.shelf-arrow.next {
+  right: -8px;
+}
+.shelf-arrow.next svg {
+  transform: rotate(-90deg);
+}
+
+/* ---------- Trophy cabinets ---------- */
+
+.cab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.6));
+}
+/* Crown moulding, stepped and tapering back. */
+.cab-crown {
+  display: block;
+  height: 18px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #d9a465 0 2px, #9a6631 2px 7px, #54310f 7px 9px, #b07c40 9px 10px, #7d4f22 10px 15px, #2f1a07 15px);
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 96% 100%, 4% 100%, 0 45%);
+}
+.cab-body {
+  position: relative;
+  flex: 1;
+  min-height: 156px;
+  margin: 0 5px;
+  border: solid transparent;
+  border-width: 5px 9px 0;
+  border-image: linear-gradient(90deg, #c08a4a 0, #7a4d22 4%, #3a2109 8%, #3a2109 92%, #7a4d22 96%, #c08a4a 100%) 1;
+  /* Lit from a lamp in the roof, with a deep velvet back wall. */
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(255, 221, 150, 0.5), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, #5a1820, #2a0a0e 70%, #1a0608);
+  box-shadow: inset 12px 0 14px -6px rgba(0, 0, 0, 0.85), inset -12px 0 14px -6px rgba(0, 0, 0, 0.85), inset 0 16px 16px -10px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+/* The lamp. */
+.cab-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 30%;
+  right: 30%;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: #fff6d2;
+  box-shadow: 0 0 16px 5px rgba(255, 224, 150, 0.75);
+}
+/* The glass door: reflections over everything inside. */
+.cab-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(112deg, transparent 0 20%, rgba(255, 255, 255, 0.16) 20% 28%, transparent 28% 36%, rgba(255, 255, 255, 0.07) 36% 40%, transparent 40%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 26%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px calc(100% - 1px), rgba(255, 255, 255, 0.12) 0);
+  pointer-events: none;
+}
+/* Shelves: a lit top edge, a wooden front, and the shadow it casts. */
+.cab .tokens {
+  position: relative;
+  align-content: flex-start;
+  gap: 0 2px;
+  min-height: 156px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 68px,
+    rgba(255, 240, 200, 0.75) 68px 69px,
+    #b9824a 69px 71px,
+    #6b4320 71px 74px,
+    rgba(0, 0, 0, 0.55) 74px 76px,
+    rgba(0, 0, 0, 0.2) 76px 78px
+  );
+}
+.cab .token {
+  align-content: end;
+  width: 54px;
+  height: 78px;
+  min-height: 0;
+  padding: 0 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+}
+.tally.in .cab .token:hover {
+  background: radial-gradient(closest-side, rgba(255, 224, 150, 0.4), transparent);
+  box-shadow: none;
+  transform: translateY(-2px) scale(1.12);
+}
+.cup {
+  width: 42px;
+  height: 46px;
+  filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.45));
+}
+.plaque,
+.token small.plaque {
+  margin-top: 1px;
+  padding: 0 5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fff0b8, #d9a53c 55%, #9a6c1c);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+  color: #2c1d05;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.tally.in .cab .token:hover small.plaque {
+  color: #2c1d05;
+}
+/* Trade King: a golden handshake on a block. */
+.token.is-static {
+  cursor: default;
+}
+.tally.in .cab .token.is-static:hover {
+  background: none;
+  transform: none;
+}
+.cab .token.is-static {
+  padding-bottom: 11px;
+}
+.statue {
+  display: grid;
+  justify-items: center;
   font-size: 20px;
   line-height: 1;
-  opacity: 0.6;
+  filter: sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(1.08) drop-shadow(0 0 5px rgba(255, 214, 120, 0.5));
+}
+.statue::after {
+  content: "";
+  width: 20px;
+  height: 7px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #7a4d0c, #f6d77a 40%, #b8862b 70%, #6e4406);
+}
+.token .token-count {
+  color: #ffe9a8;
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+/* The base, with the manager's name on a brass plate. */
+.cab-plinth {
+  position: relative;
+  padding: 8px 8px 9px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(180deg, #d9a465 0 2px, #8a5a2b 2px 4px, #6b4320 4px, #3a2109);
+  text-align: center;
+  clip-path: polygon(3% 0, 97% 0, 100% 22%, 100% 100%, 0 100%, 0 22%);
+}
+.cab-plate {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 3px;
+  background:
+    radial-gradient(2px 2px at 5px 50%, #5a3d0a 60%, transparent 62%),
+    radial-gradient(2px 2px at calc(100% - 5px) 50%, #5a3d0a 60%, transparent 62%),
+    linear-gradient(135deg, #fff3c0, #e3b450 45%, #a3741f 80%, #d9a53c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.6);
+  color: #2c1d05;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* An empty cabinet: lamp off, dusty, cobwebbed. */
+.cab.is-empty {
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.5));
+}
+.cab.is-empty .cab-crown,
+.cab.is-empty .cab-plinth {
+  filter: saturate(0.25) brightness(0.6);
+}
+.cab.is-empty .cab-body {
+  border-image: linear-gradient(90deg, #6d6257 0, #40372e 4%, #1e1914 8%, #1e1914 92%, #40372e 96%, #6d6257 100%) 1;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 7px), linear-gradient(180deg, #17120f, #0a0807);
+}
+.cab.is-empty .cab-body::before {
+  background: #3a3632;
+  box-shadow: none;
+}
+.cab.is-empty .tokens {
+  background: repeating-linear-gradient(180deg, transparent 0 68px, rgba(255, 255, 255, 0.12) 68px 69px, #453a30 69px 71px, #2a231c 71px 74px, rgba(0, 0, 0, 0.5) 74px 78px);
+}
+.cab-void {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+.cab-web {
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  font-size: 34px;
+  line-height: 1;
+  opacity: 0.55;
   filter: grayscale(1);
+}
+/* A paper tag hanging from the top shelf. */
+.cab-tag {
+  position: relative;
+  margin-top: -18px;
+  padding: 3px 9px;
+  border-radius: 2px;
+  background: #d8cfbd;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  color: #4a3d2b;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-5deg);
+}
+.cab-tag::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 1px;
+  height: 26px;
+  background: #8c8273;
 }
 
 /* ---------- Toilets ---------- */
 
 .loo {
-  --por: #f3f0e8;
-  --por-dark: #cfc9bb;
-  --water: #7cc7ee;
-  --water-deep: #3f8fc4;
+  --por: #f1eee6;
+  --por-light: #ffffff;
+  --por-dark: #b9b3a4;
+  --water: #9bdcff;
+  --water-deep: #2f7fb8;
   --grime: 0;
   position: relative;
   display: grid;
   justify-items: center;
-  width: 100%;
-  max-width: 132px;
-  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.45));
+  width: min(100%, 158px);
+  margin: 0 auto;
+  padding-top: 8px;
 }
 .loo[data-dirt="2"] {
-  --por: #e3dabd;
-  --por-dark: #b5a77c;
-  --water: #a9b877;
-  --water-deep: #6f8048;
-  --grime: 0.35;
+  --por: #e2d7b4;
+  --por-light: #f3ecd0;
+  --por-dark: #a8996b;
+  --water: #b9c77f;
+  --water-deep: #62753a;
+  --grime: 0.4;
 }
 .loo[data-dirt="3"] {
-  --por: #cbb98a;
-  --por-dark: #94804f;
-  --water: #94803f;
-  --water-deep: #5e4f22;
-  --grime: 0.65;
+  --por: #c9b582;
+  --por-light: #dfd0a4;
+  --por-dark: #8a7645;
+  --water: #9c8a45;
+  --water-deep: #54461c;
+  --grime: 0.7;
 }
 .loo[data-dirt="4"] {
-  --por: #a98f5d;
-  --por-dark: #6c5632;
-  --water: #6b4a22;
-  --water-deep: #3a2610;
+  --por: #a68a57;
+  --por-light: #c2a874;
+  --por-dark: #65502c;
+  --water: #74522a;
+  --water-deep: #33210c;
   --grime: 1;
+}
+/* Every porcelain part is shaded like a cylinder: dark edges, a bright band. */
+.loo-tank,
+.loo-body,
+.loo-foot {
+  background: linear-gradient(90deg, var(--por-dark), var(--por) 20%, var(--por-light) 38%, var(--por) 58%, var(--por-dark));
 }
 .loo-tank {
   position: relative;
-  width: 62%;
-  height: 26px;
-  border-radius: 7px 7px 3px 3px;
-  background: linear-gradient(180deg, var(--por), var(--por-dark));
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  width: 64%;
+  height: 50px;
+  border-radius: 6px 6px 5px 5px;
+  box-shadow: inset 0 -10px 10px -4px rgba(0, 0, 0, 0.28);
 }
-/* Flush handle. */
+/* The lid. */
 .loo-tank::before {
   content: "";
   position: absolute;
-  top: 7px;
-  right: 8px;
-  width: 14px;
+  top: -6px;
+  left: -5px;
+  right: -5px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--por-light), var(--por) 55%, var(--por-dark));
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+/* Chrome flush lever. */
+.loo-handle {
+  position: absolute;
+  top: 13px;
+  left: 9px;
+  width: 17px;
   height: 5px;
   border-radius: 3px;
-  background: #9aa3ad;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  background: linear-gradient(180deg, #fff, #9aa3ad 55%, #5d656e);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
-/* Grime: blotches and drips that fade in with each Sacko. */
+.loo-handle::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #8d96a0 60%, #4d545c);
+}
+/* Grime: blotches and runs that fade in with each Sacko. */
 .loo-tank::after,
-.loo-foot::after {
+.loo-body::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background:
-    radial-gradient(9px 7px at 22% 60%, #4a3212 60%, transparent 62%),
-    radial-gradient(6px 9px at 55% 85%, #5a3d17 60%, transparent 62%),
-    radial-gradient(5px 5px at 38% 25%, #6b4a1c 60%, transparent 62%),
-    linear-gradient(180deg, transparent 40%, rgba(74, 50, 18, 0.55));
+    radial-gradient(10px 8px at 24% 58%, #4a3212 60%, transparent 62%),
+    radial-gradient(6px 12px at 62% 78%, #5a3d17 60%, transparent 62%),
+    radial-gradient(5px 5px at 78% 30%, #6b4a1c 60%, transparent 62%),
+    radial-gradient(4px 14px at 44% 70%, rgba(74, 50, 18, 0.8) 60%, transparent 62%),
+    linear-gradient(180deg, transparent 35%, rgba(74, 50, 18, 0.6));
   opacity: var(--grime);
 }
-.loo-bowl {
+/* The seat: a thick ring seen from above and in front. */
+.loo-seat {
   position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: -9px;
+  padding: 9px 12px 13px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--por-light), var(--por) 50%, var(--por-dark));
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.18),
+    0 6px 0 var(--por-dark),
+    0 7px 0 rgba(0, 0, 0, 0.35),
+    0 14px 12px rgba(0, 0, 0, 0.45);
+}
+.loo-water {
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: 100%;
-  min-height: 78px;
-  margin-top: -2px;
-  padding: 6px 4px 16px;
-  border: 6px solid var(--por);
-  border-top-width: 11px;
-  border-bottom-color: var(--por-dark);
-  border-radius: 16px 16px 50% 50% / 12px 12px 44px 44px;
+  min-height: 62px;
+  padding: 8px 4px 6px;
+  border-radius: 50%;
   background:
-    radial-gradient(60% 40% at 30% 20%, rgba(255, 255, 255, 0.35), transparent 70%),
-    linear-gradient(180deg, var(--water), var(--water-deep));
-  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 calc(var(--grime) * 5px) rgba(74, 50, 18, 0.55);
+    radial-gradient(46% 30% at 34% 24%, rgba(255, 255, 255, 0.65), transparent 72%),
+    radial-gradient(closest-side, var(--water), var(--water-deep));
+  box-shadow:
+    inset 0 10px 12px rgba(0, 0, 0, 0.6),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.4),
+    inset 0 0 0 calc(var(--grime) * 6px) rgba(74, 50, 18, 0.62),
+    0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.loo-body {
+  position: relative;
+  z-index: 1;
+  width: 72%;
+  height: 46px;
+  margin-top: -22px;
+  border-radius: 0 0 50% 50% / 0 0 92% 92%;
+  box-shadow: inset 0 -12px 12px -4px rgba(0, 0, 0, 0.3);
 }
 .loo-foot {
   position: relative;
-  width: 44%;
-  height: 15px;
-  margin-top: -3px;
-  background: linear-gradient(180deg, var(--por-dark), var(--por));
-  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+  width: 48%;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 0 0 4px 4px;
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 8px 8px -4px rgba(0, 0, 0, 0.45);
+}
+.loo-floor {
+  width: 92%;
+  height: 14px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+  z-index: 0;
 }
 .loo .tokens {
   gap: 0;
 }
 .loo .token {
-  width: 44px;
+  width: 42px;
   min-height: 0;
-  padding: 2px 0;
-  border-color: transparent;
+  padding: 1px 0;
+  border: 0;
   background: none;
   box-shadow: none;
 }
+.loo .poop {
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+}
 .loo .token small {
   color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 .tally.in .loo .token:hover {
-  border-color: transparent;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.35), transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.4), transparent);
   box-shadow: none;
   transform: translateY(-3px) scale(1.16);
 }
 .loo-fly {
   position: absolute;
-  top: 2px;
-  left: 4px;
-  z-index: 1;
-  font-size: 14px;
+  top: 6px;
+  left: 2px;
+  z-index: 3;
+  font-size: 15px;
   animation: loo-buzz 2.6s ease-in-out infinite;
 }
 .loo-fly.two {
-  top: 30px;
+  top: 44px;
   left: auto;
-  right: 0;
+  right: -2px;
   animation-duration: 3.4s;
   animation-direction: reverse;
 }
@@ -1666,8 +1930,9 @@ dl {
 }
 .loo-stink {
   position: absolute;
-  top: -16px;
+  top: -14px;
   left: 50%;
+  z-index: 3;
   display: flex;
   gap: 9px;
   transform: translateX(-50%);
@@ -1689,36 +1954,30 @@ dl {
 
 /* The golden throne, for a manager who has never finished last. */
 .loo.is-gold {
-  --por: #ffe08a;
-  --por-dark: #b8862b;
-  --water: #fff6d0;
-  --water-deep: #f2c14b;
-  filter: drop-shadow(0 0 14px rgba(246, 196, 83, 0.55));
+  --por: #f3c24f;
+  --por-light: #fff6c8;
+  --por-dark: #8f6312;
+  --water: #fffbe6;
+  --water-deep: #e8b53c;
+  filter: drop-shadow(0 0 16px rgba(246, 196, 83, 0.5));
 }
-.loo.is-gold .loo-tank,
-.loo.is-gold .loo-foot {
-  background: linear-gradient(135deg, #fff3b8, #f6c453 45%, #a8771f);
-}
-.loo.is-gold .loo-tank::before {
-  background: #fff7d6;
+.loo.is-gold .loo-handle {
+  background: linear-gradient(180deg, #fff, #ffe08a 55%, #b8862b);
 }
 .loo-crown {
   position: absolute;
-  top: -15px;
-  z-index: 1;
-  font-size: 18px;
+  top: -12px;
+  z-index: 3;
+  font-size: 20px;
   line-height: 1;
 }
 .loo-shine {
-  font-size: 24px;
+  font-size: 26px;
   animation: loo-twinkle 2.4s ease-in-out infinite;
 }
 @keyframes loo-twinkle {
   0%, 100% { transform: scale(0.85) rotate(-8deg); opacity: 0.7; }
   50% { transform: scale(1.15) rotate(8deg); opacity: 1; }
-}
-.tally-row.is-poop .tally li {
-  padding-top: 26px;
 }
 @media (prefers-reduced-motion: reduce) {
   .loo-fly,
@@ -1728,5 +1987,8 @@ dl {
   }
   .loo-stink i {
     opacity: 0.7;
+  }
+  .tally-row .tally {
+    scroll-behavior: auto;
   }
 }
