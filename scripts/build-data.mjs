@@ -251,6 +251,19 @@ async function playersFor(cfg, ids) {
 const SLEEPER_NOTE_KDEF =
   "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.";
 
+// Completed trades for a Sleeper league-year, slimmed to who and when. Sleeper
+// files offseason trades under week 1 of the season they lead into.
+async function fetchSleeperTrades(id) {
+  const rounds = await Promise.all(
+    Array.from({ length: 18 }, (_, i) => getJson(`${SLEEPER}/league/${id}/transactions/${i + 1}`).catch(() => [])),
+  );
+  return rounds
+    .flat()
+    .filter((t) => t?.type === "trade" && t.status === "complete")
+    .map((t) => ({ id: t.transaction_id, week: t.leg, at: t.status_updated, roster_ids: t.roster_ids }))
+    .sort((a, b) => a.at - b.at);
+}
+
 async function fetchSleeperRaw(id, state) {
   const league = await getJson(`${SLEEPER}/league/${id}`);
   const [users, rosters, winners_bracket, losers_bracket] = await Promise.all([
@@ -269,7 +282,8 @@ async function fetchSleeperRaw(id, state) {
     if (entries?.length) matchups[i + 1] = entries;
   });
   // completedWeek: the last week that had fully finished when this was fetched.
-  return { league, users, rosters, winners_bracket, losers_bracket, matchups, completedWeek: isCurrent ? state.week - 1 : 18 };
+  const trades = await fetchSleeperTrades(id);
+  return { league, users, rosters, winners_bracket, losers_bracket, matchups, trades, completedWeek: isCurrent ? state.week - 1 : 18 };
 }
 
 async function sleeperToSeason(raw, cfg) {
@@ -324,6 +338,11 @@ async function sleeperToSeason(raw, cfg) {
     }
     return total;
   };
+
+  if (raw.trades) {
+    for (const t of teams.values()) t.trades = 0;
+    for (const tr of raw.trades) for (const rid of tr.roster_ids || []) if (teams.has(rid)) teams.get(rid).trades++;
+  }
 
   const weeks = [];
   for (let week = 1; week <= lastWeek; week++) {
@@ -815,6 +834,12 @@ for (const cfg of config.leagues) {
         e.raw.rosters = saved;
         touched = true;
       }
+    }
+    if (cfg.platform === "sleeper" && !e.raw.trades && cfg.tradeKing) {
+      try {
+        e.raw.trades = await fetchSleeperTrades(e.raw.league.league_id);
+        touched = true;
+      } catch {}
     }
     const season = cfg.platform === "sleeper" ? await sleeperToSeason(e.raw, cfg) : espnToSeason(e.raw, e.year, cfg);
     if (touched || JSON.stringify(season) !== JSON.stringify(e.season)) {
