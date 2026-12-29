@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T15:53:49.295Z",
+ "generatedAt": "2026-12-29T16:07:39.672Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -247,7 +247,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T15:53:48.586Z"
+   "updatedAt": "2026-12-29T16:07:39.313Z"
   },
   {
    "key": "beat-boys",
@@ -278,12 +278,12 @@
      "year": 2025,
      "inProgress": false,
      "champion": {
-      "owner": "Daniel M.",
+      "owner": "Daniel",
       "record": "11-2",
       "points": 1846.38
      },
      "runnerUp": {
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "8-5",
       "points": 1696.24
      }
@@ -292,12 +292,12 @@
      "year": 2024,
      "inProgress": false,
      "champion": {
-      "owner": "Brett C.",
+      "owner": "Brett",
       "record": "8-5",
       "points": 1556.8
      },
      "runnerUp": {
-      "owner": "Mac G.",
+      "owner": "Mac",
       "record": "9-4",
       "points": 1746.28
      }
@@ -306,12 +306,12 @@
      "year": 2023,
      "inProgress": false,
      "champion": {
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "record": "8-5",
       "points": 1648.7
      },
      "runnerUp": {
-      "owner": "Eli P.",
+      "owner": "Eli",
       "record": "7-6",
       "points": 1666.3
      }
@@ -320,12 +320,12 @@
      "year": 2022,
      "inProgress": false,
      "champion": {
-      "owner": "Alex S.",
+      "owner": "Alex",
       "record": "7-6",
       "points": 1692.96
      },
      "runnerUp": {
-      "owner": "RJ S.",
+      "owner": "RJ",
       "record": "8-5",
       "points": 1755.14
      }
@@ -334,12 +334,12 @@
      "year": 2021,
      "inProgress": false,
      "champion": {
-      "owner": "Alex S.",
+      "owner": "Alex",
       "record": "9-4",
       "points": 1698.18
      },
      "runnerUp": {
-      "owner": "Harry R.",
+      "owner": "Harry",
       "record": "10-3",
       "points": 1698.84
      }
@@ -348,12 +348,12 @@
      "year": 2020,
      "inProgress": false,
      "champion": {
-      "owner": "Ethan P.",
+      "owner": "Ethan",
       "record": "6-6",
       "points": 1517.08
      },
      "runnerUp": {
-      "owner": "Harry R.",
+      "owner": "Harry",
       "record": "9-3",
       "points": 1579.02
      }
@@ -362,12 +362,12 @@
      "year": 2019,
      "inProgress": false,
      "champion": {
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "7-5",
       "points": 1348.4
      },
      "runnerUp": {
-      "owner": "Daniel M.",
+      "owner": "Daniel",
       "record": "6-6",
       "points": 1275.66
      }
@@ -376,12 +376,12 @@
      "year": 2018,
      "inProgress": false,
      "champion": {
-      "owner": "Mac G.",
+      "owner": "Mac",
       "record": "8-4",
       "points": 1496.24
      },
      "runnerUp": {
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "record": "7-5",
       "points": 1440.58
      }
@@ -390,12 +390,12 @@
      "year": 2017,
      "inProgress": false,
      "champion": {
-      "owner": "Daniel M.",
+      "owner": "Daniel",
       "record": "9-3",
       "points": 1241
      },
      "runnerUp": {
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "record": "8-4",
       "points": 1099
      }
@@ -404,12 +404,12 @@
      "year": 2016,
      "inProgress": false,
      "champion": {
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "7-5",
       "points": 1237
      },
      "runnerUp": {
-      "owner": "Alex S.",
+      "owner": "Alex",
       "record": "8-4",
       "points": 1179
      }
@@ -418,12 +418,12 @@
      "year": 2015,
      "inProgress": false,
      "champion": {
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "record": "8-5",
       "points": 1310
      },
      "runnerUp": {
-      "owner": "Mac G.",
+      "owner": "Mac",
       "record": "10-3",
       "points": 1302
      }
@@ -433,31 +433,31 @@
     "bestRecord": [
      {
       "year": 2025,
-      "owner": "Daniel M.",
+      "owner": "Daniel",
       "record": "11-2",
       "points": 1846.38
      },
      {
       "year": 2018,
-      "owner": "Ethan P.",
+      "owner": "Ethan",
       "record": "10-2",
       "points": 1469.64
      },
      {
       "year": 2026,
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "10-3",
       "points": 1747.76
      },
      {
       "year": 2023,
-      "owner": "RJ S.",
+      "owner": "RJ",
       "record": "10-3",
       "points": 1703.5
      },
      {
       "year": 2021,
-      "owner": "Harry R.",
+      "owner": "Harry",
       "record": "10-3",
       "points": 1698.84
      }
@@ -465,31 +465,31 @@
     "worstRecord": [
      {
       "year": 2015,
-      "owner": "Eli P.",
+      "owner": "Eli",
       "record": "2-11",
       "points": 897
      },
      {
       "year": 2026,
-      "owner": "Brett C.",
+      "owner": "Brett",
       "record": "2-11",
       "points": 1220.08
      },
      {
       "year": 2017,
-      "owner": "Mac G.",
+      "owner": "Mac",
       "record": "2-9-1",
       "points": 920
      },
      {
       "year": 2025,
-      "owner": "Harry R.",
+      "owner": "Harry",
       "record": "3-10",
       "points": 1403.82
      },
      {
       "year": 2021,
-      "owner": "Brett C.",
+      "owner": "Brett",
       "record": "3-10",
       "points": 1413.34
      }
@@ -497,31 +497,31 @@
     "mostSeasonPoints": [
      {
       "year": 2025,
-      "owner": "Daniel M.",
+      "owner": "Daniel",
       "record": "11-2",
       "points": 1846.38
      },
      {
       "year": 2024,
-      "owner": "Daniel M.",
+      "owner": "Daniel",
       "record": "9-4",
       "points": 1817.7
      },
      {
       "year": 2024,
-      "owner": "Harry R.",
+      "owner": "Harry",
       "record": "9-4",
       "points": 1763.54
      },
      {
       "year": 2021,
-      "owner": "Eli P.",
+      "owner": "Eli",
       "record": "9-4",
       "points": 1763.48
      },
      {
       "year": 2022,
-      "owner": "RJ S.",
+      "owner": "RJ",
       "record": "8-5",
       "points": 1755.14
      }
@@ -529,31 +529,31 @@
     "leastSeasonPoints": [
      {
       "year": 2016,
-      "owner": "Brett C.",
+      "owner": "Brett",
       "record": "5-7",
       "points": 889
      },
      {
       "year": 2015,
-      "owner": "Eli P.",
+      "owner": "Eli",
       "record": "2-11",
       "points": 897
      },
      {
       "year": 2017,
-      "owner": "Mac G.",
+      "owner": "Mac",
       "record": "2-9-1",
       "points": 920
      },
      {
       "year": 2017,
-      "owner": "Ryan S.",
+      "owner": "Ryan",
       "record": "4-8",
       "points": 937
      },
      {
       "year": 2017,
-      "owner": "Ethan P.",
+      "owner": "Ethan",
       "record": "5-7",
       "points": 953
      }
@@ -562,41 +562,41 @@
      {
       "year": 2018,
       "week": 9,
-      "owner": "RJ S.",
+      "owner": "RJ",
       "points": 210.6,
-      "opponent": "Mac G.",
+      "opponent": "Mac",
       "oppPoints": 135.74
      },
      {
       "year": 2023,
       "week": 13,
-      "owner": "Alex S.",
+      "owner": "Alex",
       "points": 204.08,
-      "opponent": "Harry R.",
+      "opponent": "Harry",
       "oppPoints": 123.5
      },
      {
       "year": 2026,
       "week": 5,
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "points": 188,
-      "opponent": "Mac G.",
+      "opponent": "Mac",
       "oppPoints": 117.14
      },
      {
       "year": 2026,
       "week": 7,
-      "owner": "Alex S.",
+      "owner": "Alex",
       "points": 185.56,
-      "opponent": "Rodger Y.",
+      "opponent": "Rodger",
       "oppPoints": 110.12
      },
      {
       "year": 2022,
       "week": 5,
-      "owner": "Ethan P.",
+      "owner": "Ethan",
       "points": 185.06,
-      "opponent": "Joshua D.",
+      "opponent": "Joshua",
       "oppPoints": 95.18
      }
     ],
@@ -604,48 +604,48 @@
      {
       "year": 2017,
       "week": 3,
-      "owner": "Mac G.",
+      "owner": "Mac",
       "points": 36,
-      "opponent": "Eli P.",
+      "opponent": "Eli",
       "oppPoints": 109
      },
      {
       "year": 2016,
       "week": 6,
-      "owner": "Brett C.",
+      "owner": "Brett",
       "points": 38,
-      "opponent": "Mac G.",
+      "opponent": "Mac",
       "oppPoints": 133
      },
      {
       "year": 2015,
       "week": 1,
-      "owner": "Eli P.",
+      "owner": "Eli",
       "points": 43,
-      "opponent": "Mac G.",
+      "opponent": "Mac",
       "oppPoints": 123
      },
      {
       "year": 2016,
       "week": 11,
-      "owner": "Brett C.",
+      "owner": "Brett",
       "points": 46,
-      "opponent": "Ethan P.",
+      "opponent": "Ethan",
       "oppPoints": 76
      },
      {
       "year": 2017,
       "week": 9,
-      "owner": "Ethan P.",
+      "owner": "Ethan",
       "points": 47,
-      "opponent": "Daniel M.",
+      "opponent": "Daniel",
       "oppPoints": 110
      }
     ]
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T15:53:49.067Z"
+   "updatedAt": "2026-12-29T16:07:39.496Z"
   },
   {
    "key": "espn-806354",
@@ -675,12 +675,12 @@
      "year": 2025,
      "inProgress": false,
      "champion": {
-      "owner": "Songwen C.",
+      "owner": "Songwen",
       "record": "10-4",
       "points": 1663.4
      },
      "runnerUp": {
-      "owner": "Matthew K.",
+      "owner": "Matt K",
       "record": "8-6",
       "points": 1657.5
      }
@@ -689,12 +689,12 @@
      "year": 2024,
      "inProgress": false,
      "champion": {
-      "owner": "Eric T.",
+      "owner": "Eric",
       "record": "8-6",
       "points": 1635.9
      },
      "runnerUp": {
-      "owner": "Paul B.",
+      "owner": "Paul",
       "record": "9-5",
       "points": 1656.4
      }
@@ -703,12 +703,12 @@
      "year": 2023,
      "inProgress": false,
      "champion": {
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "7-7",
       "points": 1640.8
      },
      "runnerUp": {
-      "owner": "Zeke O.",
+      "owner": "Zeke",
       "record": "10-4",
       "points": 1768.8
      }
@@ -717,12 +717,12 @@
      "year": 2022,
      "inProgress": false,
      "champion": {
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "record": "9-5",
       "points": 1684.5
      },
      "runnerUp": {
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "10-4",
       "points": 1867.4
      }
@@ -731,12 +731,12 @@
      "year": 2021,
      "inProgress": false,
      "champion": {
-      "owner": "Paul B.",
+      "owner": "Paul",
       "record": "9-5",
       "points": 1709.5
      },
      "runnerUp": {
-      "owner": "William N.",
+      "owner": "Billy / Andrew",
       "record": "7-7",
       "points": 1668.5
      }
@@ -745,12 +745,12 @@
      "year": 2020,
      "inProgress": false,
      "champion": {
-      "owner": "Matt B.",
+      "owner": "Matt B",
       "record": "8-5",
       "points": 1611.5
      },
      "runnerUp": {
-      "owner": "Cole R.",
+      "owner": "Cole",
       "record": "9-4",
       "points": 1537.9
      }
@@ -759,12 +759,12 @@
      "year": 2019,
      "inProgress": false,
      "champion": {
-      "owner": "Eric T.",
+      "owner": "Eric",
       "record": "7-6",
       "points": 1535.96
      },
      "runnerUp": {
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "7-6",
       "points": 1479.12
      }
@@ -773,12 +773,12 @@
      "year": 2018,
      "inProgress": false,
      "champion": {
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "record": "12-1",
       "points": 1829.32
      },
      "runnerUp": {
-      "owner": "Zeke O.",
+      "owner": "Zeke",
       "record": "7-6",
       "points": 1571.4
      }
@@ -787,12 +787,12 @@
      "year": 2017,
      "inProgress": false,
      "champion": {
-      "owner": "Songwen C.",
+      "owner": "Songwen",
       "record": "9-4",
       "points": 1251.5
      },
      "runnerUp": {
-      "owner": "William N.",
+      "owner": "Billy / Andrew",
       "record": "10-3",
       "points": 1177.68
      }
@@ -801,12 +801,12 @@
      "year": 2016,
      "inProgress": false,
      "champion": {
-      "owner": "Cole R.",
+      "owner": "Cole",
       "record": "10-3",
       "points": 1304.34
      },
      "runnerUp": {
-      "owner": "Matthew K.",
+      "owner": "Matt K",
       "record": "9-4",
       "points": 1400.64
      }
@@ -816,31 +816,31 @@
     "bestRecord": [
      {
       "year": 2018,
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "record": "12-1",
       "points": 1829.32
      },
      {
       "year": 2026,
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "11-3",
       "points": 1888.9
      },
      {
       "year": 2024,
-      "owner": "William N.",
+      "owner": "Billy / Andrew",
       "record": "11-3",
       "points": 1760.3
      },
      {
       "year": 2025,
-      "owner": "Peter S.",
+      "owner": "Peter",
       "record": "11-3",
       "points": 1730
      },
      {
       "year": 2018,
-      "owner": "Eric T.",
+      "owner": "Eric",
       "record": "10-3",
       "points": 1729.04
      }
@@ -848,31 +848,31 @@
     "worstRecord": [
      {
       "year": 2026,
-      "owner": "Matt B.",
+      "owner": "Matt B",
       "record": "1-13",
       "points": 1242.3
      },
      {
       "year": 2018,
-      "owner": "John U.",
+      "owner": "John",
       "record": "2-11",
       "points": 1315.82
      },
      {
       "year": 2018,
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "2-11",
       "points": 1479.3
      },
      {
       "year": 2022,
-      "owner": "Zeke O.",
+      "owner": "Zeke",
       "record": "3-11",
       "points": 1345.1
      },
      {
       "year": 2026,
-      "owner": "Songwen C.",
+      "owner": "Songwen",
       "record": "3-11",
       "points": 1370.5
      }
@@ -880,31 +880,31 @@
     "mostSeasonPoints": [
      {
       "year": 2026,
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "11-3",
       "points": 1888.9
      },
      {
       "year": 2022,
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "10-4",
       "points": 1867.4
      },
      {
       "year": 2018,
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "record": "12-1",
       "points": 1829.32
      },
      {
       "year": 2021,
-      "owner": "Cole R.",
+      "owner": "Cole",
       "record": "9-5",
       "points": 1829.1
      },
      {
       "year": 2024,
-      "owner": "Matthew K.",
+      "owner": "Matt K",
       "record": "9-5",
       "points": 1777
      }
@@ -912,31 +912,31 @@
     "leastSeasonPoints": [
      {
       "year": 2016,
-      "owner": "Paul B.",
+      "owner": "Paul",
       "record": "3-10",
       "points": 978.54
      },
      {
       "year": 2017,
-      "owner": "Matt B.",
+      "owner": "Matt B",
       "record": "6-7",
       "points": 979.62
      },
      {
       "year": 2017,
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "record": "4-9",
       "points": 984.72
      },
      {
       "year": 2017,
-      "owner": "Eric T.",
+      "owner": "Eric",
       "record": "4-9",
       "points": 999.54
      },
      {
       "year": 2017,
-      "owner": "Cole R.",
+      "owner": "Cole",
       "record": "7-6",
       "points": 1042.58
      }
@@ -945,41 +945,41 @@
      {
       "year": 2018,
       "week": 4,
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "points": 204.46,
-      "opponent": "Peter S.",
+      "opponent": "Peter",
       "oppPoints": 113.06
      },
      {
       "year": 2026,
       "week": 12,
-      "owner": "William N.",
+      "owner": "Billy / Andrew",
       "points": 198.9,
-      "opponent": "Paul B.",
+      "opponent": "Paul",
       "oppPoints": 102.2
      },
      {
       "year": 2020,
       "week": 12,
-      "owner": "Rodger Y.",
+      "owner": "Rodger",
       "points": 191.2,
-      "opponent": "Matthew K.",
+      "opponent": "Matt K",
       "oppPoints": 149.1
      },
      {
       "year": 2026,
       "week": 10,
-      "owner": "Zeke O.",
+      "owner": "Zeke",
       "points": 188.3,
-      "opponent": "Matt B.",
+      "opponent": "Matt B",
       "oppPoints": 87.7
      },
      {
       "year": 2026,
       "week": 8,
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "points": 188.2,
-      "opponent": "Eric T.",
+      "opponent": "Eric",
       "oppPoints": 85.2
      }
     ],
@@ -987,48 +987,48 @@
      {
       "year": 2017,
       "week": 9,
-      "owner": "Joshua D.",
+      "owner": "Joshua",
       "points": 37.6,
-      "opponent": "William N.",
+      "opponent": "Billy / Andrew",
       "oppPoints": 76.34
      },
      {
       "year": 2016,
       "week": 3,
-      "owner": "Zeke O.",
+      "owner": "Zeke",
       "points": 37.98,
-      "opponent": "Songwen C.",
+      "opponent": "Songwen",
       "oppPoints": 126.3
      },
      {
       "year": 2016,
       "week": 4,
-      "owner": "Paul B.",
+      "owner": "Paul",
       "points": 39.12,
-      "opponent": "Matt B.",
+      "opponent": "Matt B",
       "oppPoints": 71.76
      },
      {
       "year": 2016,
       "week": 5,
-      "owner": "Paul B.",
+      "owner": "Paul",
       "points": 44.58,
-      "opponent": "Peter S.",
+      "opponent": "Peter",
       "oppPoints": 100.58
      },
      {
       "year": 2016,
       "week": 10,
-      "owner": "R O.",
+      "owner": "Reese",
       "points": 44.76,
-      "opponent": "Joshua D.",
+      "opponent": "Joshua",
       "oppPoints": 103.34
      }
     ]
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T15:53:49.241Z"
+   "updatedAt": "2026-12-29T16:07:39.632Z"
   }
  ]
 }
