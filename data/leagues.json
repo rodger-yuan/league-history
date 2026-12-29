@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T16:22:14.495Z",
+ "generatedAt": "2026-12-29T16:22:18.123Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -247,7 +247,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:22:13.864Z"
+   "updatedAt": "2026-12-29T16:22:17.844Z"
   },
   {
    "key": "beat-boys",
@@ -283,7 +283,7 @@
       "points": 1846.38
      },
      "runnerUp": {
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "8-5",
       "points": 1696.24
      }
@@ -362,7 +362,7 @@
      "year": 2019,
      "inProgress": false,
      "champion": {
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "7-5",
       "points": 1348.4
      },
@@ -404,7 +404,7 @@
      "year": 2016,
      "inProgress": false,
      "champion": {
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "7-5",
       "points": 1237
      },
@@ -445,7 +445,7 @@
      },
      {
       "year": 2026,
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "10-3",
       "points": 1747.76
      },
@@ -596,7 +596,7 @@
       "week": 5,
       "owner": "Ethan",
       "points": 185.06,
-      "opponent": "Joshua",
+      "opponent": "Josh",
       "oppPoints": 95.18
      }
     ],
@@ -645,7 +645,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:22:14.344Z"
+   "updatedAt": "2026-12-29T16:22:17.968Z"
   },
   {
    "key": "espn-806354",
@@ -703,7 +703,7 @@
      "year": 2023,
      "inProgress": false,
      "champion": {
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "7-7",
       "points": 1640.8
      },
@@ -722,7 +722,7 @@
       "points": 1684.5
      },
      "runnerUp": {
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "10-4",
       "points": 1867.4
      }
@@ -764,7 +764,7 @@
       "points": 1535.96
      },
      "runnerUp": {
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "7-6",
       "points": 1479.12
      }
@@ -822,7 +822,7 @@
      },
      {
       "year": 2026,
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "11-3",
       "points": 1888.9
      },
@@ -860,7 +860,7 @@
      },
      {
       "year": 2018,
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "2-11",
       "points": 1479.3
      },
@@ -880,13 +880,13 @@
     "mostSeasonPoints": [
      {
       "year": 2026,
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "11-3",
       "points": 1888.9
      },
      {
       "year": 2022,
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "10-4",
       "points": 1867.4
      },
@@ -924,7 +924,7 @@
      },
      {
       "year": 2017,
-      "owner": "Joshua",
+      "owner": "Josh",
       "record": "4-9",
       "points": 984.72
      },
@@ -977,7 +977,7 @@
      {
       "year": 2026,
       "week": 8,
-      "owner": "Joshua",
+      "owner": "Josh",
       "points": 188.2,
       "opponent": "Eric",
       "oppPoints": 85.2
@@ -987,7 +987,7 @@
      {
       "year": 2017,
       "week": 9,
-      "owner": "Joshua",
+      "owner": "Josh",
       "points": 37.6,
       "opponent": "Billy / Andrew",
       "oppPoints": 76.34
@@ -1021,14 +1021,14 @@
       "week": 10,
       "owner": "Reese",
       "points": 44.76,
-      "opponent": "Joshua",
+      "opponent": "Josh",
       "oppPoints": 103.34
      }
     ]
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:22:14.478Z"
+   "updatedAt": "2026-12-29T16:22:18.095Z"
   }
  ]
 }
