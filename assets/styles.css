@@ -1868,3 +1868,72 @@ dl {
     letter-spacing: 0.04em;
   }
 }
+
+/* ---------- League switcher on phones ----------
+   All leagues visible at once as equal buttons, instead of a strip that has
+   to be scrolled sideways to find the others. */
+@media (max-width: 600px) {
+  .tabs-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 10px 10px;
+    background: rgba(10, 11, 16, 0.88);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs-wrap::before {
+    content: "Choose a league";
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 6px;
+    overflow: visible;
+    border-radius: 18px;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+    padding: 0;
+  }
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 58px;
+    padding: 7px 6px;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.8rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .tab[aria-selected="true"] {
+    box-shadow: none;
+    background: none;
+    font-weight: 800;
+  }
+  .tab .dot {
+    width: 8px;
+    height: 8px;
+    margin: 0;
+  }
+  .tab-pill {
+    top: 0;
+    height: 100%;
+    border-radius: 14px;
+  }
+}

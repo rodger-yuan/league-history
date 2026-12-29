@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:50:01.828Z",
+ "generatedAt": "2026-12-29T17:50:50.283Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -190,35 +190,45 @@
       "owner": "Alex",
       "record": "12-2",
       "points": 2240.14,
-      "perGame": 160.01
+      "perGame": 160.01,
+      "maxPoints": 2722.92,
+      "maxPerGame": 194.49
      },
      {
       "year": 2026,
       "owner": "Mac",
       "record": "11-2",
       "points": 2294.54,
-      "perGame": 176.5
+      "perGame": 176.5,
+      "maxPoints": 2628.08,
+      "maxPerGame": 202.16
      },
      {
       "year": 2026,
       "owner": "Alex",
       "record": "11-2",
       "points": 2139.66,
-      "perGame": 164.59
+      "perGame": 164.59,
+      "maxPoints": 2523.62,
+      "maxPerGame": 194.12
      },
      {
       "year": 2025,
       "owner": "Ethan",
       "record": "11-3",
       "points": 2137.78,
-      "perGame": 152.7
+      "perGame": 152.7,
+      "maxPoints": 2512.18,
+      "maxPerGame": 179.44
      },
      {
       "year": 2026,
       "owner": "Ethan",
       "record": "9-4",
       "points": 1967.46,
-      "perGame": 151.34
+      "perGame": 151.34,
+      "maxPoints": 2394.28,
+      "maxPerGame": 184.18
      }
     ],
     "worstRecord": [
@@ -227,35 +237,45 @@
       "owner": "Rodger",
       "record": "1-12",
       "points": 1312.18,
-      "perGame": 100.94
+      "perGame": 100.94,
+      "maxPoints": 1645.9,
+      "maxPerGame": 126.61
      },
      {
       "year": 2026,
       "owner": "Harry",
       "record": "1-12",
       "points": 1416.16,
-      "perGame": 108.94
+      "perGame": 108.94,
+      "maxPoints": 1830.82,
+      "maxPerGame": 140.83
      },
      {
       "year": 2025,
       "owner": "Rodger",
       "record": "2-12",
       "points": 1730.94,
-      "perGame": 123.64
+      "perGame": 123.64,
+      "maxPoints": 2056.56,
+      "maxPerGame": 146.9
      },
      {
       "year": 2025,
       "owner": "Daniel",
       "record": "2-12",
       "points": 1819.8,
-      "perGame": 129.99
+      "perGame": 129.99,
+      "maxPoints": 2164.82,
+      "maxPerGame": 154.63
      },
      {
       "year": 2025,
       "owner": "Brett",
       "record": "2-12",
       "points": 1829.6,
-      "perGame": 130.69
+      "perGame": 130.69,
+      "maxPoints": 2259.04,
+      "maxPerGame": 161.36
      }
     ],
     "mostSeasonPoints": [
@@ -264,35 +284,45 @@
       "owner": "Mac",
       "record": "11-2",
       "points": 2294.54,
-      "perGame": 176.5
+      "perGame": 176.5,
+      "maxPoints": 2628.08,
+      "maxPerGame": 202.16
      },
      {
       "year": 2026,
       "owner": "Alex",
       "record": "11-2",
       "points": 2139.66,
-      "perGame": 164.59
+      "perGame": 164.59,
+      "maxPoints": 2523.62,
+      "maxPerGame": 194.12
      },
      {
       "year": 2025,
       "owner": "Alex",
       "record": "12-2",
       "points": 2240.14,
-      "perGame": 160.01
+      "perGame": 160.01,
+      "maxPoints": 2722.92,
+      "maxPerGame": 194.49
      },
      {
       "year": 2025,
       "owner": "Ethan",
       "record": "11-3",
       "points": 2137.78,
-      "perGame": 152.7
+      "perGame": 152.7,
+      "maxPoints": 2512.18,
+      "maxPerGame": 179.44
      },
      {
       "year": 2026,
       "owner": "RJ",
       "record": "7-6",
       "points": 1982.5,
-      "perGame": 152.5
+      "perGame": 152.5,
+      "maxPoints": 2353.14,
+      "maxPerGame": 181.01
      }
     ],
     "leastSeasonPoints": [
@@ -301,35 +331,50 @@
       "owner": "Rodger",
       "record": "1-12",
       "points": 1312.18,
-      "perGame": 100.94
+      "perGame": 100.94,
+      "maxPoints": 1645.9,
+      "maxPerGame": 126.61,
+      "basis": "max"
      },
      {
       "year": 2026,
       "owner": "Harry",
       "record": "1-12",
       "points": 1416.16,
-      "perGame": 108.94
+      "perGame": 108.94,
+      "maxPoints": 1830.82,
+      "maxPerGame": 140.83,
+      "basis": "max"
      },
      {
       "year": 2025,
       "owner": "Rodger",
       "record": "2-12",
       "points": 1730.94,
-      "perGame": 123.64
+      "perGame": 123.64,
+      "maxPoints": 2056.56,
+      "maxPerGame": 146.9,
+      "basis": "max"
      },
      {
       "year": 2026,
       "owner": "Daniel",
       "record": "5-8",
       "points": 1621.04,
-      "perGame": 124.7
+      "perGame": 124.7,
+      "maxPoints": 1989.16,
+      "maxPerGame": 153.01,
+      "basis": "max"
      },
      {
       "year": 2025,
       "owner": "Daniel",
       "record": "2-12",
       "points": 1819.8,
-      "perGame": 129.99
+      "perGame": 129.99,
+      "maxPoints": 2164.82,
+      "maxPerGame": 154.63,
+      "basis": "max"
      }
     ],
     "mostWeekPoints": [
@@ -339,7 +384,8 @@
       "owner": "RJ",
       "points": 238.28,
       "opponent": "Josh",
-      "oppPoints": 136.22
+      "oppPoints": 136.22,
+      "maxPoints": 241.68
      },
      {
       "year": 2026,
@@ -347,7 +393,8 @@
       "owner": "Brett",
       "points": 232.52,
       "opponent": "Rodger",
-      "oppPoints": 105.4
+      "oppPoints": 105.4,
+      "maxPoints": 264.98
      },
      {
       "year": 2026,
@@ -355,7 +402,8 @@
       "owner": "Mac",
       "points": 225,
       "opponent": "Eli",
-      "oppPoints": 189.06
+      "oppPoints": 189.06,
+      "maxPoints": 248.4
      },
      {
       "year": 2026,
@@ -363,7 +411,8 @@
       "owner": "Mac",
       "points": 223.64,
       "opponent": "Josh",
-      "oppPoints": 126.04
+      "oppPoints": 126.04,
+      "maxPoints": 245.04
      },
      {
       "year": 2026,
@@ -371,55 +420,66 @@
       "owner": "Alex",
       "points": 220.54,
       "opponent": "Daniel",
-      "oppPoints": 141.8
+      "oppPoints": 141.8,
+      "maxPoints": 251.8
      }
     ],
     "leastWeekPoints": [
-     {
-      "year": 2026,
-      "week": 11,
-      "owner": "Rodger",
-      "points": 62.4,
-      "opponent": "Josh",
-      "oppPoints": 102.84
-     },
      {
       "year": 2026,
       "week": 13,
       "owner": "Rodger",
       "points": 76.1,
       "opponent": "RJ",
-      "oppPoints": 134.64
+      "oppPoints": 134.64,
+      "maxPoints": 97,
+      "basis": "max"
+     },
+     {
+      "year": 2026,
+      "week": 7,
+      "owner": "Rodger",
+      "points": 95.96,
+      "opponent": "Alex",
+      "oppPoints": 158.24,
+      "maxPoints": 99.56,
+      "basis": "max"
      },
      {
       "year": 2026,
       "week": 11,
-      "owner": "Harry",
-      "points": 76.84,
-      "opponent": "Mac",
-      "oppPoints": 179.94
-     },
-     {
-      "year": 2026,
-      "week": 9,
-      "owner": "Harry",
-      "points": 76.94,
-      "opponent": "RJ",
-      "oppPoints": 142.02
+      "owner": "Rodger",
+      "points": 62.4,
+      "opponent": "Josh",
+      "oppPoints": 102.84,
+      "maxPoints": 102.3,
+      "basis": "max"
      },
      {
       "year": 2025,
-      "week": 6,
-      "owner": "Brett",
-      "points": 77.04,
-      "opponent": "Alex",
-      "oppPoints": 119.38
+      "week": 14,
+      "owner": "Rodger",
+      "points": 77.66,
+      "opponent": "RJ",
+      "oppPoints": 115.56,
+      "maxPoints": 103.26,
+      "basis": "max"
+     },
+     {
+      "year": 2025,
+      "week": 14,
+      "owner": "Daniel",
+      "points": 90.3,
+      "opponent": "Brett",
+      "oppPoints": 134.62,
+      "maxPoints": 105.88,
+      "basis": "max"
      }
     ]
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:50:01.181Z"
+   "updatedAt": "2026-12-29T17:50:49.654Z"
   },
   {
    "key": "beat-boys",
@@ -2391,7 +2451,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:50:01.498Z"
+   "updatedAt": "2026-12-29T17:50:49.968Z"
   },
   {
    "key": "espn-806354",
@@ -4786,7 +4846,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:50:01.795Z"
+   "updatedAt": "2026-12-29T17:50:50.259Z"
   }
  ]
 }

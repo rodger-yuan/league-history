@@ -106,6 +106,7 @@ function summarize(seasons, cfg = {}) {
           pct: (t.wins + t.ties / 2) / games,
           points: round2(t.points),
           perGame: round2(t.points / games),
+          ...(t.maxPoints != null ? { maxPoints: round2(t.maxPoints), maxPerGame: round2(t.maxPoints / games) } : {}),
         });
       }
     }
@@ -119,6 +120,7 @@ function summarize(seasons, cfg = {}) {
         points: round2(w.points),
         opponent: o?.owner || o?.team || null,
         oppPoints: w.oppPoints != null ? round2(w.oppPoints) : null,
+        ...(w.max != null ? { maxPoints: round2(w.max) } : {}),
       });
     }
   }
@@ -163,6 +165,11 @@ function summarize(seasons, cfg = {}) {
   const strip = ({ pct, ...r }) => r;
   // Low-scoring records can be limited to seasons since a scoring change (lowScoringFrom).
   const lowOk = (r) => r.year >= (cfg.lowScoringFrom || 0);
+  // Low-scoring records can rank by max points (the best possible lineup)
+  // rather than what was actually started, so tanking a lineup doesn't count.
+  const useMax = Boolean(cfg.lowScoringUsesMax);
+  const low = (r, maxKey, key) => (useMax && r[maxKey] != null ? r[maxKey] : r[key]);
+  const tag = (r) => (useMax && r.maxPoints != null ? { ...r, basis: "max" } : r);
   return {
     seasons: seasons.map((s) => s.year).sort(),
     // Everyone in the league as of its latest season, so the boards can show
@@ -176,9 +183,9 @@ function summarize(seasons, cfg = {}) {
       worstRecord: top(seasonRows, (a, b) => a.pct - b.pct || a.points - b.points).map(strip),
       // Ranked by the weekly average, so seasons of different lengths compare fairly.
       mostSeasonPoints: top(seasonRows, (a, b) => b.perGame - a.perGame).map(strip),
-      leastSeasonPoints: top(seasonRows.filter(lowOk), (a, b) => a.perGame - b.perGame).map(strip),
+      leastSeasonPoints: top(seasonRows.filter(lowOk), (a, b) => low(a, "maxPerGame", "perGame") - low(b, "maxPerGame", "perGame")).map(strip).map(tag),
       mostWeekPoints: top(weekRows, (a, b) => b.points - a.points),
-      leastWeekPoints: top(weekRows.filter(lowOk), (a, b) => a.points - b.points),
+      leastWeekPoints: top(weekRows.filter(lowOk), (a, b) => low(a, "maxPoints", "points") - low(b, "maxPoints", "points")).map(tag),
     },
   };
 }
@@ -273,7 +280,8 @@ async function sleeperToSeason(raw, cfg) {
   const lastWeek = Math.min(playoffStart - 1, raw.completedWeek ?? 18);
 
   const hasKDef = (league.roster_positions || []).some((p) => p === "K" || p === "DEF");
-  const starterIds = new Set(Object.values(raw.matchups || {}).flatMap((week) => week.flatMap((e) => e.starters || [])));
+  // Everyone rostered, not just starters: max points needs the bench too.
+  const starterIds = new Set(Object.values(raw.matchups || {}).flatMap((week) => week.flatMap((e) => [...(e.starters || []), ...(e.players || [])])));
   const players = await playersFor(cfg, starterIds);
   const isKDef = (id) => players[id]?.pos === "K" || players[id]?.pos === "DEF";
   const drop = cfg.excludeKickerAndDefense && hasKDef ? { has: isKDef } : null;
@@ -297,6 +305,26 @@ async function sleeperToSeason(raw, cfg) {
     }),
   );
 
+  // Max points: the best lineup the roster could have started that week.
+  // Fixed positions are filled first, then FLEX, then SUPER_FLEX, each with
+  // the highest scorer left. (Checked against Sleeper's own season figure.)
+  const FLEX = { FLEX: ["RB", "WR", "TE"], SUPER_FLEX: ["QB", "RB", "WR", "TE"], REC_FLEX: ["WR", "TE"], WRRB_FLEX: ["RB", "WR"] };
+  const slots = (league.roster_positions || []).filter((p) => p !== "BN" && !(drop && (p === "K" || p === "DEF")));
+  const slotOrder = [...slots.filter((p) => !FLEX[p]), ...slots.filter((p) => FLEX[p] && p !== "SUPER_FLEX"), ...slots.filter((p) => p === "SUPER_FLEX")];
+  const maxPoints = (e) => {
+    const pool = Object.entries(e.players_points || {}).sort((a, b) => b[1] - a[1]);
+    const used = new Set();
+    let total = 0;
+    for (const slot of slotOrder) {
+      const ok = FLEX[slot] || [slot];
+      const pick = pool.find(([pid]) => !used.has(pid) && ok.includes(players[pid]?.pos));
+      if (!pick) continue;
+      used.add(pick[0]);
+      total += pick[1];
+    }
+    return total;
+  };
+
   const weeks = [];
   for (let week = 1; week <= lastWeek; week++) {
     const byMatch = new Map();
@@ -309,7 +337,7 @@ async function sleeperToSeason(raw, cfg) {
         });
       }
       if (!byMatch.has(e.matchup_id)) byMatch.set(e.matchup_id, []);
-      byMatch.get(e.matchup_id).push({ id: e.roster_id, official: e.points ?? 0, pts });
+      byMatch.get(e.matchup_id).push({ id: e.roster_id, official: e.points ?? 0, pts, max: maxPoints(e) });
     }
     for (const pair of byMatch.values()) {
       if (pair.length !== 2) continue;
@@ -323,7 +351,8 @@ async function sleeperToSeason(raw, cfg) {
         else if (me.official < opp.official) t.losses++;
         else t.ties++;
         t.points += me.pts;
-        weeks.push({ week, id: me.id, points: me.pts, oppId: opp.id, oppPoints: opp.pts });
+        t.maxPoints = (t.maxPoints || 0) + me.max;
+        weeks.push({ week, id: me.id, points: me.pts, max: me.max, oppId: opp.id, oppPoints: opp.pts });
       }
     }
   }

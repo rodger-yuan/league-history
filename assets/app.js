@@ -596,14 +596,17 @@ function renderChampion(c, i) {
 
 function describe(def, r) {
   if (def.kind === "record") return { value: r.record, ctx: `${r.year} · ${fmt(r.points)} pts` };
+  if (def.kind === "season" && r.basis === "max")
+    return { value: r.maxPerGame, ctx: `${r.year} · ${r.record} · max points · actually scored ${fmt(r.perGame)} a week` };
   if (def.kind === "season") return { value: r.perGame ?? r.points, ctx: `${r.year} · ${r.record} · ${fmt(r.points)} total` };
+  if (r.basis === "max") return { value: r.maxPoints, ctx: `Week ${r.week}, ${r.year} · max points · actually scored ${fmt(r.points)}` };
   const opp = r.opponent ? ` vs ${r.opponent}${r.oppPoints != null ? ` (${fmt(r.oppPoints)})` : ""}` : "";
   return { value: r.points, ctx: `Week ${r.week}, ${r.year}${opp}` };
 }
 
 function renderRecord(def, rows, i, leagueKey) {
   const card = h("article", { class: `record reveal ${def.tone}`, style: `--i:${i}` });
-  card.append(h("h3", { class: "record-label" }, svg(def.tone === "high" ? ICON.up : ICON.down), def.label));
+  card.append(h("h3", { class: "record-label" }, svg(def.tone === "high" ? ICON.up : ICON.down), rows[0]?.basis === "max" ? `${def.label} · max points` : def.label));
 
   if (!rows.length) {
     card.append(h("p", { class: "record-ctx", style: "margin-top:12px" }, "Not enough completed games yet."));
@@ -830,7 +833,9 @@ function select(index, { focus = false, push = true, animate = true } = {}) {
   root.style.setProperty("--dir", index > prev ? "1" : "-1");
   const canAnimate = animate && prev !== -1 && !reduceMotion.matches;
   if (canAnimate && document.startViewTransition) {
-    document.startViewTransition(swap);
+    // A resize mid-transition aborts it; the swap itself still happens.
+    const t = document.startViewTransition(swap);
+    for (const p of [t.ready, t.finished]) p?.catch(() => {});
   } else {
     swap();
     if (canAnimate) {
