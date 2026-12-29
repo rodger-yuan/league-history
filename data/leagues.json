@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T16:08:14.331Z",
+ "generatedAt": "2026-12-29T16:08:29.435Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -252,7 +252,7 @@
   {
    "key": "beat-boys",
    "platform": "espn",
-   "name": "Beat Boys",
+   "name": "Beat Boys Redraft",
    "seasons": [
     2015,
     2016,
@@ -1028,7 +1028,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:07:39.632Z"
+   "updatedAt": "2026-12-29T16:08:29.419Z"
   }
  ]
 }
