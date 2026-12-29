@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T16:07:56.697Z",
+ "generatedAt": "2026-12-29T16:08:14.331Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -20,12 +20,12 @@
      "year": 2025,
      "inProgress": false,
      "champion": {
-      "owner": "sismanis",
+      "owner": "Alex",
       "record": "12-2",
       "points": 2240.14
      },
      "runnerUp": {
-      "owner": "ethanpaulson",
+      "owner": "Ethan",
       "record": "11-3",
       "points": 2137.78
      }
@@ -35,31 +35,31 @@
     "bestRecord": [
      {
       "year": 2025,
-      "owner": "sismanis",
+      "owner": "Alex",
       "record": "12-2",
       "points": 2240.14
      },
      {
       "year": 2026,
-      "owner": "TheRealMac",
+      "owner": "Mac",
       "record": "11-2",
       "points": 2294.54
      },
      {
       "year": 2026,
-      "owner": "sismanis",
+      "owner": "Alex",
       "record": "11-2",
       "points": 2139.66
      },
      {
       "year": 2025,
-      "owner": "ethanpaulson",
+      "owner": "Ethan",
       "record": "11-3",
       "points": 2137.78
      },
      {
       "year": 2026,
-      "owner": "ethanpaulson",
+      "owner": "Ethan",
       "record": "9-4",
       "points": 1967.46
      }
@@ -67,31 +67,31 @@
     "worstRecord": [
      {
       "year": 2026,
-      "owner": "rodgeryuan",
+      "owner": "Rodger",
       "record": "1-12",
       "points": 1312.18
      },
      {
       "year": 2026,
-      "owner": "harryredoglia",
+      "owner": "Harry",
       "record": "1-12",
       "points": 1416.16
      },
      {
       "year": 2025,
-      "owner": "rodgeryuan",
+      "owner": "Rodger",
       "record": "2-12",
       "points": 1730.94
      },
      {
       "year": 2025,
-      "owner": "DanielMicheli",
+      "owner": "Daniel",
       "record": "2-12",
       "points": 1819.8
      },
      {
       "year": 2025,
-      "owner": "sircovington",
+      "owner": "Brett",
       "record": "2-12",
       "points": 1829.6
      }
@@ -99,31 +99,31 @@
     "mostSeasonPoints": [
      {
       "year": 2026,
-      "owner": "TheRealMac",
+      "owner": "Mac",
       "record": "11-2",
       "points": 2294.54
      },
      {
       "year": 2025,
-      "owner": "sismanis",
+      "owner": "Alex",
       "record": "12-2",
       "points": 2240.14
      },
      {
       "year": 2026,
-      "owner": "sismanis",
+      "owner": "Alex",
       "record": "11-2",
       "points": 2139.66
      },
      {
       "year": 2025,
-      "owner": "ethanpaulson",
+      "owner": "Ethan",
       "record": "11-3",
       "points": 2137.78
      },
      {
       "year": 2025,
-      "owner": "TheRealMac",
+      "owner": "Mac",
       "record": "9-5",
       "points": 2127.5
      }
@@ -131,25 +131,25 @@
     "leastSeasonPoints": [
      {
       "year": 2026,
-      "owner": "rodgeryuan",
+      "owner": "Rodger",
       "record": "1-12",
       "points": 1312.18
      },
      {
       "year": 2026,
-      "owner": "harryredoglia",
+      "owner": "Harry",
       "record": "1-12",
       "points": 1416.16
      },
      {
       "year": 2026,
-      "owner": "DanielMicheli",
+      "owner": "Daniel",
       "record": "5-8",
       "points": 1621.04
      },
      {
       "year": 2025,
-      "owner": "rodgeryuan",
+      "owner": "Rodger",
       "record": "2-12",
       "points": 1730.94
      },
@@ -164,7 +164,7 @@
      {
       "year": 2026,
       "week": 10,
-      "owner": "rjshanks",
+      "owner": "RJ",
       "points": 238.28,
       "opponent": "bnglsnewchrgrs",
       "oppPoints": 136.22
@@ -172,15 +172,15 @@
      {
       "year": 2026,
       "week": 12,
-      "owner": "sircovington",
+      "owner": "Brett",
       "points": 232.52,
-      "opponent": "rodgeryuan",
+      "opponent": "Rodger",
       "oppPoints": 105.4
      },
      {
       "year": 2026,
       "week": 7,
-      "owner": "TheRealMac",
+      "owner": "Mac",
       "points": 225,
       "opponent": "hotmayo",
       "oppPoints": 189.06
@@ -188,7 +188,7 @@
      {
       "year": 2026,
       "week": 12,
-      "owner": "TheRealMac",
+      "owner": "Mac",
       "points": 223.64,
       "opponent": "bnglsnewchrgrs",
       "oppPoints": 126.04
@@ -196,9 +196,9 @@
      {
       "year": 2026,
       "week": 1,
-      "owner": "sismanis",
+      "owner": "Alex",
       "points": 220.54,
-      "opponent": "DanielMicheli",
+      "opponent": "Daniel",
       "oppPoints": 141.8
      }
     ],
@@ -206,7 +206,7 @@
      {
       "year": 2026,
       "week": 11,
-      "owner": "rodgeryuan",
+      "owner": "Rodger",
       "points": 62.4,
       "opponent": "bnglsnewchrgrs",
       "oppPoints": 102.84
@@ -214,40 +214,40 @@
      {
       "year": 2026,
       "week": 13,
-      "owner": "rodgeryuan",
+      "owner": "Rodger",
       "points": 76.1,
-      "opponent": "rjshanks",
+      "opponent": "RJ",
       "oppPoints": 134.64
      },
      {
       "year": 2026,
       "week": 11,
-      "owner": "harryredoglia",
+      "owner": "Harry",
       "points": 76.84,
-      "opponent": "TheRealMac",
+      "opponent": "Mac",
       "oppPoints": 179.94
      },
      {
       "year": 2026,
       "week": 9,
-      "owner": "harryredoglia",
+      "owner": "Harry",
       "points": 76.94,
-      "opponent": "rjshanks",
+      "opponent": "RJ",
       "oppPoints": 142.02
      },
      {
       "year": 2025,
       "week": 6,
-      "owner": "sircovington",
+      "owner": "Brett",
       "points": 77.04,
-      "opponent": "sismanis",
+      "opponent": "Alex",
       "oppPoints": 119.38
      }
     ]
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:07:39.313Z"
+   "updatedAt": "2026-12-29T16:08:14.039Z"
   },
   {
    "key": "beat-boys",
