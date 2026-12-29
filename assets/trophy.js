@@ -1,5 +1,6 @@
 // A 3D league trophy: a gold football carrying a portrait medallion, standing
-// on an eight-sided base with one engraved plate per champion. Drag to turn it.
+// on a five-sided base with one engraved plate per champion, five to a layer.
+// Drag to turn it; click a plate to open that season.
 //
 // Loaded on demand (it pulls in three.js), and only draws a frame when
 // something is actually moving.
@@ -7,7 +8,10 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "./vendor/RoomEnvironment.js";
 
-const FACES = 8;
+const FACES = 5;
+const PLATE_W = 1.34;
+const PLATE_H = 0.6;
+const PLATE_PX = 800;
 const STEP = (Math.PI * 2) / FACES;
 const DISPLAY = '"Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif';
 
@@ -208,17 +212,21 @@ function engrave(g, text, x, y) {
 
 function platePlate(entry) {
   // Same proportions as the plate it is mapped onto, so the lettering isn't stretched.
-  return canvasTexture(768, 408, (g, w, h) => {
+  return canvasTexture(PLATE_PX, Math.round((PLATE_PX * PLATE_H) / PLATE_W), (g, w, h) => {
     brushedGold(g, w, h, entry ? 1 : 0.8);
     if (!entry) return;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    fitText(g, String(entry.year), w - 110, 190);
-    engrave(g, String(entry.year), w / 2, 150);
-    g.fillStyle = "rgba(60,38,4,.6)";
-    g.fillRect(w / 2 - 90, 244, 180, 4);
-    fitText(g, entry.owner.toUpperCase(), w - 110, 104, 700);
-    engrave(g, entry.owner.toUpperCase(), w / 2, 316);
+    fitText(g, String(entry.year), w - 120, 176);
+    engrave(g, String(entry.year), w / 2, h * 0.27);
+    fitText(g, entry.owner.toUpperCase(), w - 120, 104, 700);
+    engrave(g, entry.owner.toUpperCase(), w / 2, h * 0.61);
+    if (entry.titleLabel) {
+      g.font = `700 46px ${DISPLAY}`;
+      g.letterSpacing = "7px";
+      engrave(g, entry.titleLabel.toUpperCase(), w / 2, h * 0.86);
+      g.letterSpacing = "0px";
+    }
   });
 }
 
@@ -266,7 +274,7 @@ function shadowTexture() {
 // Model
 // ---------------------------------------------------------------------------
 
-// An eight-sided prism with a flat face (not a corner) pointing at the viewer.
+// A prism with a flat face (not a corner) pointing at the viewer.
 function octagon(radius, height) {
   const geo = new THREE.CylinderGeometry(radius, radius, height, FACES, 1);
   geo.rotateY(STEP / 2);
@@ -290,8 +298,10 @@ function buildTrophy({ name, champions }) {
   const ebony = new THREE.MeshPhysicalMaterial({ color: 0x0d0b0a, metalness: 0.1, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 });
   const plateMat = (map) => new THREE.MeshStandardMaterial({ map, metalness: 0.55, roughness: 0.42 });
 
+  // Champions run oldest to newest: five to a layer, new layers added below.
   const rows = Math.max(1, Math.ceil(champions.length / FACES));
-  const rowH = 0.66;
+  const rowH = PLATE_H + 0.14;
+  const plates = [];
   const baseR = 1.62;
   const baseH = rows * rowH + 0.22;
   let y = 0;
@@ -307,11 +317,16 @@ function buildTrophy({ name, champions }) {
   add(octagon(baseR + 0.12, 0.14), gold, (y += 0.07));
   y += 0.07;
   add(octagon(baseR, baseH), ebony, y + baseH / 2);
-  const plateGeo = new THREE.PlaneGeometry(sideLength(baseR) * 0.8, rowH * 0.8);
+  const plateGeo = new THREE.PlaneGeometry(PLATE_W, PLATE_H);
   for (let row = 0; row < rows; row++) {
     for (let face = 0; face < FACES; face++) {
-      const entry = champions[row * FACES + face] || null;
+      const index = row * FACES + face;
+      const entry = champions[index] || null;
       const plate = new THREE.Mesh(plateGeo, plateMat(platePlate(entry)));
+      if (entry) {
+        plate.userData.index = index;
+        plates.push(plate);
+      }
       root.add(onFace(plate, face, baseR, y + baseH - 0.11 - rowH * (row + 0.5)));
     }
   }
@@ -323,9 +338,9 @@ function buildTrophy({ name, champions }) {
   const nameR = 1.16;
   const nameH = 0.5;
   add(octagon(nameR, nameH), ebony, y + nameH / 2);
-  const titleGeo = new THREE.PlaneGeometry(sideLength(nameR) * 0.9, nameH * 0.62);
+  const titleGeo = new THREE.PlaneGeometry(sideLength(nameR) * 0.7, nameH * 0.62);
   const titleMat = plateMat(titlePlate(name));
-  for (const face of [0, 2, 4, 6]) root.add(onFace(new THREE.Mesh(titleGeo, titleMat), face, nameR, y + nameH / 2));
+  for (let face = 0; face < FACES; face++) root.add(onFace(new THREE.Mesh(titleGeo, titleMat), face, nameR, y + nameH / 2));
   y += nameH;
   add(octagon(nameR + 0.06, 0.07), gold, y + 0.035);
   y += 0.07;
@@ -408,14 +423,14 @@ function buildTrophy({ name, champions }) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.002;
 
-  return { root, shadow, height, rows };
+  return { root, shadow, height, plates };
 }
 
 // ---------------------------------------------------------------------------
 // Mount
 // ---------------------------------------------------------------------------
 
-export function mountTrophy(stage, { name, champions, reduceMotion = false, onFaceChange = () => {} }) {
+export function mountTrophy(stage, { name, champions, reduceMotion = false, onFaceChange = () => {}, onSelect = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -434,7 +449,7 @@ export function mountTrophy(stage, { name, champions, reduceMotion = false, onFa
   rim.position.set(-5, 3, -4);
   scene.add(key, rim);
 
-  const { root, shadow, height } = buildTrophy({ name, champions });
+  const { root, shadow, height, plates } = buildTrophy({ name, champions });
   scene.add(root, shadow);
 
   const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 100);
@@ -443,7 +458,9 @@ export function mountTrophy(stage, { name, champions, reduceMotion = false, onFa
   let running = false;
   let dragging = false;
   let velocity = 0;
-  let angle = 0;
+  // Start with the newest champion's plate facing the viewer.
+  const home = -(((Math.max(champions.length, 1) - 1) % FACES) * STEP);
+  let angle = home;
   let pitch = 0;
   let goal = null; // angle being eased toward, or null
   let intro = reduceMotion ? 1 : 0;
@@ -483,7 +500,7 @@ export function mountTrophy(stage, { name, champions, reduceMotion = false, onFa
       introStart ||= now;
       intro = Math.min((now - introStart) / 1700, 1);
       const e = 1 - Math.pow(1 - intro, 4);
-      angle = (1 - e) * -2.6;
+      angle = home + (1 - e) * -2.6;
       root.scale.setScalar(0.86 + 0.14 * e);
       root.position.y = (1 - e) * -0.35;
       moving = true;
@@ -530,6 +547,18 @@ export function mountTrophy(stage, { name, champions, reduceMotion = false, onFa
   let lastX = 0;
   let lastY = 0;
   let lastT = 0;
+  let downX = 0;
+  let downY = 0;
+  let downT = 0;
+
+  // The engraved plate under the pointer, if it is the nearest thing there.
+  const ray = new THREE.Raycaster();
+  function plateAt(ev) {
+    const r = el.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera);
+    const hit = ray.intersectObject(root, true)[0];
+    return hit && plates.includes(hit.object) ? hit.object.userData.index : null;
+  }
   el.addEventListener("pointerdown", (ev) => {
     if (intro < 1) intro = 1;
     root.scale.setScalar(1);
@@ -537,15 +566,18 @@ export function mountTrophy(stage, { name, champions, reduceMotion = false, onFa
     dragging = true;
     goal = null;
     velocity = 0;
-    lastX = ev.clientX;
-    lastY = ev.clientY;
-    lastT = ev.timeStamp;
+    lastX = downX = ev.clientX;
+    lastY = downY = ev.clientY;
+    lastT = downT = ev.timeStamp;
     el.setPointerCapture(ev.pointerId);
     stage.classList.add("dragging", "touched");
     kick();
   });
   el.addEventListener("pointermove", (ev) => {
-    if (!dragging) return;
+    if (!dragging) {
+      if (ev.pointerType === "mouse") stage.classList.toggle("on-plate", plateAt(ev) != null);
+      return;
+    }
     const dx = ev.clientX - lastX;
     const dy = ev.clientY - lastY;
     const dt = Math.max(ev.timeStamp - lastT, 1);
@@ -557,10 +589,20 @@ export function mountTrophy(stage, { name, champions, reduceMotion = false, onFa
     lastY = ev.clientY;
     lastT = ev.timeStamp;
   });
-  const release = () => {
+  const release = (ev) => {
     if (!dragging) return;
     dragging = false;
     stage.classList.remove("dragging");
+    // A press that barely moved is a click: open the plate under it.
+    const still = Math.hypot(ev.clientX - downX, ev.clientY - downY) < 7 && ev.timeStamp - downT < 600;
+    if (ev.type === "pointerup" && still) {
+      const index = plateAt(ev);
+      velocity = 0;
+      goal = Math.round(angle / STEP) * STEP;
+      kick();
+      if (index != null) onSelect(index);
+      return;
+    }
     if (reduceMotion) {
       velocity = 0;
       angle = Math.round(angle / STEP) * STEP;

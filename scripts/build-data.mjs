@@ -71,6 +71,7 @@ function summarize(seasons) {
       inProgress: !s.complete,
       champion: s.champion != null ? label(s.champion) : null,
       runnerUp: s.runnerUp != null ? label(s.runnerUp) : null,
+      ...(s.championDetail ? { detail: s.championDetail } : {}),
     });
 
     if (s.regularSeasonComplete) {
@@ -100,11 +101,28 @@ function summarize(seasons) {
     }
   }
 
+  // Which title this was for the manager: 1 for a first, 2 for a second, and so on.
+  const titles = new Map();
+  for (const c of [...champions].sort((a, b) => a.year - b.year)) {
+    if (!c.champion) continue;
+    titles.set(c.champion.owner, (titles.get(c.champion.owner) || 0) + 1);
+    c.champion.titleNumber = titles.get(c.champion.owner);
+  }
+
+  const sackos = seasons
+    .filter((s) => s.sacko != null)
+    .map((s) => {
+      const t = s.teams.find((x) => x.id === s.sacko);
+      return { year: s.year, owner: t?.owner || t?.team || "Unknown" };
+    })
+    .sort((a, b) => b.year - a.year);
+
   const top = (rows, cmp) => [...rows].sort(cmp).slice(0, TOP_N);
   const strip = ({ pct, ...r }) => r;
   return {
     seasons: seasons.map((s) => s.year).sort(),
     champions: champions.sort((a, b) => b.year - a.year),
+    sackos,
     records: {
       bestRecord: top(seasonRows, (a, b) => b.pct - a.pct || b.points - a.points).map(strip),
       worstRecord: top(seasonRows, (a, b) => a.pct - b.pct || a.points - b.points).map(strip),
@@ -123,23 +141,55 @@ const fmtRecord = (t) => `${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ""}`;
 // ---------------------------------------------------------------------------
 
 const SLEEPER = "https://api.sleeper.app/v1";
-let sleeperPlayers;
-async function kickerAndDefenseIds() {
-  if (!sleeperPlayers) {
-    const cache = resolve(root, ".cache/sleeper-kdef.json");
-    const cached = await readJson(cache);
-    if (cached && Date.now() - cached.at < 7 * 864e5) sleeperPlayers = new Set(cached.ids);
-    else {
-      const all = await getJson(`${SLEEPER}/players/nfl`);
-      const ids = Object.entries(all)
-        .filter(([, p]) => p.position === "K" || p.position === "DEF")
-        .map(([id]) => id);
-      await mkdir(dirname(cache), { recursive: true });
-      await writeFile(cache, JSON.stringify({ at: Date.now(), ids }));
-      sleeperPlayers = new Set(ids);
+// Sleeper's full player list (about 5 MB), trimmed to name, position and NFL team.
+let sleeperDb;
+async function loadSleeperDb() {
+  if (sleeperDb !== undefined) return sleeperDb;
+  const cache = resolve(root, ".cache/sleeper-players.json");
+  const cached = await readJson(cache);
+  if (cached && Date.now() - cached.at < 7 * 864e5) return (sleeperDb = cached.players);
+  try {
+    const all = await getJson(`${SLEEPER}/players/nfl`);
+    const players = {};
+    for (const [id, p] of Object.entries(all)) {
+      players[id] = {
+        name: p.full_name || `${p.first_name || ""} ${p.last_name || ""}`.trim() || id,
+        pos: p.position || null,
+        team: p.team || null,
+      };
+    }
+    await mkdir(dirname(cache), { recursive: true });
+    await writeFile(cache, JSON.stringify({ at: Date.now(), players }));
+    return (sleeperDb = players);
+  } catch {
+    return (sleeperDb = cached?.players ?? null);
+  }
+}
+
+// Every player who has started a game in this league, saved in the archive
+// (data/archive/<league>/players.json) so names survive without Sleeper.
+const leaguePlayers = new Map();
+async function playersFor(cfg, ids) {
+  const file = resolve(root, "data/archive", cfg.key, "players.json");
+  if (!leaguePlayers.has(cfg.key)) leaguePlayers.set(cfg.key, (await readJson(file)) || {});
+  const known = leaguePlayers.get(cfg.key);
+  const missing = [...ids].filter((id) => id && id !== "0" && !known[id]);
+  if (missing.length) {
+    const db = await loadSleeperDb();
+    let added = 0;
+    for (const id of missing) {
+      if (db?.[id]) {
+        known[id] = db[id];
+        added++;
+      }
+    }
+    if (added) {
+      await mkdir(dirname(file), { recursive: true });
+      const sorted = Object.fromEntries(Object.entries(known).sort(([x], [y]) => x.localeCompare(y, "en", { numeric: true })));
+      await writeFile(file, JSON.stringify(sorted, null, 1));
     }
   }
-  return sleeperPlayers;
+  return known;
 }
 
 const SLEEPER_NOTE_KDEF =
@@ -174,7 +224,10 @@ async function sleeperToSeason(raw, cfg) {
   const lastWeek = Math.min(playoffStart - 1, raw.completedWeek ?? 18);
 
   const hasKDef = (league.roster_positions || []).some((p) => p === "K" || p === "DEF");
-  const drop = cfg.excludeKickerAndDefense && hasKDef ? await kickerAndDefenseIds() : null;
+  const starterIds = new Set(Object.values(raw.matchups || {}).flatMap((week) => week.flatMap((e) => e.starters || [])));
+  const players = await playersFor(cfg, starterIds);
+  const isKDef = (id) => players[id]?.pos === "K" || players[id]?.pos === "DEF";
+  const drop = cfg.excludeKickerAndDefense && hasKDef ? { has: isKDef } : null;
 
   const teams = new Map(
     rosters.map((r) => {
@@ -227,7 +280,16 @@ async function sleeperToSeason(raw, cfg) {
   }
 
   const final = (raw.winners_bracket || []).find((m) => m.p === 1);
+  // The Sacko: whoever is still losing at the end of the losers bracket, i.e.
+  // the last-round loser who never won a game in it.
+  const losers = raw.losers_bracket || [];
+  const lastLoserRound = Math.max(...losers.map((m) => m.r), 0);
+  const bracketWins = new Set(losers.filter((m) => m.w).map((m) => m.w));
+  const sackoGame = losers.find((m) => m.r === lastLoserRound && m.l && !bracketWins.has(m.l));
+
   return {
+    sacko: sackoGame?.l ?? null,
+    championDetail: final?.w ? sleeperChampionDetail(raw, final.w, { teams, weeks, players, drop, playoffStart }) : null,
     year: Number(league.season),
     complete: complete || Boolean(final?.w),
     regularSeasonComplete: lastWeek >= playoffStart - 1,
@@ -235,6 +297,69 @@ async function sleeperToSeason(raw, cfg) {
     runnerUp: final?.w ? final.l : null,
     teams: [...teams.values()],
     weeks,
+  };
+}
+
+// The champion's season in detail, for the trophy popup.
+function sleeperChampionDetail(raw, id, { teams, weeks, players, drop, playoffStart }) {
+  const me = teams.get(id);
+  const mine = weeks.filter((w) => w.id === id);
+  const games = mine.length || 1;
+  const all = [...teams.values()];
+  const place = (cmp) => [...all].sort(cmp).findIndex((t) => t.id === id) + 1;
+  const best = [...mine].sort((a, b) => b.points - a.points)[0];
+
+  // Playoff path, straight from the bracket. Scores here are the official ones.
+  const bracket = (raw.winners_bracket || []).filter((m) => m.t1 === id || m.t2 === id).sort((a, b) => a.r - b.r);
+  const lastRound = Math.max(...(raw.winners_bracket || []).map((m) => m.r), 1);
+  const playoffs = bracket.map((m) => {
+    const oppId = m.t1 === id ? m.t2 : m.t1;
+    const entries = raw.matchups?.[playoffStart + m.r - 1] || [];
+    const pts = (rid) => entries.find((e) => e.roster_id === rid)?.points ?? null;
+    return {
+      round: m.r === lastRound ? "Final" : m.r === lastRound - 1 ? "Semifinal" : `Round ${m.r}`,
+      opponent: teams.get(oppId)?.owner || null,
+      points: pts(id),
+      oppPoints: pts(oppId),
+      won: m.w === id,
+    };
+  });
+
+  // Points scored while in the starting lineup, regular season and playoffs.
+  const lastWeek = playoffStart + lastRound - 1;
+  const totals = new Map();
+  for (const [week, entries] of Object.entries(raw.matchups || {})) {
+    if (Number(week) > lastWeek) continue;
+    const e = entries.find((x) => x.roster_id === id);
+    (e?.starters || []).forEach((pid, i) => {
+      if (!pid || pid === "0" || drop?.has(pid)) return;
+      const t = totals.get(pid) || { points: 0, starts: 0 };
+      t.points += e.starters_points?.[i] ?? e.players_points?.[pid] ?? 0;
+      t.starts++;
+      totals.set(pid, t);
+    });
+  }
+  const topPlayers = [...totals.entries()]
+    .sort((a, b) => b[1].points - a[1].points)
+    .slice(0, 6)
+    .map(([pid, t]) => ({
+      name: players[pid]?.name || `Player ${pid}`,
+      position: players[pid]?.pos || null,
+      points: round2(t.points),
+      starts: t.starts,
+    }));
+
+  return {
+    record: fmtRecord(me),
+    points: round2(me.points),
+    pointsAgainst: round2(mine.reduce((sum, w) => sum + (w.oppPoints || 0), 0)),
+    perGame: round2(me.points / games),
+    teams: all.length,
+    standing: place((a, b) => b.wins + b.ties / 2 - (a.wins + a.ties / 2) || b.points - a.points),
+    scoringRank: place((a, b) => b.points - a.points),
+    bestWeek: best ? { week: best.week, points: round2(best.points), opponent: teams.get(best.oppId)?.owner || null } : null,
+    playoffs,
+    topPlayers,
   };
 }
 
@@ -369,7 +494,12 @@ function espnToSeason(d, year, cfg = {}) {
   const list = [...teams.values()];
   const ranked = list.some((t) => t.finalRank > 0);
   const complete = ranked && anyUndecided === 0;
+  const regularDone = regularUndecided === 0 && list.some((t) => t.wins + t.losses + t.ties > 0);
+  // The Sacko: fewest points over the regular season.
+  const played = list.filter((t) => t.wins + t.losses + t.ties > 0);
+  const sacko = regularDone && played.length ? played.reduce((a, b) => (b.points < a.points ? b : a)).id : null;
   return {
+    sacko,
     year,
     complete,
     regularSeasonComplete: regularUndecided === 0 && list.some((t) => t.wins + t.losses + t.ties > 0),

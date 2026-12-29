@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T16:45:09.340Z",
+ "generatedAt": "2026-12-29T16:55:26.150Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -25,13 +25,88 @@
      "champion": {
       "owner": "Alex",
       "record": "12-2",
-      "points": 2240.14
+      "points": 2240.14,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Ethan",
       "record": "11-3",
       "points": 2137.78
+     },
+     "detail": {
+      "record": "12-2",
+      "points": 2240.14,
+      "pointsAgainst": 1828.72,
+      "perGame": 160.01,
+      "teams": 10,
+      "standing": 1,
+      "scoringRank": 1,
+      "bestWeek": {
+       "week": 8,
+       "points": 216.2,
+       "opponent": "RJ"
+      },
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Josh",
+        "points": 225.96,
+        "oppPoints": 191.32,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Ethan",
+        "points": 250.5,
+        "oppPoints": 195.56,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Jonathan Taylor",
+        "position": "RB",
+        "points": 349,
+        "starts": 15
+       },
+       {
+        "name": "Puka Nacua",
+        "position": "WR",
+        "points": 339.3,
+        "starts": 14
+       },
+       {
+        "name": "James Cook III",
+        "position": "RB",
+        "points": 302,
+        "starts": 15
+       },
+       {
+        "name": "Chris Olave",
+        "position": "WR",
+        "points": 247.1,
+        "starts": 15
+       },
+       {
+        "name": "Jared Goff",
+        "position": "QB",
+        "points": 232.64,
+        "starts": 13
+       },
+       {
+        "name": "Bo Nix",
+        "position": "QB",
+        "points": 208.82,
+        "starts": 11
+       }
+      ]
      }
+    }
+   ],
+   "sackos": [
+    {
+     "year": 2025,
+     "owner": "Harry"
     }
    ],
    "records": {
@@ -250,7 +325,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:22:17.844Z"
+   "updatedAt": "2026-12-29T16:53:37.669Z"
   },
   {
    "key": "beat-boys",
@@ -283,7 +358,8 @@
      "champion": {
       "owner": "Daniel",
       "record": "11-2",
-      "points": 1846.38
+      "points": 1846.38,
+      "titleNumber": 2
      },
      "runnerUp": {
       "owner": "Josh",
@@ -297,7 +373,8 @@
      "champion": {
       "owner": "Brett",
       "record": "8-5",
-      "points": 1556.8
+      "points": 1556.8,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Mac",
@@ -311,7 +388,8 @@
      "champion": {
       "owner": "Rodger",
       "record": "8-5",
-      "points": 1648.7
+      "points": 1648.7,
+      "titleNumber": 2
      },
      "runnerUp": {
       "owner": "Eli",
@@ -325,7 +403,8 @@
      "champion": {
       "owner": "Alex",
       "record": "7-6",
-      "points": 1692.96
+      "points": 1692.96,
+      "titleNumber": 2
      },
      "runnerUp": {
       "owner": "RJ",
@@ -339,7 +418,8 @@
      "champion": {
       "owner": "Alex",
       "record": "9-4",
-      "points": 1698.18
+      "points": 1698.18,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Harry",
@@ -353,7 +433,8 @@
      "champion": {
       "owner": "Ethan",
       "record": "6-6",
-      "points": 1517.08
+      "points": 1517.08,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Harry",
@@ -367,7 +448,8 @@
      "champion": {
       "owner": "Josh",
       "record": "7-5",
-      "points": 1348.4
+      "points": 1348.4,
+      "titleNumber": 2
      },
      "runnerUp": {
       "owner": "Daniel",
@@ -381,7 +463,8 @@
      "champion": {
       "owner": "Mac",
       "record": "8-4",
-      "points": 1496.24
+      "points": 1496.24,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Rodger",
@@ -395,7 +478,8 @@
      "champion": {
       "owner": "Daniel",
       "record": "9-3",
-      "points": 1241
+      "points": 1241,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Rodger",
@@ -409,7 +493,8 @@
      "champion": {
       "owner": "Josh",
       "record": "7-5",
-      "points": 1237
+      "points": 1237,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Alex",
@@ -423,13 +508,64 @@
      "champion": {
       "owner": "Rodger",
       "record": "8-5",
-      "points": 1310
+      "points": 1310,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Mac",
       "record": "10-3",
       "points": 1302
      }
+    }
+   ],
+   "sackos": [
+    {
+     "year": 2026,
+     "owner": "Brett"
+    },
+    {
+     "year": 2025,
+     "owner": "Harry"
+    },
+    {
+     "year": 2024,
+     "owner": "Ethan"
+    },
+    {
+     "year": 2023,
+     "owner": "Mac"
+    },
+    {
+     "year": 2022,
+     "owner": "Eli"
+    },
+    {
+     "year": 2021,
+     "owner": "Brett"
+    },
+    {
+     "year": 2020,
+     "owner": "Rodger"
+    },
+    {
+     "year": 2019,
+     "owner": "RJ"
+    },
+    {
+     "year": 2018,
+     "owner": "Brett"
+    },
+    {
+     "year": 2017,
+     "owner": "Mac"
+    },
+    {
+     "year": 2016,
+     "owner": "Brett"
+    },
+    {
+     "year": 2015,
+     "owner": "Eli"
     }
    ],
    "records": {
@@ -648,7 +784,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:45:09.065Z"
+   "updatedAt": "2026-12-29T16:53:37.827Z"
   },
   {
    "key": "espn-806354",
@@ -680,7 +816,8 @@
      "champion": {
       "owner": "Songwen",
       "record": "10-4",
-      "points": 1663.4
+      "points": 1663.4,
+      "titleNumber": 2
      },
      "runnerUp": {
       "owner": "Matt K",
@@ -694,7 +831,8 @@
      "champion": {
       "owner": "Eric",
       "record": "8-6",
-      "points": 1635.9
+      "points": 1635.9,
+      "titleNumber": 2
      },
      "runnerUp": {
       "owner": "Paul",
@@ -708,7 +846,8 @@
      "champion": {
       "owner": "Josh",
       "record": "7-7",
-      "points": 1640.8
+      "points": 1640.8,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Zeke",
@@ -722,7 +861,8 @@
      "champion": {
       "owner": "Rodger",
       "record": "9-5",
-      "points": 1684.5
+      "points": 1684.5,
+      "titleNumber": 2
      },
      "runnerUp": {
       "owner": "Josh",
@@ -736,7 +876,8 @@
      "champion": {
       "owner": "Paul",
       "record": "9-5",
-      "points": 1709.5
+      "points": 1709.5,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Billy / Andrew",
@@ -750,7 +891,8 @@
      "champion": {
       "owner": "Matt B",
       "record": "8-5",
-      "points": 1611.5
+      "points": 1611.5,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Cole",
@@ -764,7 +906,8 @@
      "champion": {
       "owner": "Eric",
       "record": "7-6",
-      "points": 1535.96
+      "points": 1535.96,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Josh",
@@ -778,7 +921,8 @@
      "champion": {
       "owner": "Rodger",
       "record": "12-1",
-      "points": 1829.32
+      "points": 1829.32,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Zeke",
@@ -792,7 +936,8 @@
      "champion": {
       "owner": "Songwen",
       "record": "9-4",
-      "points": 1251.5
+      "points": 1251.5,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Billy / Andrew",
@@ -806,13 +951,60 @@
      "champion": {
       "owner": "Cole",
       "record": "10-3",
-      "points": 1304.34
+      "points": 1304.34,
+      "titleNumber": 1
      },
      "runnerUp": {
       "owner": "Matt K",
       "record": "9-4",
       "points": 1400.64
      }
+    }
+   ],
+   "sackos": [
+    {
+     "year": 2026,
+     "owner": "Matt B"
+    },
+    {
+     "year": 2025,
+     "owner": "Eric"
+    },
+    {
+     "year": 2024,
+     "owner": "Songwen"
+    },
+    {
+     "year": 2023,
+     "owner": "Cole"
+    },
+    {
+     "year": 2022,
+     "owner": "Zeke"
+    },
+    {
+     "year": 2021,
+     "owner": "Jimmy"
+    },
+    {
+     "year": 2020,
+     "owner": "Eric"
+    },
+    {
+     "year": 2019,
+     "owner": "John"
+    },
+    {
+     "year": 2018,
+     "owner": "John"
+    },
+    {
+     "year": 2017,
+     "owner": "Matt B"
+    },
+    {
+     "year": 2016,
+     "owner": "Paul"
     }
    ],
    "records": {
@@ -1031,7 +1223,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:43:16.785Z"
+   "updatedAt": "2026-12-29T16:55:26.132Z"
   }
  ]
 }

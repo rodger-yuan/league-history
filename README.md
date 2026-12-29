@@ -12,11 +12,13 @@ Champions and all-time records for three fantasy football leagues: one on Sleepe
 
 Records count regular-season games only.
 
+The Sacko (last place) is decided differently by platform: on Sleeper it is the team that loses out of the losers bracket; on ESPN it is the team with the fewest regular-season points.
+
 The site shows manager names, not team names. Each league's `managers` list in `leagues.config.json` maps a manager's ESPN or Sleeper id to the name to display; edit a name there and rebuild. `firstSeason` leaves earlier years in the archive but out of the site.
 
 ## The 3D trophy
 
-A league with a `trophy` entry in `leagues.config.json` (`{"name": "The Lindsay"}`) shows a draggable 3D trophy in place of the champion card and timeline. Champions are engraved on the eight plates around its base, newest at the front. The model, the portrait on the medallion and the plates are all drawn in code in `assets/trophy.js` using three.js (vendored in `assets/vendor/`, MIT licence). If WebGL isn't available the tab falls back to the champion card and timeline.
+A league with a `trophy` entry in `leagues.config.json` (`{"name": "The Lindsay"}`) shows a draggable 3D trophy in place of the champion card and timeline. Champions are engraved on plates around its five-sided base, five to a layer, each with which title it was for that manager. Clicking a plate opens that season: record, points, playoff run and best players (Sleeper leagues only, since that needs lineup data). The model, the portrait on the medallion and the plates are all drawn in code in `assets/trophy.js` using three.js (vendored in `assets/vendor/`, MIT licence). If WebGL isn't available the tab falls back to the champion card and timeline.
 
 ## Private ESPN leagues
 
