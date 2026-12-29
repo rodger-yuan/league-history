@@ -61,8 +61,7 @@ function summarize(seasons) {
       if (!t) return null;
       const games = t.wins + t.losses + t.ties;
       return {
-        team: t.team,
-        owner: t.owner,
+        owner: t.owner || t.team,
         record: games ? fmtRecord(t) : null,
         points: games ? round2(t.points) : null,
       };
@@ -80,8 +79,7 @@ function summarize(seasons) {
         if (!games) continue;
         seasonRows.push({
           year: s.year,
-          team: t.team,
-          owner: t.owner,
+          owner: t.owner || t.team,
           record: fmtRecord(t),
           pct: (t.wins + t.ties / 2) / games,
           points: round2(t.points),
@@ -94,10 +92,9 @@ function summarize(seasons) {
       weekRows.push({
         year: s.year,
         week: w.week,
-        team: t?.team ?? "Unknown",
-        owner: t?.owner ?? null,
+        owner: t?.owner || t?.team || "Unknown",
         points: round2(w.points),
-        opponent: o?.team ?? null,
+        opponent: o?.owner || o?.team || null,
         oppPoints: w.oppPoints != null ? round2(w.oppPoints) : null,
       });
     }
@@ -187,7 +184,8 @@ async function sleeperToSeason(raw, cfg) {
         {
           id: r.roster_id,
           team: u?.metadata?.team_name || (u ? `Team ${u.display_name}` : `Roster ${r.roster_id}`),
-          owner: u?.display_name ?? null,
+          ownerId: r.owner_id ?? null,
+          owner: cfg.managers?.[r.owner_id] ?? u?.display_name ?? null,
           wins: 0,
           losses: 0,
           ties: 0,
@@ -298,10 +296,12 @@ async function espnSeason(cfg, year, headers) {
   }
 }
 
-function espnToSeason(d, year) {
+function espnToSeason(d, year, cfg = {}) {
   const members = new Map((d.members || []).map((m) => [m.id, m]));
+  const ownerId = (t) => t.primaryOwner || (t.owners || [])[0] || null;
   const ownerName = (t) => {
-    const m = members.get(t.primaryOwner) || members.get((t.owners || [])[0]);
+    if (cfg.managers?.[ownerId(t)]) return cfg.managers[ownerId(t)];
+    const m = members.get(ownerId(t));
     if (!m) return null;
     const firstName = (m.firstName || "").trim();
     const lastName = (m.lastName || "").trim();
@@ -315,6 +315,7 @@ function espnToSeason(d, year) {
       {
         id: t.id,
         team: (t.name || `${t.location || ""} ${t.nickname || ""}`).replace(/\s+/g, " ").trim() || `Team ${t.id}`,
+        ownerId: ownerId(t),
         owner: ownerName(t),
         wins: 0,
         losses: 0,
@@ -424,7 +425,7 @@ async function collectEspn(cfg, archive) {
     if (archive.get(y)?.season?.complete) continue;
     try {
       const raw = trimNames(y === year ? current : await espnSeason(cfg, y, headers));
-      fresh.push({ year: y, raw, season: espnToSeason(raw, y) });
+      fresh.push({ year: y, raw, season: espnToSeason(raw, y, cfg) });
     } catch (err) {
       // ESPN's "viewable to public" switch doesn't open every past season;
       // the rest stay members-only (401, or 404 before 2018) and need the cookies.
@@ -491,9 +492,21 @@ for (const cfg of config.leagues) {
     }
   }
 
-  if (entries.size) {
+  // Re-derive every season from its raw data, so a change to the config (a
+  // manager's name, say) reaches finished seasons too.
+  for (const e of entries.values()) {
+    const season = cfg.platform === "sleeper" ? await sleeperToSeason(e.raw, cfg) : espnToSeason(e.raw, e.year, cfg);
+    if (JSON.stringify(season) !== JSON.stringify(e.season)) {
+      e.season = season;
+      await writeFile(resolve(ARCHIVE, cfg.key, `${e.year}.json`), JSON.stringify(e));
+    }
+  }
+
+  // firstSeason leaves earlier years in the archive but out of the site.
+  const counted = [...entries.values()].filter((e) => e.year >= (cfg.firstSeason ?? 0));
+  if (counted.length) {
     const updatedAt = [...entries.values()].map((e) => e.fetchedAt).sort().at(-1);
-    out.push({ ...base, name, ...summarize([...entries.values()].map((e) => e.season)), notes: meta.notes || "Regular-season games only.", status: "ok", updatedAt });
+    out.push({ ...base, name, ...summarize(counted.map((e) => e.season)), notes: meta.notes || "Regular-season games only.", status: "ok", updatedAt });
   } else {
     out.push({ ...base, name, status: "pending", message: problem?.message || "No seasons found." });
   }

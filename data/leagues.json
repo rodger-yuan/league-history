@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T15:49:44.326Z",
+ "generatedAt": "2026-12-29T15:53:17.587Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -20,13 +20,11 @@
      "year": 2025,
      "inProgress": false,
      "champion": {
-      "team": "Cuck for Shough",
       "owner": "sismanis",
       "record": "12-2",
       "points": 2240.14
      },
      "runnerUp": {
-      "team": "Team ethanpaulson",
       "owner": "ethanpaulson",
       "record": "11-3",
       "points": 2137.78
@@ -37,35 +35,30 @@
     "bestRecord": [
      {
       "year": 2025,
-      "team": "Cuck for Shough",
       "owner": "sismanis",
       "record": "12-2",
       "points": 2240.14
      },
      {
       "year": 2026,
-      "team": "Ejaculate Concepcion",
       "owner": "TheRealMac",
       "record": "11-2",
       "points": 2294.54
      },
      {
       "year": 2026,
-      "team": "Cuck for Shough",
       "owner": "sismanis",
       "record": "11-2",
       "points": 2139.66
      },
      {
       "year": 2025,
-      "team": "Team ethanpaulson",
       "owner": "ethanpaulson",
       "record": "11-3",
       "points": 2137.78
      },
      {
       "year": 2026,
-      "team": "Team ethanpaulson",
       "owner": "ethanpaulson",
       "record": "9-4",
       "points": 1967.46
@@ -74,35 +67,30 @@
     "worstRecord": [
      {
       "year": 2026,
-      "team": "Sam Hinkie",
       "owner": "rodgeryuan",
       "record": "1-12",
       "points": 1312.18
      },
      {
       "year": 2026,
-      "team": "Sam Presti",
       "owner": "harryredoglia",
       "record": "1-12",
       "points": 1416.16
      },
      {
       "year": 2025,
-      "team": "Rizz'em 'Tism Chism",
       "owner": "rodgeryuan",
       "record": "2-12",
       "points": 1730.94
      },
      {
       "year": 2025,
-      "team": "Divorciado Wings",
       "owner": "DanielMicheli",
       "record": "2-12",
       "points": 1819.8
      },
      {
       "year": 2025,
-      "team": "Team sircovington",
       "owner": "sircovington",
       "record": "2-12",
       "points": 1829.6
@@ -111,35 +99,30 @@
     "mostSeasonPoints": [
      {
       "year": 2026,
-      "team": "Ejaculate Concepcion",
       "owner": "TheRealMac",
       "record": "11-2",
       "points": 2294.54
      },
      {
       "year": 2025,
-      "team": "Cuck for Shough",
       "owner": "sismanis",
       "record": "12-2",
       "points": 2240.14
      },
      {
       "year": 2026,
-      "team": "Cuck for Shough",
       "owner": "sismanis",
       "record": "11-2",
       "points": 2139.66
      },
      {
       "year": 2025,
-      "team": "Team ethanpaulson",
       "owner": "ethanpaulson",
       "record": "11-3",
       "points": 2137.78
      },
      {
       "year": 2025,
-      "team": "Old curdy bastard",
       "owner": "TheRealMac",
       "record": "9-5",
       "points": 2127.5
@@ -148,35 +131,30 @@
     "leastSeasonPoints": [
      {
       "year": 2026,
-      "team": "Sam Hinkie",
       "owner": "rodgeryuan",
       "record": "1-12",
       "points": 1312.18
      },
      {
       "year": 2026,
-      "team": "Sam Presti",
       "owner": "harryredoglia",
       "record": "1-12",
       "points": 1416.16
      },
      {
       "year": 2026,
-      "team": "Divorciado Wings",
       "owner": "DanielMicheli",
       "record": "5-8",
       "points": 1621.04
      },
      {
       "year": 2025,
-      "team": "Rizz'em 'Tism Chism",
       "owner": "rodgeryuan",
       "record": "2-12",
       "points": 1730.94
      },
      {
       "year": 2026,
-      "team": "Srynlds Chsn Brwn n Blck",
       "owner": "bnglsnewchrgrs",
       "record": "5-8",
       "points": 1768.14
@@ -186,46 +164,41 @@
      {
       "year": 2026,
       "week": 10,
-      "team": "Joey B and his Mahoes",
       "owner": "rjshanks",
       "points": 238.28,
-      "opponent": "Srynlds Chsn Brwn n Blck",
+      "opponent": "bnglsnewchrgrs",
       "oppPoints": 136.22
      },
      {
       "year": 2026,
       "week": 12,
-      "team": "Team sircovington",
       "owner": "sircovington",
       "points": 232.52,
-      "opponent": "Sam Hinkie",
+      "opponent": "rodgeryuan",
       "oppPoints": 105.4
      },
      {
       "year": 2026,
       "week": 7,
-      "team": "Ejaculate Concepcion",
       "owner": "TheRealMac",
       "points": 225,
-      "opponent": "hot mayo",
+      "opponent": "hotmayo",
       "oppPoints": 189.06
      },
      {
       "year": 2026,
       "week": 12,
-      "team": "Ejaculate Concepcion",
       "owner": "TheRealMac",
       "points": 223.64,
-      "opponent": "Srynlds Chsn Brwn n Blck",
+      "opponent": "bnglsnewchrgrs",
       "oppPoints": 126.04
      },
      {
       "year": 2026,
       "week": 1,
-      "team": "Cuck for Shough",
       "owner": "sismanis",
       "points": 220.54,
-      "opponent": "Divorciado Wings",
+      "opponent": "DanielMicheli",
       "oppPoints": 141.8
      }
     ],
@@ -233,53 +206,48 @@
      {
       "year": 2026,
       "week": 11,
-      "team": "Sam Hinkie",
       "owner": "rodgeryuan",
       "points": 62.4,
-      "opponent": "Srynlds Chsn Brwn n Blck",
+      "opponent": "bnglsnewchrgrs",
       "oppPoints": 102.84
      },
      {
       "year": 2026,
       "week": 13,
-      "team": "Sam Hinkie",
       "owner": "rodgeryuan",
       "points": 76.1,
-      "opponent": "Joey B and his Mahoes",
+      "opponent": "rjshanks",
       "oppPoints": 134.64
      },
      {
       "year": 2026,
       "week": 11,
-      "team": "Sam Presti",
       "owner": "harryredoglia",
       "points": 76.84,
-      "opponent": "Ejaculate Concepcion",
+      "opponent": "TheRealMac",
       "oppPoints": 179.94
      },
      {
       "year": 2026,
       "week": 9,
-      "team": "Sam Presti",
       "owner": "harryredoglia",
       "points": 76.94,
-      "opponent": "Joey B and his Mahoes",
+      "opponent": "rjshanks",
       "oppPoints": 142.02
      },
      {
       "year": 2025,
       "week": 6,
-      "team": "Team sircovington",
       "owner": "sircovington",
       "points": 77.04,
-      "opponent": "Cuck for Shough",
+      "opponent": "sismanis",
       "oppPoints": 119.38
      }
     ]
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T15:35:01.801Z"
+   "updatedAt": "2026-12-29T15:53:17.303Z"
   },
   {
    "key": "beat-boys",
@@ -310,13 +278,11 @@
      "year": 2025,
      "inProgress": false,
      "champion": {
-      "team": "Bijan al-Gaib",
       "owner": "Daniel M.",
       "record": "11-2",
       "points": 1846.38
      },
      "runnerUp": {
-      "team": "Kelce Put His HockenSwift",
       "owner": "Joshua D.",
       "record": "8-5",
       "points": 1696.24
@@ -326,13 +292,11 @@
      "year": 2024,
      "inProgress": false,
      "champion": {
-      "team": "Low Tee Higgins",
       "owner": "Brett C.",
       "record": "8-5",
       "points": 1556.8
      },
      "runnerUp": {
-      "team": "My team is the Pitts",
       "owner": "Mac G.",
       "record": "9-4",
       "points": 1746.28
@@ -342,13 +306,11 @@
      "year": 2023,
      "inProgress": false,
      "champion": {
-      "team": "Trisomy 5'11 and Downs",
       "owner": "Rodger Y.",
       "record": "8-5",
       "points": 1648.7
      },
      "runnerUp": {
-      "team": "Hurt Again Christian",
       "owner": "Eli P.",
       "record": "7-6",
       "points": 1666.3
@@ -358,14 +320,12 @@
      "year": 2022,
      "inProgress": false,
      "champion": {
-      "team": "Squirts for Hurts",
       "owner": "Alex S.",
       "record": "7-6",
       "points": 1692.96
      },
      "runnerUp": {
-      "team": "Bateman, M.S.",
-      "owner": "Rj S.",
+      "owner": "RJ S.",
       "record": "8-5",
       "points": 1755.14
      }
@@ -374,13 +334,11 @@
      "year": 2021,
      "inProgress": false,
      "champion": {
-      "team": "Belijah Mitchell",
       "owner": "Alex S.",
       "record": "9-4",
       "points": 1698.18
      },
      "runnerUp": {
-      "team": "Schneefen Paulson",
       "owner": "Harry R.",
       "record": "10-3",
       "points": 1698.84
@@ -390,13 +348,11 @@
      "year": 2020,
      "inProgress": false,
      "champion": {
-      "team": "Kamara Harris",
       "owner": "Ethan P.",
       "record": "6-6",
       "points": 1517.08
      },
      "runnerUp": {
-      "team": "The Brothers Henreeeeeeeeeee",
       "owner": "Harry R.",
       "record": "9-3",
       "points": 1579.02
@@ -406,13 +362,11 @@
      "year": 2019,
      "inProgress": false,
      "champion": {
-      "team": "Saquon Deez nuts",
       "owner": "Joshua D.",
       "record": "7-5",
       "points": 1348.4
      },
      "runnerUp": {
-      "team": "Brett's Gum",
       "owner": "Daniel M.",
       "record": "6-6",
       "points": 1275.66
@@ -422,13 +376,11 @@
      "year": 2018,
      "inProgress": false,
      "champion": {
-      "team": "No Burkhead, Still Kareemed",
       "owner": "Mac G.",
       "record": "8-4",
       "points": 1496.24
      },
      "runnerUp": {
-      "team": "Patrick \"Chong Yuan\" Mahomes",
       "owner": "Rodger Y.",
       "record": "7-5",
       "points": 1440.58
@@ -438,14 +390,12 @@
      "year": 2017,
      "inProgress": false,
      "champion": {
-      "team": "Ezekiele'veon Belliott",
       "owner": "Daniel M.",
       "record": "9-3",
       "points": 1241
      },
      "runnerUp": {
-      "team": "Toyota Kamara",
-      "owner": "Rodger D.",
+      "owner": "Rodger Y.",
       "record": "8-4",
       "points": 1099
      }
@@ -454,13 +404,11 @@
      "year": 2016,
      "inProgress": false,
      "champion": {
-      "team": "Greatsquad even Greater Johnson",
       "owner": "Joshua D.",
       "record": "7-5",
       "points": 1237
      },
      "runnerUp": {
-      "team": "Jay Jay The Hurricane Ajayi",
       "owner": "Alex S.",
       "record": "8-4",
       "points": 1179
@@ -470,13 +418,11 @@
      "year": 2015,
      "inProgress": false,
      "champion": {
-      "team": "Chiefer Madness",
-      "owner": "Rodger D.",
+      "owner": "Rodger Y.",
       "record": "8-5",
       "points": 1310
      },
      "runnerUp": {
-      "team": "My TE Is Better Than Your TE",
       "owner": "Mac G.",
       "record": "10-3",
       "points": 1302
@@ -487,35 +433,30 @@
     "bestRecord": [
      {
       "year": 2025,
-      "team": "Bijan al-Gaib",
       "owner": "Daniel M.",
       "record": "11-2",
       "points": 1846.38
      },
      {
       "year": 2018,
-      "team": "Saquonda Forever",
       "owner": "Ethan P.",
       "record": "10-2",
       "points": 1469.64
      },
      {
       "year": 2026,
-      "team": "No=Yes; Yes=DckerintheTuten",
       "owner": "Joshua D.",
       "record": "10-3",
       "points": 1747.76
      },
      {
       "year": 2023,
-      "team": "Hogs Bigsby",
-      "owner": "Rj S.",
+      "owner": "RJ S.",
       "record": "10-3",
       "points": 1703.5
      },
      {
       "year": 2021,
-      "team": "Schneefen Paulson",
       "owner": "Harry R.",
       "record": "10-3",
       "points": 1698.84
@@ -524,35 +465,30 @@
     "worstRecord": [
      {
       "year": 2015,
-      "team": "Team Poppers",
       "owner": "Eli P.",
       "record": "2-11",
       "points": 897
      },
      {
       "year": 2026,
-      "team": "Batman and Robin's Son",
       "owner": "Brett C.",
       "record": "2-11",
       "points": 1220.08
      },
      {
       "year": 2017,
-      "team": "Get Lynched",
       "owner": "Mac G.",
       "record": "2-9-1",
       "points": 920
      },
      {
       "year": 2025,
-      "team": "Joe Burrow's Toe",
       "owner": "Harry R.",
       "record": "3-10",
       "points": 1403.82
      },
      {
       "year": 2021,
-      "team": "Ingrams Brown Wood",
       "owner": "Brett C.",
       "record": "3-10",
       "points": 1413.34
@@ -561,36 +497,31 @@
     "mostSeasonPoints": [
      {
       "year": 2025,
-      "team": "Bijan al-Gaib",
       "owner": "Daniel M.",
       "record": "11-2",
       "points": 1846.38
      },
      {
       "year": 2024,
-      "team": "Saquon al-Gaib",
       "owner": "Daniel M.",
       "record": "9-4",
       "points": 1817.7
      },
      {
       "year": 2024,
-      "team": "Kupp a Feel",
       "owner": "Harry R.",
       "record": "9-4",
       "points": 1763.54
      },
      {
       "year": 2021,
-      "team": "Brett’s Gun",
       "owner": "Eli P.",
       "record": "9-4",
       "points": 1763.48
      },
      {
       "year": 2022,
-      "team": "Bateman, M.S.",
-      "owner": "Rj S.",
+      "owner": "RJ S.",
       "record": "8-5",
       "points": 1755.14
      }
@@ -598,35 +529,30 @@
     "leastSeasonPoints": [
      {
       "year": 2016,
-      "team": "El Trey Burt Mariscos",
       "owner": "Brett C.",
       "record": "5-7",
       "points": 889
      },
      {
       "year": 2015,
-      "team": "Team Poppers",
       "owner": "Eli P.",
       "record": "2-11",
       "points": 897
      },
      {
       "year": 2017,
-      "team": "Get Lynched",
       "owner": "Mac G.",
       "record": "2-9-1",
       "points": 920
      },
      {
       "year": 2017,
-      "team": "On A Bye Week",
       "owner": "Ryan S.",
       "record": "4-8",
       "points": 937
      },
      {
       "year": 2017,
-      "team": "Steph Gostkowski",
       "owner": "Ethan P.",
       "record": "5-7",
       "points": 953
@@ -636,46 +562,41 @@
      {
       "year": 2018,
       "week": 9,
-      "team": "Larry Thicczgerald",
-      "owner": "Rj S.",
+      "owner": "RJ S.",
       "points": 210.6,
-      "opponent": "No Burkhead, Still Kareemed",
+      "opponent": "Mac G.",
       "oppPoints": 135.74
      },
      {
       "year": 2023,
       "week": 13,
-      "team": "The Tony P Hive",
       "owner": "Alex S.",
       "points": 204.08,
-      "opponent": "Tesla Hybrid Tua Lipa Big Boys",
+      "opponent": "Harry R.",
       "oppPoints": 123.5
      },
      {
       "year": 2026,
       "week": 5,
-      "team": "Drake Longdong",
       "owner": "Rodger Y.",
       "points": 188,
-      "opponent": "Browns Syndrome",
+      "opponent": "Mac G.",
       "oppPoints": 117.14
      },
      {
       "year": 2026,
       "week": 7,
-      "team": "TonyPs bigsby make ur gf Waddle",
       "owner": "Alex S.",
       "points": 185.56,
-      "opponent": "Drake Longdong",
+      "opponent": "Rodger Y.",
       "oppPoints": 110.12
      },
      {
       "year": 2022,
       "week": 5,
-      "team": "Big Hands Big Heart",
       "owner": "Ethan P.",
       "points": 185.06,
-      "opponent": "Garbage's Garbage Can",
+      "opponent": "Joshua D.",
       "oppPoints": 95.18
      }
     ],
@@ -683,61 +604,54 @@
      {
       "year": 2017,
       "week": 3,
-      "team": "Get Lynched",
       "owner": "Mac G.",
       "points": 36,
-      "opponent": "LaSean MaBoy",
+      "opponent": "Eli P.",
       "oppPoints": 109
      },
      {
       "year": 2016,
       "week": 6,
-      "team": "El Trey Burt Mariscos",
       "owner": "Brett C.",
       "points": 38,
-      "opponent": "Brett 3.0",
+      "opponent": "Mac G.",
       "oppPoints": 133
      },
      {
       "year": 2015,
       "week": 1,
-      "team": "Team Poppers",
       "owner": "Eli P.",
       "points": 43,
-      "opponent": "My TE Is Better Than Your TE",
+      "opponent": "Mac G.",
       "oppPoints": 123
      },
      {
       "year": 2016,
       "week": 11,
-      "team": "El Trey Burt Mariscos",
       "owner": "Brett C.",
       "points": 46,
-      "opponent": "~~*~~ BiLaWL ~~*~~",
+      "opponent": "Ethan P.",
       "oppPoints": 76
      },
      {
       "year": 2017,
       "week": 9,
-      "team": "Steph Gostkowski",
       "owner": "Ethan P.",
       "points": 47,
-      "opponent": "Ezekiele'veon Belliott",
+      "opponent": "Daniel M.",
       "oppPoints": 110
      }
     ]
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T15:49:44.165Z"
+   "updatedAt": "2026-12-29T15:53:17.427Z"
   },
   {
    "key": "espn-806354",
    "platform": "espn",
    "name": "Big Tone's Tiny D*** Dad",
    "seasons": [
-    2014,
-    2015,
     2016,
     2017,
     2018,
@@ -761,13 +675,11 @@
      "year": 2025,
      "inProgress": false,
      "champion": {
-      "team": "GRIDDYGANG",
       "owner": "Songwen C.",
       "record": "10-4",
       "points": 1663.4
      },
      "runnerUp": {
-      "team": "Da Bears",
       "owner": "Matthew K.",
       "record": "8-6",
       "points": 1657.5
@@ -777,13 +689,11 @@
      "year": 2024,
      "inProgress": false,
      "champion": {
-      "team": "Team of Libs",
       "owner": "Eric T.",
       "record": "8-6",
       "points": 1635.9
      },
      "runnerUp": {
-      "team": "Theo's 529 Plan",
       "owner": "Paul B.",
       "record": "9-5",
       "points": 1656.4
@@ -793,13 +703,11 @@
      "year": 2023,
      "inProgress": false,
      "champion": {
-      "team": "Theo's Utep Plan",
       "owner": "Joshua D.",
       "record": "7-7",
       "points": 1640.8
      },
      "runnerUp": {
-      "team": "Toe Drag Swag",
       "owner": "Zeke O.",
       "record": "10-4",
       "points": 1768.8
@@ -809,13 +717,11 @@
      "year": 2022,
      "inProgress": false,
      "champion": {
-      "team": "Yuan Dynasty",
       "owner": "Rodger Y.",
       "record": "9-5",
       "points": 1684.5
      },
      "runnerUp": {
-      "team": "1x Champion",
       "owner": "Joshua D.",
       "record": "10-4",
       "points": 1867.4
@@ -825,13 +731,11 @@
      "year": 2021,
      "inProgress": false,
      "champion": {
-      "team": "TC Tuggers",
       "owner": "Paul B.",
       "record": "9-5",
       "points": 1709.5
      },
      "runnerUp": {
-      "team": "Wine'em Dine'em 49'em",
       "owner": "William N.",
       "record": "7-7",
       "points": 1668.5
@@ -841,13 +745,11 @@
      "year": 2020,
      "inProgress": false,
      "champion": {
-      "team": "CeeDee's TeeDees",
       "owner": "Matt B.",
       "record": "8-5",
       "points": 1611.5
      },
      "runnerUp": {
-      "team": "Danger Russ",
       "owner": "Cole R.",
       "record": "9-4",
       "points": 1537.9
@@ -857,13 +759,11 @@
      "year": 2019,
      "inProgress": false,
      "champion": {
-      "team": "Dawg Pound Biking Club",
       "owner": "Eric T.",
       "record": "7-6",
       "points": 1535.96
      },
      "runnerUp": {
-      "team": "Le Paul De France",
       "owner": "Joshua D.",
       "record": "7-6",
       "points": 1479.12
@@ -873,13 +773,11 @@
      "year": 2018,
      "inProgress": false,
      "champion": {
-      "team": "Alvin and the Chipmunk",
       "owner": "Rodger Y.",
       "record": "12-1",
       "points": 1829.32
      },
      "runnerUp": {
-      "team": "C 624 Slice Fire H Bang",
       "owner": "Zeke O.",
       "record": "7-6",
       "points": 1571.4
@@ -889,13 +787,11 @@
      "year": 2017,
      "inProgress": false,
      "champion": {
-      "team": "Butker Butsucker",
       "owner": "Songwen C.",
       "record": "9-4",
       "points": 1251.5
      },
      "runnerUp": {
-      "team": "This ones for Koko",
       "owner": "William N.",
       "record": "10-3",
       "points": 1177.68
@@ -905,48 +801,14 @@
      "year": 2016,
      "inProgress": false,
      "champion": {
-      "team": "Petes's Sneaks",
       "owner": "Cole R.",
       "record": "10-3",
       "points": 1304.34
      },
      "runnerUp": {
-      "team": "Da Bears",
       "owner": "Matthew K.",
       "record": "9-4",
       "points": 1400.64
-     }
-    },
-    {
-     "year": 2015,
-     "inProgress": false,
-     "champion": {
-      "team": "Love Muscle Mouth Hugs",
-      "owner": "Jimmy R.",
-      "record": "8-5",
-      "points": 1135.76
-     },
-     "runnerUp": {
-      "team": "Pass The Salvia",
-      "owner": "Peter S.",
-      "record": "7-6",
-      "points": 1318
-     }
-    },
-    {
-     "year": 2014,
-     "inProgress": false,
-     "champion": {
-      "team": "NYJ HallofFame The Sanchize",
-      "owner": "William N.",
-      "record": "8-5",
-      "points": 1155.46
-     },
-     "runnerUp": {
-      "team": "The Boston TPP Party",
-      "owner": "R O.",
-      "record": "9-4",
-      "points": 1216.02
      }
     }
    ],
@@ -954,109 +816,94 @@
     "bestRecord": [
      {
       "year": 2018,
-      "team": "Alvin and the Chipmunk",
       "owner": "Rodger Y.",
       "record": "12-1",
       "points": 1829.32
      },
      {
-      "year": 2015,
-      "team": "Weeden Brownies",
-      "owner": "Paul B.",
-      "record": "11-2",
-      "points": 1273.84
-     },
-     {
       "year": 2026,
-      "team": "Kraft's Little OTPHJ",
       "owner": "Joshua D.",
       "record": "11-3",
       "points": 1888.9
      },
      {
       "year": 2024,
-      "team": "Everybody Hurts",
       "owner": "William N.",
       "record": "11-3",
       "points": 1760.3
      },
      {
       "year": 2025,
-      "team": "Team Glass",
       "owner": "Peter S.",
       "record": "11-3",
       "points": 1730
+     },
+     {
+      "year": 2018,
+      "owner": "Eric T.",
+      "record": "10-3",
+      "points": 1729.04
      }
     ],
     "worstRecord": [
      {
       "year": 2026,
-      "team": "Maye and Pray",
       "owner": "Matt B.",
       "record": "1-13",
       "points": 1242.3
      },
      {
-      "year": 2015,
-      "team": "# Fratziel",
-      "owner": "Eric T.",
-      "record": "2-11",
-      "points": 940.12
-     },
-     {
-      "year": 2014,
-      "team": "Privs20YOvcard DutchmanDynasty",
-      "owner": "Songwen C.",
-      "record": "2-11",
-      "points": 963.82
-     },
-     {
       "year": 2018,
-      "team": "Urban Legends",
       "owner": "John U.",
       "record": "2-11",
       "points": 1315.82
      },
      {
       "year": 2018,
-      "team": "Kerryon Cheatin ~ Patriot Way",
       "owner": "Joshua D.",
       "record": "2-11",
       "points": 1479.3
+     },
+     {
+      "year": 2022,
+      "owner": "Zeke O.",
+      "record": "3-11",
+      "points": 1345.1
+     },
+     {
+      "year": 2026,
+      "owner": "Songwen C.",
+      "record": "3-11",
+      "points": 1370.5
      }
     ],
     "mostSeasonPoints": [
      {
       "year": 2026,
-      "team": "Kraft's Little OTPHJ",
       "owner": "Joshua D.",
       "record": "11-3",
       "points": 1888.9
      },
      {
       "year": 2022,
-      "team": "1x Champion",
       "owner": "Joshua D.",
       "record": "10-4",
       "points": 1867.4
      },
      {
       "year": 2018,
-      "team": "Alvin and the Chipmunk",
       "owner": "Rodger Y.",
       "record": "12-1",
       "points": 1829.32
      },
      {
       "year": 2021,
-      "team": "Danger Russ",
       "owner": "Cole R.",
       "record": "9-5",
       "points": 1829.1
      },
      {
       "year": 2024,
-      "team": "Da Bears",
       "owner": "Matthew K.",
       "record": "9-5",
       "points": 1777
@@ -1064,139 +911,124 @@
     ],
     "leastSeasonPoints": [
      {
-      "year": 2015,
-      "team": "# Fratziel",
-      "owner": "Eric T.",
-      "record": "2-11",
-      "points": 940.12
-     },
-     {
-      "year": 2014,
-      "team": "Privs20YOvcard DutchmanDynasty",
-      "owner": "Songwen C.",
-      "record": "2-11",
-      "points": 963.82
-     },
-     {
       "year": 2016,
-      "team": "VETO MY BALLSACK",
       "owner": "Paul B.",
       "record": "3-10",
       "points": 978.54
      },
      {
       "year": 2017,
-      "team": "One for the Other Thumb",
       "owner": "Matt B.",
       "record": "6-7",
       "points": 979.62
      },
      {
       "year": 2017,
-      "team": "Brady's Side Piece",
       "owner": "Joshua D.",
       "record": "4-9",
       "points": 984.72
+     },
+     {
+      "year": 2017,
+      "owner": "Eric T.",
+      "record": "4-9",
+      "points": 999.54
+     },
+     {
+      "year": 2017,
+      "owner": "Cole R.",
+      "record": "7-6",
+      "points": 1042.58
      }
     ],
     "mostWeekPoints": [
      {
       "year": 2018,
       "week": 4,
-      "team": "Alvin and the Chipmunk",
       "owner": "Rodger Y.",
       "points": 204.46,
-      "opponent": "Pass The Salvia",
+      "opponent": "Peter S.",
       "oppPoints": 113.06
      },
      {
       "year": 2026,
       "week": 12,
-      "team": "Hail Mary Full of Drake",
       "owner": "William N.",
       "points": 198.9,
-      "opponent": "Jerry Jones Hate Club",
+      "opponent": "Paul B.",
       "oppPoints": 102.2
      },
      {
       "year": 2020,
       "week": 12,
-      "team": "James RB1nson",
       "owner": "Rodger Y.",
       "points": 191.2,
-      "opponent": "Da Bears",
+      "opponent": "Matthew K.",
       "oppPoints": 149.1
      },
      {
       "year": 2026,
       "week": 10,
-      "team": "Gibb me Moore",
       "owner": "Zeke O.",
       "points": 188.3,
-      "opponent": "Maye and Pray",
+      "opponent": "Matt B.",
       "oppPoints": 87.7
      },
      {
       "year": 2026,
       "week": 8,
-      "team": "Kraft's Little OTPHJ",
       "owner": "Joshua D.",
       "points": 188.2,
-      "opponent": "#FireDeBoer",
+      "opponent": "Eric T.",
       "oppPoints": 85.2
      }
     ],
     "leastWeekPoints": [
      {
-      "year": 2014,
-      "week": 11,
-      "team": "Team Brown",
-      "owner": "Matt B.",
-      "points": 32.6,
-      "opponent": "The Boston TPP Party",
-      "oppPoints": 104.34
-     },
-     {
-      "year": 2015,
-      "week": 8,
-      "team": "# Fratziel",
-      "owner": "Eric T.",
-      "points": 34.5,
-      "opponent": "Brady's Side Piece",
-      "oppPoints": 103.04
-     },
-     {
-      "year": 2014,
-      "week": 10,
-      "team": "Team Brown",
-      "owner": "Matt B.",
-      "points": 36.42,
-      "opponent": "The Matty-Ice BucketChallenge",
-      "oppPoints": 100.16
-     },
-     {
       "year": 2017,
       "week": 9,
-      "team": "Brady's Side Piece",
       "owner": "Joshua D.",
       "points": 37.6,
-      "opponent": "This ones for Koko",
+      "opponent": "William N.",
       "oppPoints": 76.34
      },
      {
       "year": 2016,
       "week": 3,
-      "team": "Fuck L.A.",
       "owner": "Zeke O.",
       "points": 37.98,
-      "opponent": "Cleveland Tinderellas",
+      "opponent": "Songwen C.",
       "oppPoints": 126.3
+     },
+     {
+      "year": 2016,
+      "week": 4,
+      "owner": "Paul B.",
+      "points": 39.12,
+      "opponent": "Matt B.",
+      "oppPoints": 71.76
+     },
+     {
+      "year": 2016,
+      "week": 5,
+      "owner": "Paul B.",
+      "points": 44.58,
+      "opponent": "Peter S.",
+      "oppPoints": 100.58
+     },
+     {
+      "year": 2016,
+      "week": 10,
+      "owner": "R O.",
+      "points": 44.76,
+      "opponent": "Joshua D.",
+      "oppPoints": 103.34
      }
     ]
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T15:43:26.057Z"
+   "updatedAt": "2026-12-29T15:53:17.558Z"
   }
  ]
 }

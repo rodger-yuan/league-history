@@ -12,6 +12,8 @@ Champions and all-time records for three fantasy football leagues: one on Sleepe
 
 Records count regular-season games only.
 
+The site shows manager names, not team names. Each league's `managers` list in `leagues.config.json` maps a manager's ESPN or Sleeper id to the name to display; edit a name there and rebuild. `firstSeason` leaves earlier years in the archive but out of the site.
+
 ## Private ESPN leagues
 
 Both ESPN leagues are private, so ESPN only serves them to a logged-in member. The build reads two cookies from your ESPN session, `espn_s2` and `SWID`:

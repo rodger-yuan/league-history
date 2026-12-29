@@ -427,7 +427,7 @@ main {
   line-height: 1;
   text-transform: uppercase;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .hero-owner {
   margin-top: 8px;

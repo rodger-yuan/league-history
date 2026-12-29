@@ -158,7 +158,7 @@ function renderPanel(league, index) {
 function ringCounts(decided) {
   const counts = new Map();
   for (const c of decided) {
-    const who = c.champion.owner || c.champion.team;
+    const who = c.champion.owner;
     counts.set(who, (counts.get(who) || 0) + 1);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -183,8 +183,7 @@ function renderHero(league, c, titles) {
         "div",
         {},
         h("p", { class: "hero-kicker" }, `${c.year} champion`),
-        h("h2", { class: "hero-team" }, c.champion.team),
-        c.champion.owner ? h("p", { class: "hero-owner" }, `Managed by ${c.champion.owner}`) : null,
+        h("h2", { class: "hero-team" }, c.champion.owner),
       ),
     ),
     h(
@@ -213,17 +212,16 @@ function renderChampion(c, i) {
     return li;
   }
   const meta = h("p", { class: "champ-meta" });
-  if (c.champion.owner) meta.append(c.champion.owner);
-  if (c.champion.record) meta.append(c.champion.owner ? " · " : "", h("b", {}, c.champion.record));
+  if (c.champion.record) meta.append(h("b", {}, c.champion.record));
   if (c.champion.points != null) meta.append(" · ", h("b", {}, fmt(c.champion.points)), " pts");
   li.append(
     h(
       "div",
       {},
-      h("p", { class: "champ-team" }, c.champion.team),
+      h("p", { class: "champ-team" }, c.champion.owner),
       meta,
       c.runnerUp
-        ? h("p", { class: "champ-runner" }, `Runner-up: ${c.runnerUp.team}${c.runnerUp.owner ? ` (${c.runnerUp.owner})` : ""}`)
+        ? h("p", { class: "champ-runner" }, `Runner-up: ${c.runnerUp.owner}`)
         : null,
     ),
   );
@@ -231,11 +229,10 @@ function renderChampion(c, i) {
 }
 
 function describe(def, r) {
-  const who = r.owner ? `${r.owner} · ` : "";
-  if (def.kind === "record") return { value: r.record, ctx: `${who}${r.year} · ${fmt(r.points)} pts` };
-  if (def.kind === "season") return { value: r.points, ctx: `${who}${r.year} · ${r.record}` };
+  if (def.kind === "record") return { value: r.record, ctx: `${r.year} · ${fmt(r.points)} pts` };
+  if (def.kind === "season") return { value: r.points, ctx: `${r.year} · ${r.record}` };
   const opp = r.opponent ? ` vs ${r.opponent}${r.oppPoints != null ? ` (${fmt(r.oppPoints)})` : ""}` : "";
-  return { value: r.points, ctx: `${who}Week ${r.week}, ${r.year}${opp}` };
+  return { value: r.points, ctx: `Week ${r.week}, ${r.year}${opp}` };
 }
 
 function renderRecord(def, rows, i, leagueKey) {
@@ -257,7 +254,7 @@ function renderRecord(def, rows, i, leagueKey) {
   } else {
     value.append(d.value);
   }
-  card.append(value, h("p", { class: "record-team" }, top.team), h("p", { class: "record-ctx" }, d.ctx));
+  card.append(value, h("p", { class: "record-team" }, top.owner), h("p", { class: "record-ctx" }, d.ctx));
 
   if (rows.length > 1) {
     const listId = `list-${leagueKey}-${def.key}`;
@@ -281,7 +278,7 @@ function renderRecord(def, rows, i, leagueKey) {
             return h(
               "li",
               { style: `--i:${j}` },
-              h("span", { class: "who" }, r.team, h("span", {}, x.ctx)),
+              h("span", { class: "who" }, r.owner, h("span", {}, x.ctx)),
               h("span", { class: "val" }, typeof x.value === "number" ? fmt(x.value) : x.value),
             );
           }),
