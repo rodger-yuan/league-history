@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T16:08:59.794Z",
+ "generatedAt": "2026-12-29T16:22:00.509Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -155,7 +155,7 @@
      },
      {
       "year": 2026,
-      "owner": "bnglsnewchrgrs",
+      "owner": "Josh",
       "record": "5-8",
       "points": 1768.14
      }
@@ -166,7 +166,7 @@
       "week": 10,
       "owner": "RJ",
       "points": 238.28,
-      "opponent": "bnglsnewchrgrs",
+      "opponent": "Josh",
       "oppPoints": 136.22
      },
      {
@@ -182,7 +182,7 @@
       "week": 7,
       "owner": "Mac",
       "points": 225,
-      "opponent": "hotmayo",
+      "opponent": "Eli",
       "oppPoints": 189.06
      },
      {
@@ -190,7 +190,7 @@
       "week": 12,
       "owner": "Mac",
       "points": 223.64,
-      "opponent": "bnglsnewchrgrs",
+      "opponent": "Josh",
       "oppPoints": 126.04
      },
      {
@@ -208,7 +208,7 @@
       "week": 11,
       "owner": "Rodger",
       "points": 62.4,
-      "opponent": "bnglsnewchrgrs",
+      "opponent": "Josh",
       "oppPoints": 102.84
      },
      {
@@ -247,7 +247,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:08:59.095Z"
+   "updatedAt": "2026-12-29T16:22:00.194Z"
   },
   {
    "key": "beat-boys",
@@ -645,7 +645,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:07:56.525Z"
+   "updatedAt": "2026-12-29T16:22:00.358Z"
   },
   {
    "key": "espn-806354",
@@ -1028,7 +1028,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:08:59.764Z"
+   "updatedAt": "2026-12-29T16:22:00.486Z"
   }
  ]
 }
