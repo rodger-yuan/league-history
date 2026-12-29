@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T16:55:40.221Z",
+ "generatedAt": "2026-12-29T16:57:59.187Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -106,7 +106,7 @@
    "sackos": [
     {
      "year": 2025,
-     "owner": "Harry"
+     "owner": "Rodger"
     }
    ],
    "records": {
@@ -325,7 +325,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:55:39.796Z"
+   "updatedAt": "2026-12-29T16:57:58.886Z"
   },
   {
    "key": "beat-boys",
@@ -784,7 +784,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:55:40.060Z"
+   "updatedAt": "2026-12-29T16:57:59.038Z"
   },
   {
    "key": "espn-806354",
@@ -1223,7 +1223,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:55:40.204Z"
+   "updatedAt": "2026-12-29T16:57:59.164Z"
   }
  ]
 }

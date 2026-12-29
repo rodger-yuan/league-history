@@ -280,15 +280,13 @@ async function sleeperToSeason(raw, cfg) {
   }
 
   const final = (raw.winners_bracket || []).find((m) => m.p === 1);
-  // The Sacko: whoever is still losing at the end of the losers bracket, i.e.
-  // the last-round loser who never won a game in it.
-  const losers = raw.losers_bracket || [];
-  const lastLoserRound = Math.max(...losers.map((m) => m.r), 0);
-  const bracketWins = new Set(losers.filter((m) => m.w).map((m) => m.w));
-  const sackoGame = losers.find((m) => m.r === lastLoserRound && m.l && !bracketWins.has(m.l));
+  // The Sacko: the loser of the losers bracket. Sleeper runs it as a toilet
+  // bowl, where the team that loses each game is the one that "advances", so
+  // its bracket records that team as `w`. The game for position 1 decides it.
+  const sackoGame = (raw.losers_bracket || []).find((m) => m.p === 1);
 
   return {
-    sacko: sackoGame?.l ?? null,
+    sacko: sackoGame?.w ?? null,
     championDetail: final?.w ? sleeperChampionDetail(raw, final.w, { teams, weeks, players, drop, playoffStart }) : null,
     year: Number(league.season),
     complete: complete || Boolean(final?.w),
