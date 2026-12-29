@@ -187,10 +187,47 @@ function renderPanel(league, index) {
 function renderTally(league, label, entries, kind, [one, many]) {
   if (!entries.length) return null;
   const byOwner = new Map();
+  // Trophy cases and toilets are shown for every current manager, earned or not.
+  if (kind !== "handshake") for (const m of league.managers || []) byOwner.set(m, []);
   for (const e of entries) byOwner.set(e.owner, [...(byOwner.get(e.owner) || []), e]);
   const ranked = [...byOwner.entries()]
     .map(([owner, list]) => ({ owner, list: list.sort((a, b) => a.year - b.year) }))
-    .sort((a, b) => b.list.length - a.list.length || b.list.at(-1).year - a.list.at(-1).year);
+    .sort((a, b) => b.list.length - a.list.length || (b.list.at(-1)?.year ?? 0) - (a.list.at(-1)?.year ?? 0) || a.owner.localeCompare(b.owner));
+  // What holds each manager's tokens: a glass trophy case, or a toilet that
+  // gets dirtier with every Sacko (and is solid gold with none).
+  const hold = (r, tokens) => {
+    const count = r.list.length;
+    if (kind === "trophy")
+      return h(
+        "div",
+        { class: `case${count ? "" : " is-empty"}` },
+        h("span", { class: "case-top", "aria-hidden": "true" }),
+        h(
+          "div",
+          { class: "case-glass" },
+          count ? tokens : h("p", { class: "case-void" }, h("span", { "aria-hidden": "true" }, "🕸️"), "Empty"),
+        ),
+        h("span", { class: "case-base", "aria-hidden": "true" }),
+      );
+    if (kind === "poop")
+      return h(
+        "div",
+        { class: `loo${count ? "" : " is-gold"}`, "data-dirt": Math.min(count, 4) },
+        count ? null : h("span", { class: "loo-crown", "aria-hidden": "true" }, "👑"),
+        count >= 3 ? h("span", { class: "loo-fly", "aria-hidden": "true" }, "🪰") : null,
+        count >= 4 ? h("span", { class: "loo-fly two", "aria-hidden": "true" }, "🪰") : null,
+        count >= 4 ? h("span", { class: "loo-stink", "aria-hidden": "true" }, h("i"), h("i"), h("i")) : null,
+        h("span", { class: "loo-tank", "aria-hidden": "true" }),
+        h("div", { class: "loo-bowl" }, count ? tokens : h("span", { class: "loo-shine", "aria-hidden": "true" }, "✨")),
+        h("span", { class: "loo-foot", "aria-hidden": "true" }),
+      );
+    return tokens;
+  };
+  const tally = (r) => {
+    const count = r.list.length;
+    if (count) return `${count} ${count === 1 ? one : many}`;
+    return kind === "trophy" ? "No titles yet" : "Golden throne";
+  };
   let n = 0;
   return h(
     "div",
@@ -211,7 +248,9 @@ function renderTally(league, label, entries, kind, [one, many]) {
         h(
           "li",
           {},
-          h(
+          hold(
+            r,
+            h(
             "div",
             { class: "tokens" },
             r.list.map((e) => {
@@ -239,9 +278,10 @@ function renderTally(league, label, entries, kind, [one, many]) {
               btn.addEventListener("click", () => openSeason(league, e));
               return btn;
             }),
+            ),
           ),
           h("p", { class: "tally-name" }, r.owner),
-          h("p", { class: "tally-count" }, `${r.list.length} ${r.list.length === 1 ? one : many}`),
+          h("p", { class: "tally-count" }, tally(r)),
         ),
       ),
     ),

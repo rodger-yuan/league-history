@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:24:00.524Z",
+ "generatedAt": "2026-12-29T17:27:54.519Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -12,6 +12,18 @@
    "seasons": [
     2025,
     2026
+   ],
+   "managers": [
+    "Alex",
+    "Brett",
+    "Daniel",
+    "Eli",
+    "Ethan",
+    "Harry",
+    "Josh",
+    "Mac",
+    "RJ",
+    "Rodger"
    ],
    "champions": [
     {
@@ -407,7 +419,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:23:59.798Z"
+   "updatedAt": "2026-12-29T17:27:53.899Z"
   },
   {
    "key": "beat-boys",
@@ -430,6 +442,18 @@
     2024,
     2025,
     2026
+   ],
+   "managers": [
+    "Alex",
+    "Brett",
+    "Daniel",
+    "Eli",
+    "Ethan",
+    "Harry",
+    "Josh",
+    "Mac",
+    "RJ",
+    "Rodger"
    ],
    "champions": [
     {
@@ -2367,7 +2391,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:24:00.175Z"
+   "updatedAt": "2026-12-29T17:27:54.212Z"
   },
   {
    "key": "espn-806354",
@@ -2391,6 +2415,22 @@
     2024,
     2025,
     2026
+   ],
+   "managers": [
+    "Andrew",
+    "Cole",
+    "Eric",
+    "Jimmy",
+    "John",
+    "Josh",
+    "Matt B",
+    "Matt K",
+    "Paul",
+    "Peter",
+    "Reese",
+    "Rodger",
+    "Songwen",
+    "Zeke"
    ],
    "champions": [
     {
@@ -4746,7 +4786,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T17:23:06.638Z"
+   "updatedAt": "2026-12-29T17:27:54.502Z"
   }
  ]
 }

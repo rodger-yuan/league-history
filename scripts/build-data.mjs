@@ -163,6 +163,9 @@ function summarize(seasons, cfg = {}) {
   const strip = ({ pct, ...r }) => r;
   return {
     seasons: seasons.map((s) => s.year).sort(),
+    // Everyone in the league as of its latest season, so the boards can show
+    // managers who have never won (or never finished last) too.
+    managers: [...new Set(([...seasons].sort((a, b) => b.year - a.year)[0]?.teams || []).map((t) => t.owner).filter(Boolean))].sort(),
     champions: champions.sort((a, b) => b.year - a.year),
     sackos,
     ...(cfg.tradeKing ? { tradeKings } : {}),

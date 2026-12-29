@@ -1431,3 +1431,302 @@ dl {
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
+
+/* ---------- Trophy cases ---------- */
+
+.tally-row.is-trophy li:first-child {
+  border-color: var(--line);
+  background: var(--surface);
+}
+.tally-row.is-trophy .tally,
+.tally-row.is-poop .tally {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.case {
+  width: 100%;
+  max-width: 150px;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+}
+.case-top,
+.case-base {
+  display: block;
+  height: 9px;
+  margin: 0 -4px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #8a5a2b, #4f3015);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.35);
+}
+.case-base {
+  height: 11px;
+  border-radius: 2px 2px 5px 5px;
+}
+.case-glass {
+  position: relative;
+  min-height: 66px;
+  padding: 4px 6px 0;
+  border-inline: 5px solid #5d3a1a;
+  background:
+    linear-gradient(115deg, transparent 0 28%, rgba(255, 255, 255, 0.1) 28% 36%, transparent 36% 44%, rgba(255, 255, 255, 0.05) 44% 48%, transparent 48%),
+    radial-gradient(120% 80% at 50% 0%, rgba(246, 196, 83, 0.22), transparent 70%),
+    #17120c;
+  overflow: hidden;
+}
+/* One wooden shelf under each row of trophies. */
+.case-glass .tokens {
+  gap: 0 4px;
+  background: repeating-linear-gradient(180deg, transparent 0 57px, #7a4f26 57px 59px, #3f260f 59px 62px);
+}
+.case .token {
+  width: 46px;
+  height: 62px;
+  min-height: 0;
+  padding: 6px 0 9px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.tally.in .case .token:hover {
+  border-color: transparent;
+  background: radial-gradient(closest-side, rgba(246, 196, 83, 0.35), transparent);
+  box-shadow: none;
+  transform: translateY(-3px) scale(1.14);
+}
+.case.is-empty {
+  filter: none;
+  opacity: 0.75;
+}
+.case.is-empty .case-top,
+.case.is-empty .case-base {
+  background: linear-gradient(180deg, #4a3a2c, #2c2219);
+  box-shadow: none;
+}
+.case.is-empty .case-glass {
+  border-inline-color: #382b1f;
+  background:
+    linear-gradient(115deg, transparent 0 28%, rgba(255, 255, 255, 0.04) 28% 36%, transparent 36%),
+    repeating-linear-gradient(180deg, transparent 0 57px, #33271b 57px 62px),
+    #0c0b0a;
+}
+.case-void {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  height: 57px;
+  color: var(--faint);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.case-void span {
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+
+/* ---------- Toilets ---------- */
+
+.loo {
+  --por: #f3f0e8;
+  --por-dark: #cfc9bb;
+  --water: #7cc7ee;
+  --water-deep: #3f8fc4;
+  --grime: 0;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 132px;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.45));
+}
+.loo[data-dirt="2"] {
+  --por: #e3dabd;
+  --por-dark: #b5a77c;
+  --water: #a9b877;
+  --water-deep: #6f8048;
+  --grime: 0.35;
+}
+.loo[data-dirt="3"] {
+  --por: #cbb98a;
+  --por-dark: #94804f;
+  --water: #94803f;
+  --water-deep: #5e4f22;
+  --grime: 0.65;
+}
+.loo[data-dirt="4"] {
+  --por: #a98f5d;
+  --por-dark: #6c5632;
+  --water: #6b4a22;
+  --water-deep: #3a2610;
+  --grime: 1;
+}
+.loo-tank {
+  position: relative;
+  width: 62%;
+  height: 26px;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, var(--por), var(--por-dark));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+/* Flush handle. */
+.loo-tank::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 14px;
+  height: 5px;
+  border-radius: 3px;
+  background: #9aa3ad;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+/* Grime: blotches and drips that fade in with each Sacko. */
+.loo-tank::after,
+.loo-foot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(9px 7px at 22% 60%, #4a3212 60%, transparent 62%),
+    radial-gradient(6px 9px at 55% 85%, #5a3d17 60%, transparent 62%),
+    radial-gradient(5px 5px at 38% 25%, #6b4a1c 60%, transparent 62%),
+    linear-gradient(180deg, transparent 40%, rgba(74, 50, 18, 0.55));
+  opacity: var(--grime);
+}
+.loo-bowl {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 78px;
+  margin-top: -2px;
+  padding: 6px 4px 16px;
+  border: 6px solid var(--por);
+  border-top-width: 11px;
+  border-bottom-color: var(--por-dark);
+  border-radius: 16px 16px 50% 50% / 12px 12px 44px 44px;
+  background:
+    radial-gradient(60% 40% at 30% 20%, rgba(255, 255, 255, 0.35), transparent 70%),
+    linear-gradient(180deg, var(--water), var(--water-deep));
+  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 calc(var(--grime) * 5px) rgba(74, 50, 18, 0.55);
+}
+.loo-foot {
+  position: relative;
+  width: 44%;
+  height: 15px;
+  margin-top: -3px;
+  background: linear-gradient(180deg, var(--por-dark), var(--por));
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+}
+.loo .tokens {
+  gap: 0;
+}
+.loo .token {
+  width: 44px;
+  min-height: 0;
+  padding: 2px 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.loo .token small {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+.tally.in .loo .token:hover {
+  border-color: transparent;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.35), transparent);
+  box-shadow: none;
+  transform: translateY(-3px) scale(1.16);
+}
+.loo-fly {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  z-index: 1;
+  font-size: 14px;
+  animation: loo-buzz 2.6s ease-in-out infinite;
+}
+.loo-fly.two {
+  top: 30px;
+  left: auto;
+  right: 0;
+  animation-duration: 3.4s;
+  animation-direction: reverse;
+}
+@keyframes loo-buzz {
+  0%, 100% { transform: translate(0, 0) rotate(-10deg); }
+  25% { transform: translate(9px, -6px) rotate(14deg); }
+  50% { transform: translate(3px, 7px) rotate(-6deg); }
+  75% { transform: translate(-6px, -3px) rotate(10deg); }
+}
+.loo-stink {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  display: flex;
+  gap: 9px;
+  transform: translateX(-50%);
+}
+.loo-stink i {
+  width: 4px;
+  height: 18px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, transparent, #9bbf3f);
+  animation: loo-waft 2.2s ease-in-out infinite;
+}
+.loo-stink i:nth-child(2) { animation-delay: 0.5s; height: 24px; }
+.loo-stink i:nth-child(3) { animation-delay: 1s; }
+@keyframes loo-waft {
+  0% { transform: translateY(8px) skewX(0); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: translateY(-10px) skewX(-18deg); opacity: 0; }
+}
+
+/* The golden throne, for a manager who has never finished last. */
+.loo.is-gold {
+  --por: #ffe08a;
+  --por-dark: #b8862b;
+  --water: #fff6d0;
+  --water-deep: #f2c14b;
+  filter: drop-shadow(0 0 14px rgba(246, 196, 83, 0.55));
+}
+.loo.is-gold .loo-tank,
+.loo.is-gold .loo-foot {
+  background: linear-gradient(135deg, #fff3b8, #f6c453 45%, #a8771f);
+}
+.loo.is-gold .loo-tank::before {
+  background: #fff7d6;
+}
+.loo-crown {
+  position: absolute;
+  top: -15px;
+  z-index: 1;
+  font-size: 18px;
+  line-height: 1;
+}
+.loo-shine {
+  font-size: 24px;
+  animation: loo-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes loo-twinkle {
+  0%, 100% { transform: scale(0.85) rotate(-8deg); opacity: 0.7; }
+  50% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+}
+.tally-row.is-poop .tally li {
+  padding-top: 26px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loo-fly,
+  .loo-stink i,
+  .loo-shine {
+    animation: none;
+  }
+  .loo-stink i {
+    opacity: 0.7;
+  }
+}
