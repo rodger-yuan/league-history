@@ -516,7 +516,16 @@ async function espnSeason(cfg, year, headers) {
 
 function espnToSeason(d, year, cfg = {}) {
   const members = new Map((d.members || []).map((m) => [m.id, m]));
-  const ownerId = (t) => t.primaryOwner || (t.owners || [])[0] || null;
+  // The league creator can be listed as primary owner of a second team that a
+  // co-owner actually ran. When one account is primary on two teams, the team
+  // that has a co-owner goes to that co-owner.
+  const primaryCount = new Map();
+  for (const t of d.teams || []) if (t.primaryOwner) primaryCount.set(t.primaryOwner, (primaryCount.get(t.primaryOwner) || 0) + 1);
+  const ownerId = (t) => {
+    const co = (t.owners || []).find((o) => o !== t.primaryOwner);
+    if (t.primaryOwner && primaryCount.get(t.primaryOwner) > 1 && co) return co;
+    return t.primaryOwner || (t.owners || [])[0] || null;
+  };
   const ownerName = (t) => {
     if (cfg.managers?.[ownerId(t)]) return cfg.managers[ownerId(t)];
     const m = members.get(ownerId(t));
