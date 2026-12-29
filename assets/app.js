@@ -37,9 +37,13 @@ function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+// Each inline SVG gets its own gradient ids: a duplicate id would resolve to
+// the copy inside a hidden tab panel, which paints nothing.
+let svgCount = 0;
 function svg(markup, cls) {
   const t = document.createElement("template");
-  t.innerHTML = markup.trim();
+  const n = ++svgCount;
+  t.innerHTML = markup.trim().replace(/\b(id="|url\(#)(t[gsc])\b/g, `$1$2${n}`);
   const el = t.content.firstElementChild;
   if (cls) el.setAttribute("class", cls);
   el.setAttribute("aria-hidden", "true");

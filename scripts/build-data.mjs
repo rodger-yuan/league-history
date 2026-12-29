@@ -306,7 +306,7 @@ function espnToSeason(d, year) {
       t.id,
       {
         id: t.id,
-        team: (t.name || `${t.location || ""} ${t.nickname || ""}`).trim() || `Team ${t.id}`,
+        team: (t.name || `${t.location || ""} ${t.nickname || ""}`).replace(/\s+/g, " ").trim() || `Team ${t.id}`,
         owner: ownerName(t),
         wins: 0,
         losses: 0,
@@ -371,10 +371,24 @@ function espnToSeason(d, year) {
   };
 }
 
+// [2014, 2015, 2016, 2018] -> "2014–2016, 2018"
+function yearRanges(years) {
+  const ys = [...years].sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < ys.length; i++) {
+    let j = i;
+    while (ys[j + 1] === ys[j] + 1) j++;
+    out.push(j > i ? `${ys[i]}–${ys[j]}` : `${ys[i]}`);
+    i = j;
+  }
+  return out.join(", ");
+}
+
 // The archive is public, so managers' surnames are cut to an initial before saving.
 function trimNames(d) {
   for (const m of d.members || []) {
     if (m.lastName) m.lastName = m.lastName.trim().charAt(0).toUpperCase();
+    delete m.notificationSettings;
   }
   return d;
 }
@@ -397,17 +411,24 @@ async function collectEspn(cfg, archive) {
 
   const years = [...new Set([year, ...(current.status?.previousSeasons || [])])].sort((a, b) => b - a);
   const fresh = [];
+  const locked = [];
   for (const y of years) {
     if (archive.get(y)?.season?.complete) continue;
     try {
       const raw = trimNames(y === year ? current : await espnSeason(cfg, y, headers));
       fresh.push({ year: y, raw, season: espnToSeason(raw, y) });
     } catch (err) {
-      if (err.status === 401) throw err;
-      console.warn(`  ${cfg.name || cfg.leagueId} ${y}: skipped (${err.message})`);
+      // ESPN's "viewable to public" switch doesn't open every past season;
+      // the rest stay members-only (401, or 404 before 2018) and need the cookies.
+      if (!archive.has(y)) locked.push(y);
+      console.warn(`  ${cfg.name || cfg.leagueId} ${y}: skipped (${err.status === 401 ? "private" : err.message})`);
     }
   }
-  return { name: cfg.name || current.settings?.name, fresh, notes: "Regular-season games only." };
+  let notes = "Regular-season games only.";
+  if (locked.length) {
+    notes += ` Not loaded yet because ESPN keeps them private: ${yearRanges(locked)}.`;
+  }
+  return { name: cfg.name || current.settings?.name, fresh, notes };
 }
 
 // ---------------------------------------------------------------------------

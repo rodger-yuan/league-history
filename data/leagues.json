@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T15:35:55.153Z",
+ "generatedAt": "2026-12-29T15:39:48.452Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -291,9 +291,333 @@
   {
    "key": "espn-806354",
    "platform": "espn",
-   "name": "ESPN League 806354",
-   "status": "pending",
-   "message": "This league's history hasn't been loaded yet."
+   "name": "Big Tone's Tiny D*** Dad",
+   "seasons": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2026
+   ],
+   "champions": [
+    {
+     "year": 2026,
+     "inProgress": true,
+     "champion": null,
+     "runnerUp": null
+    },
+    {
+     "year": 2022,
+     "inProgress": false,
+     "champion": {
+      "team": "Yuan Dynasty",
+      "owner": "Rodger Y.",
+      "record": "9-5",
+      "points": 1684.5
+     },
+     "runnerUp": {
+      "team": "1x Champion",
+      "owner": "Joshua D.",
+      "record": "10-4",
+      "points": 1867.4
+     }
+    },
+    {
+     "year": 2021,
+     "inProgress": false,
+     "champion": {
+      "team": "TC Tuggers",
+      "owner": "Paul B.",
+      "record": "9-5",
+      "points": 1709.5
+     },
+     "runnerUp": {
+      "team": "Wine'em Dine'em 49'em",
+      "owner": "William N.",
+      "record": "7-7",
+      "points": 1668.5
+     }
+    },
+    {
+     "year": 2020,
+     "inProgress": false,
+     "champion": {
+      "team": "CeeDee's TeeDees",
+      "owner": "Matt B.",
+      "record": "8-5",
+      "points": 1611.5
+     },
+     "runnerUp": {
+      "team": "Danger Russ",
+      "owner": "Cole R.",
+      "record": "9-4",
+      "points": 1537.9
+     }
+    },
+    {
+     "year": 2019,
+     "inProgress": false,
+     "champion": {
+      "team": "Dawg Pound Biking Club",
+      "owner": "Eric T.",
+      "record": "7-6",
+      "points": 1535.96
+     },
+     "runnerUp": {
+      "team": "Le Paul De France",
+      "owner": "Joshua D.",
+      "record": "7-6",
+      "points": 1479.12
+     }
+    }
+   ],
+   "records": {
+    "bestRecord": [
+     {
+      "year": 2026,
+      "team": "Kraft's Little OTPHJ",
+      "owner": "Joshua D.",
+      "record": "11-3",
+      "points": 1888.9
+     },
+     {
+      "year": 2019,
+      "team": "2 Wheels, 1 Paul",
+      "owner": "Rodger D.",
+      "record": "10-3",
+      "points": 1675.1
+     },
+     {
+      "year": 2022,
+      "team": "1x Champion",
+      "owner": "Joshua D.",
+      "record": "10-4",
+      "points": 1867.4
+     },
+     {
+      "year": 2026,
+      "team": "ACLs 4 Sale",
+      "owner": "R O.",
+      "record": "10-4",
+      "points": 1648.1
+     },
+     {
+      "year": 2021,
+      "team": "The Paper Chase",
+      "owner": "R O.",
+      "record": "10-4",
+      "points": 1616.7
+     }
+    ],
+    "worstRecord": [
+     {
+      "year": 2026,
+      "team": "Maye and Pray",
+      "owner": "Matt B.",
+      "record": "1-13",
+      "points": 1242.3
+     },
+     {
+      "year": 2022,
+      "team": "Rodger's Spread Offensive",
+      "owner": "Zeke O.",
+      "record": "3-11",
+      "points": 1345.1
+     },
+     {
+      "year": 2026,
+      "team": "GRIDDYGANG",
+      "owner": "Songwen C.",
+      "record": "3-11",
+      "points": 1370.5
+     },
+     {
+      "year": 2019,
+      "team": "Pass The Salvia",
+      "owner": "Peter S.",
+      "record": "3-10",
+      "points": 1323.38
+     },
+     {
+      "year": 2022,
+      "team": "I let God draft my team",
+      "owner": "John U.",
+      "record": "4-10",
+      "points": 1627.4
+     }
+    ],
+    "mostSeasonPoints": [
+     {
+      "year": 2026,
+      "team": "Kraft's Little OTPHJ",
+      "owner": "Joshua D.",
+      "record": "11-3",
+      "points": 1888.9
+     },
+     {
+      "year": 2022,
+      "team": "1x Champion",
+      "owner": "Joshua D.",
+      "record": "10-4",
+      "points": 1867.4
+     },
+     {
+      "year": 2021,
+      "team": "Danger Russ",
+      "owner": "Cole R.",
+      "record": "9-5",
+      "points": 1829.1
+     },
+     {
+      "year": 2022,
+      "team": "[Censored] Waddle Walkers",
+      "owner": "Cole R.",
+      "record": "9-5",
+      "points": 1744.2
+     },
+     {
+      "year": 2021,
+      "team": "TC Tuggers",
+      "owner": "Paul B.",
+      "record": "9-5",
+      "points": 1709.5
+     }
+    ],
+    "leastSeasonPoints": [
+     {
+      "year": 2019,
+      "team": "Saved by Le' Bike",
+      "owner": "John U.",
+      "record": "5-8",
+      "points": 1212.44
+     },
+     {
+      "year": 2026,
+      "team": "Maye and Pray",
+      "owner": "Matt B.",
+      "record": "1-13",
+      "points": 1242.3
+     },
+     {
+      "year": 2020,
+      "team": "The Auction Hoax",
+      "owner": "Eric T.",
+      "record": "5-8",
+      "points": 1294.3
+     },
+     {
+      "year": 2019,
+      "team": "Pass The Salvia",
+      "owner": "Peter S.",
+      "record": "3-10",
+      "points": 1323.38
+     },
+     {
+      "year": 2022,
+      "team": "Rodger's Spread Offensive",
+      "owner": "Zeke O.",
+      "record": "3-11",
+      "points": 1345.1
+     }
+    ],
+    "mostWeekPoints": [
+     {
+      "year": 2026,
+      "week": 12,
+      "team": "Hail Mary Full of Drake",
+      "owner": "William N.",
+      "points": 198.9,
+      "opponent": "Jerry Jones Hate Club",
+      "oppPoints": 102.2
+     },
+     {
+      "year": 2020,
+      "week": 12,
+      "team": "James RB1nson",
+      "owner": "Rodger Y.",
+      "points": 191.2,
+      "opponent": "Da Bears",
+      "oppPoints": 149.1
+     },
+     {
+      "year": 2026,
+      "week": 10,
+      "team": "Gibb me Moore",
+      "owner": "Zeke O.",
+      "points": 188.3,
+      "opponent": "Maye and Pray",
+      "oppPoints": 87.7
+     },
+     {
+      "year": 2026,
+      "week": 8,
+      "team": "Kraft's Little OTPHJ",
+      "owner": "Joshua D.",
+      "points": 188.2,
+      "opponent": "#FireDeBoer",
+      "oppPoints": 85.2
+     },
+     {
+      "year": 2026,
+      "week": 12,
+      "team": "Kraft's Little OTPHJ",
+      "owner": "Joshua D.",
+      "points": 187.4,
+      "opponent": "Yuan Dynasty",
+      "oppPoints": 104.4
+     }
+    ],
+    "leastWeekPoints": [
+     {
+      "year": 2026,
+      "week": 13,
+      "team": "GRIDDYGANG",
+      "owner": "Songwen C.",
+      "points": 49.4,
+      "opponent": "Imacculate Concepcion",
+      "oppPoints": 136.7
+     },
+     {
+      "year": 2019,
+      "week": 13,
+      "team": "Saved by Le' Bike",
+      "owner": "John U.",
+      "points": 51.12,
+      "opponent": "Le Paul De France",
+      "oppPoints": 82.72
+     },
+     {
+      "year": 2021,
+      "week": 8,
+      "team": "RIP Season",
+      "owner": "Peter S.",
+      "points": 54.1,
+      "opponent": "Dr. Christopher Turk RB1",
+      "oppPoints": 77
+     },
+     {
+      "year": 2022,
+      "week": 9,
+      "team": "Rodger's Spread Offensive",
+      "owner": "Zeke O.",
+      "points": 56.2,
+      "opponent": "2x Sacko",
+      "oppPoints": 106
+     },
+     {
+      "year": 2022,
+      "week": 3,
+      "team": "Beset by Brissett",
+      "owner": "Eric T.",
+      "points": 60.6,
+      "opponent": "Yuan Dynasty",
+      "oppPoints": 144.7
+     }
+    ]
+   },
+   "notes": "Regular-season games only. Not loaded yet because ESPN keeps them private: 2014–2018, 2023–2025.",
+   "status": "ok",
+   "updatedAt": "2026-12-29T15:39:48.449Z"
   }
  ]
 }
