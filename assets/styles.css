@@ -686,6 +686,19 @@ dl {
   text-transform: uppercase;
   overflow-wrap: break-word;
 }
+.season.is-sacko {
+  border-color: color-mix(in srgb, #b07a4a 55%, transparent);
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(150, 100, 55, 0.22), transparent 60%),
+    #12131a;
+}
+.season.is-sacko .hero-kicker {
+  color: #d3a274;
+}
+.season.is-sacko .season-badge {
+  background: linear-gradient(160deg, #c99a6b, #7a5230);
+  color: #1c1208;
+}
 .season-badge {
   display: inline-block;
   margin-top: 10px;
@@ -726,8 +739,8 @@ dl {
 }
 .season-run li {
   display: grid;
-  grid-template-columns: 92px 1fr auto;
-  gap: 10px;
+  grid-template-columns: 108px 1fr auto;
+  gap: 12px;
   align-items: baseline;
   padding: 10px 14px;
   border: 1px solid var(--line);
@@ -927,9 +940,20 @@ dl {
 .token {
   display: grid;
   justify-items: center;
-  width: 36px;
+  width: 44px;
+  min-height: 44px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
   opacity: 0;
   transform: translateY(8px) scale(0.4);
+}
+.tally.in .token:hover {
+  background: var(--surface-2);
+  transform: translateY(-3px) scale(1.12);
+  transition-delay: 0s;
 }
 .tally.in .token {
   opacity: 1;

@@ -1,11 +1,12 @@
 {
- "generatedAt": "2026-12-29T16:58:14.572Z",
+ "generatedAt": "2026-12-29T17:02:00.343Z",
  "leagues": [
   {
    "key": "dynasty",
    "platform": "sleeper",
    "trophy": {
-    "name": "The Lindsay"
+    "name": "The Lindsay",
+    "portrait": "lindsay"
    },
    "name": "Beat Boys Dynasty",
    "seasons": [
@@ -46,6 +47,7 @@
        "points": 216.2,
        "opponent": "RJ"
       },
+      "bracket": "winners",
       "playoffs": [
        {
         "round": "Semifinal",
@@ -57,8 +59,8 @@
        {
         "round": "Final",
         "opponent": "Ethan",
-        "points": 250.5,
-        "oppPoints": 195.56,
+        "points": 486.2,
+        "oppPoints": 368.56,
         "won": true
        }
       ],
@@ -66,47 +68,107 @@
        {
         "name": "Jonathan Taylor",
         "position": "RB",
-        "points": 349,
-        "starts": 15
+        "points": 366.4
        },
        {
         "name": "Puka Nacua",
         "position": "WR",
-        "points": 339.3,
-        "starts": 14
+        "points": 355
        },
        {
         "name": "James Cook III",
         "position": "RB",
-        "points": 302,
-        "starts": 15
+        "points": 310.7
        },
        {
         "name": "Chris Olave",
         "position": "WR",
-        "points": 247.1,
-        "starts": 15
+        "points": 274
        },
        {
         "name": "Jared Goff",
         "position": "QB",
-        "points": 232.64,
-        "starts": 13
+        "points": 232.64
        },
        {
         "name": "Bo Nix",
         "position": "QB",
-        "points": 208.82,
-        "starts": 11
+        "points": 208.82
        }
-      ]
+      ],
+      "playersNote": "Points scored while in the starting lineup, playoffs included."
      }
     }
    ],
    "sackos": [
     {
      "year": 2025,
-     "owner": "Rodger"
+     "owner": "Rodger",
+     "detail": {
+      "record": "2-12",
+      "points": 1730.94,
+      "pointsAgainst": 2167.84,
+      "perGame": 123.64,
+      "teams": 10,
+      "standing": 10,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 7,
+       "points": 160.4,
+       "opponent": "Brett"
+      },
+      "bracket": "losers",
+      "playoffs": [
+       {
+        "round": "Round 1",
+        "opponent": "Harry",
+        "points": 120,
+        "oppPoints": 140.1,
+        "won": false
+       },
+       {
+        "round": "Sacko final",
+        "opponent": "Brett",
+        "points": 241.96,
+        "oppPoints": 263.72,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Trey McBride",
+        "position": "TE",
+        "points": 361.9
+       },
+       {
+        "name": "Justin Herbert",
+        "position": "QB",
+        "points": 287.88
+       },
+       {
+        "name": "Tetairoa McMillan",
+        "position": "WR",
+        "points": 119.6
+       },
+       {
+        "name": "Aaron Jones Sr.",
+        "position": "RB",
+        "points": 113.7
+       },
+       {
+        "name": "Chuba Hubbard",
+        "position": "RB",
+        "points": 112.8
+       },
+       {
+        "name": "DeVonta Smith",
+        "position": "WR",
+        "points": 104.4
+       }
+      ],
+      "playersNote": "Points scored while in the starting lineup, playoffs included."
+     },
+     "number": 1
     }
    ],
    "records": {
@@ -325,11 +387,15 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:57:58.886Z"
+   "updatedAt": "2026-12-29T17:01:59.742Z"
   },
   {
    "key": "beat-boys",
    "platform": "espn",
+   "trophy": {
+    "name": "The Lindsay",
+    "portrait": "lindsay"
+   },
    "name": "Beat Boys Redraft",
    "seasons": [
     2015,
@@ -365,6 +431,70 @@
       "owner": "Josh",
       "record": "8-5",
       "points": 1696.24
+     },
+     "detail": {
+      "record": "11-2",
+      "points": 1846.38,
+      "pointsAgainst": 1504.24,
+      "perGame": 142.03,
+      "teams": 10,
+      "standing": 1,
+      "scoringRank": 1,
+      "bestWeek": {
+       "week": 7,
+       "points": 167.98,
+       "opponent": "Josh"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Ethan",
+        "points": 256.24,
+        "oppPoints": 229.06,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Josh",
+        "points": 322.74,
+        "oppPoints": 301.78,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Bijan Robinson",
+        "position": "RB",
+        "points": 377.8
+       },
+       {
+        "name": "Drake Maye",
+        "position": "QB",
+        "points": 351.96
+       },
+       {
+        "name": "Matthew Stafford",
+        "position": "QB",
+        "points": 350.38
+       },
+       {
+        "name": "George Pickens",
+        "position": "WR",
+        "points": 292.9
+       },
+       {
+        "name": "Chris Olave",
+        "position": "WR",
+        "points": 271
+       },
+       {
+        "name": "Jaxson Dart",
+        "position": "QB",
+        "points": 241.58
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -380,6 +510,70 @@
       "owner": "Mac",
       "record": "9-4",
       "points": 1746.28
+     },
+     "detail": {
+      "record": "8-5",
+      "points": 1556.8,
+      "pointsAgainst": 1524.12,
+      "perGame": 119.75,
+      "teams": 10,
+      "standing": 4,
+      "scoringRank": 5,
+      "bestWeek": {
+       "week": 5,
+       "points": 148.6,
+       "opponent": "Harry"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Daniel",
+        "points": 242.42,
+        "oppPoints": 227.68,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Mac",
+        "points": 305.72,
+        "oppPoints": 300.4,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "De'Von Achane",
+        "position": "RB",
+        "points": 301.9
+       },
+       {
+        "name": "Kyler Murray",
+        "position": "QB",
+        "points": 300.24
+       },
+       {
+        "name": "Josh Jacobs",
+        "position": "RB",
+        "points": 293.1
+       },
+       {
+        "name": "Aaron Rodgers",
+        "position": "QB",
+        "points": 256.58
+       },
+       {
+        "name": "James Conner",
+        "position": "RB",
+        "points": 253.8
+       },
+       {
+        "name": "Garrett Wilson",
+        "position": "WR",
+        "points": 251.9
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -395,6 +589,70 @@
       "owner": "Eli",
       "record": "7-6",
       "points": 1666.3
+     },
+     "detail": {
+      "record": "8-5",
+      "points": 1648.7,
+      "pointsAgainst": 1649.36,
+      "perGame": 126.82,
+      "teams": 10,
+      "standing": 2,
+      "scoringRank": 4,
+      "bestWeek": {
+       "week": 6,
+       "points": 180.56,
+       "opponent": "Daniel"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Harry",
+        "points": 285.98,
+        "oppPoints": 210.28,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Eli",
+        "points": 304.04,
+        "oppPoints": 267.8,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Josh Allen",
+        "position": "QB",
+        "points": 392.64
+       },
+       {
+        "name": "Amon-Ra St. Brown",
+        "position": "WR",
+        "points": 333.9
+       },
+       {
+        "name": "Breece Hall",
+        "position": "RB",
+        "points": 297.5
+       },
+       {
+        "name": "Kyren Williams",
+        "position": "RB",
+        "points": 255
+       },
+       {
+        "name": "Evan Engram",
+        "position": "TE",
+        "points": 230.3
+       },
+       {
+        "name": "Jordan Addison",
+        "position": "WR",
+        "points": 228.3
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -410,6 +668,70 @@
       "owner": "RJ",
       "record": "8-5",
       "points": 1755.14
+     },
+     "detail": {
+      "record": "7-6",
+      "points": 1692.96,
+      "pointsAgainst": 1639.28,
+      "perGame": 130.23,
+      "teams": 10,
+      "standing": 4,
+      "scoringRank": 2,
+      "bestWeek": {
+       "week": 8,
+       "points": 176,
+       "opponent": "Eli"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Daniel",
+        "points": 288.88,
+        "oppPoints": 244.5,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "RJ",
+        "points": 291.36,
+        "oppPoints": 177.26,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Jalen Hurts",
+        "position": "QB",
+        "points": 378.04
+       },
+       {
+        "name": "Derrick Henry",
+        "position": "RB",
+        "points": 303.76
+       },
+       {
+        "name": "Jared Goff",
+        "position": "QB",
+        "points": 284.32
+       },
+       {
+        "name": "Jaylen Waddle",
+        "position": "WR",
+        "points": 266.2
+       },
+       {
+        "name": "Mike Evans",
+        "position": "WR",
+        "points": 231.4
+       },
+       {
+        "name": "Miles Sanders",
+        "position": "RB",
+        "points": 217.7
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -425,6 +747,70 @@
       "owner": "Harry",
       "record": "10-3",
       "points": 1698.84
+     },
+     "detail": {
+      "record": "9-4",
+      "points": 1698.18,
+      "pointsAgainst": 1575.36,
+      "perGame": 130.63,
+      "teams": 10,
+      "standing": 3,
+      "scoringRank": 3,
+      "bestWeek": {
+       "week": 5,
+       "points": 158.78,
+       "opponent": "RJ"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Eli",
+        "points": 301.62,
+        "oppPoints": 198.18,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Harry",
+        "points": 333.58,
+        "oppPoints": 231.94,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Patrick Mahomes",
+        "position": "QB",
+        "points": 361.66
+       },
+       {
+        "name": "Davante Adams",
+        "position": "WR",
+        "points": 344.3
+       },
+       {
+        "name": "Ja'Marr Chase",
+        "position": "WR",
+        "points": 320.6
+       },
+       {
+        "name": "Travis Kelce",
+        "position": "TE",
+        "points": 263.8
+       },
+       {
+        "name": "Nick Chubb",
+        "position": "RB",
+        "points": 219.3
+       },
+       {
+        "name": "Javonte Williams",
+        "position": "RB",
+        "points": 204.9
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -440,6 +826,70 @@
       "owner": "Harry",
       "record": "9-3",
       "points": 1579.02
+     },
+     "detail": {
+      "record": "6-6",
+      "points": 1517.08,
+      "pointsAgainst": 1480.06,
+      "perGame": 126.42,
+      "teams": 10,
+      "standing": 4,
+      "scoringRank": 4,
+      "bestWeek": {
+       "week": 3,
+       "points": 172.26,
+       "opponent": "Brett"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Josh",
+        "points": 240.9,
+        "oppPoints": 229.98,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Harry",
+        "points": 304.08,
+        "oppPoints": 232.5,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Alvin Kamara",
+        "position": "RB",
+        "points": 381.8
+       },
+       {
+        "name": "Deshaun Watson",
+        "position": "QB",
+        "points": 369.32
+       },
+       {
+        "name": "Allen Robinson II",
+        "position": "WR",
+        "points": 262.9
+       },
+       {
+        "name": "Jared Goff",
+        "position": "QB",
+        "points": 239.98
+       },
+       {
+        "name": "Curtis Samuel",
+        "position": "WR",
+        "points": 212.1
+       },
+       {
+        "name": "Cooper Kupp",
+        "position": "WR",
+        "points": 211.7
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -455,6 +905,70 @@
       "owner": "Daniel",
       "record": "6-6",
       "points": 1275.66
+     },
+     "detail": {
+      "record": "7-5",
+      "points": 1348.4,
+      "pointsAgainst": 1297.36,
+      "perGame": 112.37,
+      "teams": 10,
+      "standing": 3,
+      "scoringRank": 3,
+      "bestWeek": {
+       "week": 3,
+       "points": 141.86,
+       "opponent": "Mac"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Alex",
+        "points": 249.96,
+        "oppPoints": 201.3,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Daniel",
+        "points": 308.44,
+        "oppPoints": 224.22,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Patrick Mahomes",
+        "position": "QB",
+        "points": 287.04
+       },
+       {
+        "name": "Ezekiel Elliott",
+        "position": "RB",
+        "points": 284.7
+       },
+       {
+        "name": "Ryan Fitzpatrick",
+        "position": "QB",
+        "points": 241.46
+       },
+       {
+        "name": "Saquon Barkley",
+        "position": "RB",
+        "points": 218.1
+       },
+       {
+        "name": "DeAndre Hopkins",
+        "position": "WR",
+        "points": 216.54
+       },
+       {
+        "name": "DeVante Parker",
+        "position": "WR",
+        "points": 210.2
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -470,6 +984,70 @@
       "owner": "Rodger",
       "record": "7-5",
       "points": 1440.58
+     },
+     "detail": {
+      "record": "8-4",
+      "points": 1496.24,
+      "pointsAgainst": 1434.86,
+      "perGame": 124.69,
+      "teams": 10,
+      "standing": 2,
+      "scoringRank": 1,
+      "bestWeek": {
+       "week": 7,
+       "points": 150.92,
+       "opponent": "Harry"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "RJ",
+        "points": 234.46,
+        "oppPoints": 218.04,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Rodger",
+        "points": 289.04,
+        "oppPoints": 229.44,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Aaron Rodgers",
+        "position": "QB",
+        "points": 312.58
+       },
+       {
+        "name": "DeAndre Hopkins",
+        "position": "WR",
+        "points": 276
+       },
+       {
+        "name": "Stefon Diggs",
+        "position": "WR",
+        "points": 215.3
+       },
+       {
+        "name": "George Kittle",
+        "position": "TE",
+        "points": 214.7
+       },
+       {
+        "name": "Tarik Cohen",
+        "position": "RB",
+        "points": 198.44
+       },
+       {
+        "name": "Nick Chubb",
+        "position": "RB",
+        "points": 184.5
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -485,6 +1063,70 @@
       "owner": "Rodger",
       "record": "8-4",
       "points": 1099
+     },
+     "detail": {
+      "record": "9-3",
+      "points": 1241,
+      "pointsAgainst": 1081,
+      "perGame": 103.42,
+      "teams": 10,
+      "standing": 1,
+      "scoringRank": 1,
+      "bestWeek": {
+       "week": 7,
+       "points": 136,
+       "opponent": "Josh"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Josh",
+        "points": 236,
+        "oppPoints": 199,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Rodger",
+        "points": 189,
+        "oppPoints": 155,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Russell Wilson",
+        "position": "QB",
+        "points": 331
+       },
+       {
+        "name": "Le'Veon Bell",
+        "position": "RB",
+        "points": 240
+       },
+       {
+        "name": "Case Keenum",
+        "position": "QB",
+        "points": 229
+       },
+       {
+        "name": "Jaguars D/ST",
+        "position": "DST",
+        "points": 208
+       },
+       {
+        "name": "DeAndre Hopkins",
+        "position": "WR",
+        "points": 207
+       },
+       {
+        "name": "Ezekiel Elliott",
+        "position": "RB",
+        "points": 169
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -500,6 +1142,70 @@
       "owner": "Alex",
       "record": "8-4",
       "points": 1179
+     },
+     "detail": {
+      "record": "7-5",
+      "points": 1237,
+      "pointsAgainst": 1011,
+      "perGame": 103.08,
+      "teams": 10,
+      "standing": 3,
+      "scoringRank": 1,
+      "bestWeek": {
+       "week": 11,
+       "points": 139,
+       "opponent": "Rodger"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Mac",
+        "points": 233,
+        "oppPoints": 141,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Alex",
+        "points": 235,
+        "oppPoints": 191,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "David Johnson",
+        "position": "RB",
+        "points": 313
+       },
+       {
+        "name": "Tom Brady",
+        "position": "QB",
+        "points": 251
+       },
+       {
+        "name": "Philip Rivers",
+        "position": "QB",
+        "points": 250
+       },
+       {
+        "name": "Le'Veon Bell",
+        "position": "RB",
+        "points": 231
+       },
+       {
+        "name": "Mike Evans",
+        "position": "WR",
+        "points": 200
+       },
+       {
+        "name": "Colin Kaepernick",
+        "position": "QB",
+        "points": 191
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -515,57 +1221,894 @@
       "owner": "Mac",
       "record": "10-3",
       "points": 1302
+     },
+     "detail": {
+      "record": "8-5",
+      "points": 1310,
+      "pointsAgainst": 1135,
+      "perGame": 100.77,
+      "teams": 10,
+      "standing": 3,
+      "scoringRank": 1,
+      "bestWeek": {
+       "week": 8,
+       "points": 125,
+       "opponent": "Nick"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Harry",
+        "points": 181,
+        "oppPoints": 149,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Mac",
+        "points": 236,
+        "oppPoints": 175,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Julio Jones",
+        "position": "WR",
+        "points": 231
+       },
+       {
+        "name": "Ben Roethlisberger",
+        "position": "QB",
+        "points": 222
+       },
+       {
+        "name": "Adrian Peterson",
+        "position": "RB",
+        "points": 217
+       },
+       {
+        "name": "Chiefs D/ST",
+        "position": "DST",
+        "points": 162
+       },
+       {
+        "name": "Demaryius Thomas",
+        "position": "WR",
+        "points": 156
+       },
+       {
+        "name": "Danny Woodhead",
+        "position": "RB",
+        "points": 149
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     }
    ],
    "sackos": [
     {
      "year": 2026,
-     "owner": "Brett"
+     "owner": "Brett",
+     "detail": {
+      "record": "2-11",
+      "points": 1220.08,
+      "pointsAgainst": 1619.32,
+      "perGame": 93.85,
+      "teams": 10,
+      "standing": 10,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 3,
+       "points": 152.12,
+       "opponent": "Mac"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Harry",
+        "points": 156.64,
+        "oppPoints": 252.42,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Bijan Robinson",
+        "position": "RB",
+        "points": 267.1
+       },
+       {
+        "name": "Jayden Daniels",
+        "position": "QB",
+        "points": 202.38
+       },
+       {
+        "name": "Emeka Egbuka",
+        "position": "WR",
+        "points": 148.8
+       },
+       {
+        "name": "Cam Skattebo",
+        "position": "RB",
+        "points": 140.4
+       },
+       {
+        "name": "Spencer Shrader",
+        "position": "K",
+        "points": 139
+       },
+       {
+        "name": "Rashee Rice",
+        "position": "WR",
+        "points": 131.6
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 4
     },
     {
      "year": 2025,
-     "owner": "Harry"
+     "owner": "Harry",
+     "detail": {
+      "record": "3-10",
+      "points": 1403.82,
+      "pointsAgainst": 1620.42,
+      "perGame": 107.99,
+      "teams": 10,
+      "standing": 10,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 4,
+       "points": 163.26,
+       "opponent": "Josh"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Eli",
+        "points": 270.16,
+        "oppPoints": 268.16,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "RJ",
+        "points": 241.28,
+        "oppPoints": 253.4,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Trevor Lawrence",
+        "position": "QB",
+        "points": 338.18
+       },
+       {
+        "name": "Amon-Ra St. Brown",
+        "position": "WR",
+        "points": 324
+       },
+       {
+        "name": "Ashton Jeanty",
+        "position": "RB",
+        "points": 252.1
+       },
+       {
+        "name": "Kenneth Gainwell",
+        "position": "RB",
+        "points": 222.3
+       },
+       {
+        "name": "RJ Harvey",
+        "position": "RB",
+        "points": 207.6
+       },
+       {
+        "name": "Deebo Samuel",
+        "position": "WR",
+        "points": 188.2
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2024,
-     "owner": "Ethan"
+     "owner": "Ethan",
+     "detail": {
+      "record": "5-8",
+      "points": 1333.54,
+      "pointsAgainst": 1546.76,
+      "perGame": 102.58,
+      "teams": 10,
+      "standing": 9,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 3,
+       "points": 159.66,
+       "opponent": "Rodger"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Josh",
+        "points": 246,
+        "oppPoints": 258.02,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Eli",
+        "points": 221.96,
+        "oppPoints": 222.2,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Joe Burrow",
+        "position": "QB",
+        "points": 373.82
+       },
+       {
+        "name": "Drake London",
+        "position": "WR",
+        "points": 280.8
+       },
+       {
+        "name": "Aaron Jones",
+        "position": "RB",
+        "points": 241.6
+       },
+       {
+        "name": "Jordan Addison",
+        "position": "WR",
+        "points": 214.5
+       },
+       {
+        "name": "Najee Harris",
+        "position": "RB",
+        "points": 204.6
+       },
+       {
+        "name": "Mark Andrews",
+        "position": "TE",
+        "points": 188.8
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2023,
-     "owner": "Mac"
+     "owner": "Mac",
+     "detail": {
+      "record": "6-7",
+      "points": 1442.8,
+      "pointsAgainst": 1543.06,
+      "perGame": 110.98,
+      "teams": 10,
+      "standing": 7,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 5,
+       "points": 142.08,
+       "opponent": "Rodger"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Alex",
+        "points": 181.12,
+        "oppPoints": 239.36,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Ethan",
+        "points": 126.4,
+        "oppPoints": 218.32,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "A.J. Brown",
+        "position": "WR",
+        "points": 292.6
+       },
+       {
+        "name": "Ja'Marr Chase",
+        "position": "WR",
+        "points": 271.72
+       },
+       {
+        "name": "Jakobi Meyers",
+        "position": "WR",
+        "points": 218.58
+       },
+       {
+        "name": "Jaylen Waddle",
+        "position": "WR",
+        "points": 201.6
+       },
+       {
+        "name": "Joshua Dobbs",
+        "position": "QB",
+        "points": 200.66
+       },
+       {
+        "name": "D'Andre Swift",
+        "position": "RB",
+        "points": 199.3
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 2
     },
     {
      "year": 2022,
-     "owner": "Eli"
+     "owner": "Eli",
+     "detail": {
+      "record": "3-10",
+      "points": 1419.92,
+      "pointsAgainst": 1660.58,
+      "perGame": 109.22,
+      "teams": 10,
+      "standing": 10,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 8,
+       "points": 150.2,
+       "opponent": "Alex"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Brett",
+        "points": 230.24,
+        "oppPoints": 165.02,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Rodger",
+        "points": 201.44,
+        "oppPoints": 189.86,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Christian McCaffrey",
+        "position": "RB",
+        "points": 356.36
+       },
+       {
+        "name": "Trevor Lawrence",
+        "position": "QB",
+        "points": 295.62
+       },
+       {
+        "name": "Saquon Barkley",
+        "position": "RB",
+        "points": 284
+       },
+       {
+        "name": "Amari Cooper",
+        "position": "WR",
+        "points": 247
+       },
+       {
+        "name": "Tee Higgins",
+        "position": "WR",
+        "points": 224.9
+       },
+       {
+        "name": "Marcus Mariota",
+        "position": "QB",
+        "points": 196.56
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 2
     },
     {
      "year": 2021,
-     "owner": "Brett"
+     "owner": "Brett",
+     "detail": {
+      "record": "3-10",
+      "points": 1413.34,
+      "pointsAgainst": 1605.64,
+      "perGame": 108.72,
+      "teams": 10,
+      "standing": 10,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 1,
+       "points": 166.06,
+       "opponent": "Harry"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Rodger",
+        "points": 150.32,
+        "oppPoints": 202.02,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Daniel",
+        "points": 168.32,
+        "oppPoints": 225.62,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Jaylen Waddle",
+        "position": "WR",
+        "points": 245.8
+       },
+       {
+        "name": "Chris Godwin",
+        "position": "WR",
+        "points": 242.4
+       },
+       {
+        "name": "Alvin Kamara",
+        "position": "RB",
+        "points": 234.7
+       },
+       {
+        "name": "Damien Harris",
+        "position": "RB",
+        "points": 212.1
+       },
+       {
+        "name": "Amari Cooper",
+        "position": "WR",
+        "points": 202.5
+       },
+       {
+        "name": "Tyler Boyd",
+        "position": "WR",
+        "points": 189.84
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 3
     },
     {
      "year": 2020,
-     "owner": "Rodger"
+     "owner": "Rodger",
+     "detail": {
+      "record": "5-7",
+      "points": 1291.76,
+      "pointsAgainst": 1367.54,
+      "perGame": 107.65,
+      "teams": 10,
+      "standing": 9,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 12,
+       "points": 154.38,
+       "opponent": "Eli"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Eli",
+        "points": 161.7,
+        "oppPoints": 294.74,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Daniel",
+        "points": 119.84,
+        "oppPoints": 280.62,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Justin Jefferson",
+        "position": "WR",
+        "points": 278.2
+       },
+       {
+        "name": "James Robinson",
+        "position": "RB",
+        "points": 250.4
+       },
+       {
+        "name": "Kenyan Drake",
+        "position": "RB",
+        "points": 194.2
+       },
+       {
+        "name": "T.J. Hockenson",
+        "position": "TE",
+        "points": 175.3
+       },
+       {
+        "name": "Younghoe Koo",
+        "position": "K",
+        "points": 163
+       },
+       {
+        "name": "Sterling Shepard",
+        "position": "WR",
+        "points": 162.5
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2019,
-     "owner": "RJ"
+     "owner": "RJ",
+     "detail": {
+      "record": "5-7",
+      "points": 1137.7,
+      "pointsAgainst": 1290.86,
+      "perGame": 94.81,
+      "teams": 10,
+      "standing": 10,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 3,
+       "points": 135.52,
+       "opponent": "Daniel"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Harry",
+        "points": 161.7,
+        "oppPoints": 203,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Mac",
+        "points": 166.46,
+        "oppPoints": 199.54,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Josh Allen",
+        "position": "QB",
+        "points": 288.56
+       },
+       {
+        "name": "Nick Chubb",
+        "position": "RB",
+        "points": 237.2
+       },
+       {
+        "name": "Jacoby Brissett",
+        "position": "QB",
+        "points": 217.18
+       },
+       {
+        "name": "Amari Cooper",
+        "position": "WR",
+        "points": 207
+       },
+       {
+        "name": "Tyler Lockett",
+        "position": "WR",
+        "points": 194.2
+       },
+       {
+        "name": "Darren Waller",
+        "position": "TE",
+        "points": 176
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2018,
-     "owner": "Brett"
+     "owner": "Brett",
+     "detail": {
+      "record": "4-8",
+      "points": 1232.34,
+      "pointsAgainst": 1358.88,
+      "perGame": 102.69,
+      "teams": 10,
+      "standing": 9,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 4,
+       "points": 122.68,
+       "opponent": "Eli"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Daniel",
+        "points": 218.52,
+        "oppPoints": 131.18,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Alex",
+        "points": 209.38,
+        "oppPoints": 168.72,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Drew Brees",
+        "position": "QB",
+        "points": 304.48
+       },
+       {
+        "name": "Ezekiel Elliott",
+        "position": "RB",
+        "points": 290.6
+       },
+       {
+        "name": "James White",
+        "position": "RB",
+        "points": 233.1
+       },
+       {
+        "name": "Joe Mixon",
+        "position": "RB",
+        "points": 221.9
+       },
+       {
+        "name": "Jarvis Landry",
+        "position": "WR",
+        "points": 176.62
+       },
+       {
+        "name": "Sterling Shepard",
+        "position": "WR",
+        "points": 149.5
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 2
     },
     {
      "year": 2017,
-     "owner": "Mac"
+     "owner": "Mac",
+     "detail": {
+      "record": "2-9-1",
+      "points": 920,
+      "pointsAgainst": 1080,
+      "perGame": 76.67,
+      "teams": 10,
+      "standing": 10,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 4,
+       "points": 105,
+       "opponent": "Daniel"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Ryan",
+        "points": 170,
+        "oppPoints": 136,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Eli",
+        "points": 129,
+        "oppPoints": 161,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Josh McCown",
+        "position": "QB",
+        "points": 195
+       },
+       {
+        "name": "Jameis Winston",
+        "position": "QB",
+        "points": 191
+       },
+       {
+        "name": "Wil Lutz",
+        "position": "K",
+        "points": 156
+       },
+       {
+        "name": "Lamar Miller",
+        "position": "RB",
+        "points": 145
+       },
+       {
+        "name": "Brandin Cooks",
+        "position": "WR",
+        "points": 144
+       },
+       {
+        "name": "Travis Kelce",
+        "position": "TE",
+        "points": 143
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2016,
-     "owner": "Brett"
+     "owner": "Brett",
+     "detail": {
+      "record": "5-7",
+      "points": 889,
+      "pointsAgainst": 1159,
+      "perGame": 74.08,
+      "teams": 10,
+      "standing": 8,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 2,
+       "points": 101,
+       "opponent": "Ethan"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Daniel",
+        "points": 156,
+        "oppPoints": 162,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Eli",
+        "points": 207,
+        "oppPoints": 171,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Blake Bortles",
+        "position": "QB",
+        "points": 259
+       },
+       {
+        "name": "Ben Roethlisberger",
+        "position": "QB",
+        "points": 246
+       },
+       {
+        "name": "Jordy Nelson",
+        "position": "WR",
+        "points": 200
+       },
+       {
+        "name": "Michael Thomas",
+        "position": "WR",
+        "points": 157
+       },
+       {
+        "name": "Adam Vinatieri",
+        "position": "K",
+        "points": 145
+       },
+       {
+        "name": "Matt Forte",
+        "position": "RB",
+        "points": 141
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2015,
-     "owner": "Eli"
+     "owner": "Eli",
+     "detail": {
+      "record": "2-11",
+      "points": 897,
+      "pointsAgainst": 1169,
+      "perGame": 69,
+      "teams": 10,
+      "standing": 10,
+      "scoringRank": 10,
+      "bestWeek": {
+       "week": 12,
+       "points": 112,
+       "opponent": "Ethan"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Nick",
+        "points": 192,
+        "oppPoints": 165,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Brett",
+        "points": 198,
+        "oppPoints": 152,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Matthew Stafford",
+        "position": "QB",
+        "points": 280
+       },
+       {
+        "name": "Doug Baldwin",
+        "position": "WR",
+        "points": 184
+       },
+       {
+        "name": "Michael Crabtree",
+        "position": "WR",
+        "points": 139
+       },
+       {
+        "name": "LeSean McCoy",
+        "position": "RB",
+        "points": 137
+       },
+       {
+        "name": "Rashad Jennings",
+        "position": "RB",
+        "points": 125
+       },
+       {
+        "name": "C.J. Anderson",
+        "position": "RB",
+        "points": 103
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     }
    ],
    "records": {
@@ -784,11 +2327,15 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:58:14.401Z"
+   "updatedAt": "2026-12-29T17:02:00.029Z"
   },
   {
    "key": "espn-806354",
    "platform": "espn",
+   "trophy": {
+    "name": "The Koko",
+    "portrait": "panda"
+   },
    "name": "Big Tone's Tiny D*** Dad",
    "seasons": [
     2016,
@@ -823,6 +2370,70 @@
       "owner": "Matt K",
       "record": "8-6",
       "points": 1657.5
+     },
+     "detail": {
+      "record": "10-4",
+      "points": 1663.4,
+      "pointsAgainst": 1399.7,
+      "perGame": 118.81,
+      "teams": 14,
+      "standing": 2,
+      "scoringRank": 5,
+      "bestWeek": {
+       "week": 1,
+       "points": 145.3,
+       "opponent": "Billy / Andrew"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "John",
+        "points": 143,
+        "oppPoints": 119.1,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Matt K",
+        "points": 134.9,
+        "oppPoints": 71.2,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Puka Nacua",
+        "position": "WR",
+        "points": 375
+       },
+       {
+        "name": "Dak Prescott",
+        "position": "QB",
+        "points": 310.9
+       },
+       {
+        "name": "Chris Olave",
+        "position": "WR",
+        "points": 268
+       },
+       {
+        "name": "Javonte Williams",
+        "position": "RB",
+        "points": 242.8
+       },
+       {
+        "name": "Seahawks D/ST",
+        "position": "DST",
+        "points": 196
+       },
+       {
+        "name": "Keenan Allen",
+        "position": "WR",
+        "points": 182.7
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -838,6 +2449,77 @@
       "owner": "Paul",
       "record": "9-5",
       "points": 1656.4
+     },
+     "detail": {
+      "record": "8-6",
+      "points": 1635.9,
+      "pointsAgainst": 1590.8,
+      "perGame": 116.85,
+      "teams": 14,
+      "standing": 6,
+      "scoringRank": 7,
+      "bestWeek": {
+       "week": 12,
+       "points": 161.3,
+       "opponent": "Peter"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Quarterfinal",
+        "opponent": "Josh",
+        "points": 150.9,
+        "oppPoints": 128.7,
+        "won": true
+       },
+       {
+        "round": "Semifinal",
+        "opponent": "Matt K",
+        "points": 174.2,
+        "oppPoints": 157.2,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Paul",
+        "points": 135.8,
+        "oppPoints": 131.4,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Joe Burrow",
+        "position": "QB",
+        "points": 369.7
+       },
+       {
+        "name": "Amon-Ra St. Brown",
+        "position": "WR",
+        "points": 315.9
+       },
+       {
+        "name": "Brian Thomas Jr.",
+        "position": "WR",
+        "points": 284
+       },
+       {
+        "name": "Aaron Jones",
+        "position": "RB",
+        "points": 241.6
+       },
+       {
+        "name": "Courtland Sutton",
+        "position": "WR",
+        "points": 239.9
+       },
+       {
+        "name": "George Kittle",
+        "position": "TE",
+        "points": 236.6
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -853,6 +2535,77 @@
       "owner": "Zeke",
       "record": "10-4",
       "points": 1768.8
+     },
+     "detail": {
+      "record": "7-7",
+      "points": 1640.8,
+      "pointsAgainst": 1693.7,
+      "perGame": 117.2,
+      "teams": 14,
+      "standing": 6,
+      "scoringRank": 5,
+      "bestWeek": {
+       "week": 10,
+       "points": 176.9,
+       "opponent": "Jimmy"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Quarterfinal",
+        "opponent": "Billy / Andrew",
+        "points": 128.7,
+        "oppPoints": 110.9,
+        "won": true
+       },
+       {
+        "round": "Semifinal",
+        "opponent": "Paul",
+        "points": 113.5,
+        "oppPoints": 88.4,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Zeke",
+        "points": 118.9,
+        "oppPoints": 103.4,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Christian McCaffrey",
+        "position": "RB",
+        "points": 391.3
+       },
+       {
+        "name": "Tyreek Hill",
+        "position": "WR",
+        "points": 376.4
+       },
+       {
+        "name": "Davante Adams",
+        "position": "WR",
+        "points": 265.4
+       },
+       {
+        "name": "Matthew Stafford",
+        "position": "QB",
+        "points": 239.7
+       },
+       {
+        "name": "George Pickens",
+        "position": "WR",
+        "points": 208.8
+       },
+       {
+        "name": "Brian Robinson Jr.",
+        "position": "RB",
+        "points": 198.1
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -868,6 +2621,77 @@
       "owner": "Josh",
       "record": "10-4",
       "points": 1867.4
+     },
+     "detail": {
+      "record": "9-5",
+      "points": 1684.5,
+      "pointsAgainst": 1550.6,
+      "perGame": 120.32,
+      "teams": 14,
+      "standing": 3,
+      "scoringRank": 3,
+      "bestWeek": {
+       "week": 5,
+       "points": 145,
+       "opponent": "Matt K"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Quarterfinal",
+        "opponent": "Peter",
+        "points": 131.1,
+        "oppPoints": 121.3,
+        "won": true
+       },
+       {
+        "round": "Semifinal",
+        "opponent": "Cole",
+        "points": 154,
+        "oppPoints": 135.2,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Josh",
+        "points": 130.5,
+        "oppPoints": 77.9,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Patrick Mahomes",
+        "position": "QB",
+        "points": 414.6
+       },
+       {
+        "name": "Travis Kelce",
+        "position": "TE",
+        "points": 316.3
+       },
+       {
+        "name": "James Conner",
+        "position": "RB",
+        "points": 200.2
+       },
+       {
+        "name": "DJ Moore",
+        "position": "WR",
+        "points": 199.1
+       },
+       {
+        "name": "Chris Olave",
+        "position": "WR",
+        "points": 198.2
+       },
+       {
+        "name": "Devin Singletary",
+        "position": "RB",
+        "points": 177.9
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -883,6 +2707,77 @@
       "owner": "Billy / Andrew",
       "record": "7-7",
       "points": 1668.5
+     },
+     "detail": {
+      "record": "9-5",
+      "points": 1709.5,
+      "pointsAgainst": 1630.2,
+      "perGame": 122.11,
+      "teams": 14,
+      "standing": 3,
+      "scoringRank": 2,
+      "bestWeek": {
+       "week": 5,
+       "points": 141.3,
+       "opponent": "Matt K"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Quarterfinal",
+        "opponent": "John",
+        "points": 143,
+        "oppPoints": 135.8,
+        "won": true
+       },
+       {
+        "round": "Semifinal",
+        "opponent": "Cole",
+        "points": 121.3,
+        "oppPoints": 110.2,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Billy / Andrew",
+        "points": 156.4,
+        "oppPoints": 103.2,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Cooper Kupp",
+        "position": "WR",
+        "points": 439.5
+       },
+       {
+        "name": "Jonathan Taylor",
+        "position": "RB",
+        "points": 373.1
+       },
+       {
+        "name": "Davante Adams",
+        "position": "WR",
+        "points": 344.3
+       },
+       {
+        "name": "Matthew Stafford",
+        "position": "QB",
+        "points": 326.7
+       },
+       {
+        "name": "A.J. Brown",
+        "position": "WR",
+        "points": 180.9
+       },
+       {
+        "name": "Zach Ertz",
+        "position": "TE",
+        "points": 180.7
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -898,6 +2793,70 @@
       "owner": "Cole",
       "record": "9-4",
       "points": 1537.9
+     },
+     "detail": {
+      "record": "8-5",
+      "points": 1611.5,
+      "pointsAgainst": 1530.4,
+      "perGame": 123.96,
+      "teams": 14,
+      "standing": 2,
+      "scoringRank": 2,
+      "bestWeek": {
+       "week": 12,
+       "points": 154.4,
+       "opponent": "Zeke"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Matt K",
+        "points": 138.6,
+        "oppPoints": 130.8,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Cole",
+        "points": 161.4,
+        "oppPoints": 147.7,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Aaron Rodgers",
+        "position": "QB",
+        "points": 381.7
+       },
+       {
+        "name": "Travis Kelce",
+        "position": "TE",
+        "points": 312.6
+       },
+       {
+        "name": "Justin Jefferson",
+        "position": "WR",
+        "points": 274.2
+       },
+       {
+        "name": "CeeDee Lamb",
+        "position": "WR",
+        "points": 217.7
+       },
+       {
+        "name": "Nick Chubb",
+        "position": "RB",
+        "points": 207.7
+       },
+       {
+        "name": "Chris Godwin",
+        "position": "WR",
+        "points": 191
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -913,6 +2872,77 @@
       "owner": "Josh",
       "record": "7-6",
       "points": 1479.12
+     },
+     "detail": {
+      "record": "7-6",
+      "points": 1535.96,
+      "pointsAgainst": 1521.4,
+      "perGame": 118.15,
+      "teams": 14,
+      "standing": 5,
+      "scoringRank": 6,
+      "bestWeek": {
+       "week": 13,
+       "points": 162.3,
+       "opponent": "Reese"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Quarterfinal",
+        "opponent": "Reese",
+        "points": 94.76,
+        "oppPoints": 86.5,
+        "won": true
+       },
+       {
+        "round": "Semifinal",
+        "opponent": "Rodger",
+        "points": 149.68,
+        "oppPoints": 127.8,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Josh",
+        "points": 156.6,
+        "oppPoints": 82.9,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Dak Prescott",
+        "position": "QB",
+        "points": 337.78
+       },
+       {
+        "name": "Derrick Henry",
+        "position": "RB",
+        "points": 294.6
+       },
+       {
+        "name": "DeVante Parker",
+        "position": "WR",
+        "points": 246.2
+       },
+       {
+        "name": "Kenyan Drake",
+        "position": "RB",
+        "points": 214.2
+       },
+       {
+        "name": "Davante Adams",
+        "position": "WR",
+        "points": 212.7
+       },
+       {
+        "name": "Mark Andrews",
+        "position": "TE",
+        "points": 207.2
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -928,6 +2958,70 @@
       "owner": "Zeke",
       "record": "7-6",
       "points": 1571.4
+     },
+     "detail": {
+      "record": "12-1",
+      "points": 1829.32,
+      "pointsAgainst": 1423.48,
+      "perGame": 140.72,
+      "teams": 14,
+      "standing": 1,
+      "scoringRank": 1,
+      "bestWeek": {
+       "week": 4,
+       "points": 204.46,
+       "opponent": "Peter"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Peter",
+        "points": 107.02,
+        "oppPoints": 94.8,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Zeke",
+        "points": 117.3,
+        "oppPoints": 101.64,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Patrick Mahomes",
+        "position": "QB",
+        "points": 417.08
+       },
+       {
+        "name": "Alvin Kamara",
+        "position": "RB",
+        "points": 354.2
+       },
+       {
+        "name": "Zach Ertz",
+        "position": "TE",
+        "points": 280.3
+       },
+       {
+        "name": "Golden Tate",
+        "position": "WR",
+        "points": 182.9
+       },
+       {
+        "name": "Wil Lutz",
+        "position": "K",
+        "points": 149
+       },
+       {
+        "name": "Sony Michel",
+        "position": "RB",
+        "points": 139.1
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -943,6 +3037,70 @@
       "owner": "Billy / Andrew",
       "record": "10-3",
       "points": 1177.68
+     },
+     "detail": {
+      "record": "9-4",
+      "points": 1251.5,
+      "pointsAgainst": 1070.58,
+      "perGame": 96.27,
+      "teams": 14,
+      "standing": 2,
+      "scoringRank": 1,
+      "bestWeek": {
+       "week": 11,
+       "points": 160.9,
+       "opponent": "Eric"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "John",
+        "points": 132.32,
+        "oppPoints": 105.98,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Billy / Andrew",
+        "points": 108.56,
+        "oppPoints": 100.22,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Todd Gurley II",
+        "position": "RB",
+        "points": 319.3
+       },
+       {
+        "name": "Tom Brady",
+        "position": "QB",
+        "points": 295.88
+       },
+       {
+        "name": "LeSean McCoy",
+        "position": "RB",
+        "points": 204.6
+       },
+       {
+        "name": "Keenan Allen",
+        "position": "WR",
+        "points": 182.2
+       },
+       {
+        "name": "Eagles D/ST",
+        "position": "DST",
+        "points": 159
+       },
+       {
+        "name": "Harrison Butker",
+        "position": "K",
+        "points": 156
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     },
     {
@@ -958,53 +3116,887 @@
       "owner": "Matt K",
       "record": "9-4",
       "points": 1400.64
+     },
+     "detail": {
+      "record": "10-3",
+      "points": 1304.34,
+      "pointsAgainst": 1114.32,
+      "perGame": 100.33,
+      "teams": 14,
+      "standing": 1,
+      "scoringRank": 2,
+      "bestWeek": {
+       "week": 13,
+       "points": 125.46,
+       "opponent": "Zeke"
+      },
+      "bracket": "winners",
+      "playoffs": [
+       {
+        "round": "Semifinal",
+        "opponent": "Josh",
+        "points": 108.78,
+        "oppPoints": 100.84,
+        "won": true
+       },
+       {
+        "round": "Final",
+        "opponent": "Matt K",
+        "points": 128.78,
+        "oppPoints": 105.36,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Aaron Rodgers",
+        "position": "QB",
+        "points": 380.02
+       },
+       {
+        "name": "LeGarrette Blount",
+        "position": "RB",
+        "points": 225.9
+       },
+       {
+        "name": "Jordy Nelson",
+        "position": "WR",
+        "points": 207.7
+       },
+       {
+        "name": "Spencer Ware",
+        "position": "RB",
+        "points": 160.8
+       },
+       {
+        "name": "Jarvis Landry",
+        "position": "WR",
+        "points": 137.3
+       },
+       {
+        "name": "Dan Bailey",
+        "position": "K",
+        "points": 135
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
      }
     }
    ],
    "sackos": [
     {
      "year": 2026,
-     "owner": "Matt B"
+     "owner": "Matt B",
+     "detail": {
+      "record": "1-13",
+      "points": 1242.3,
+      "pointsAgainst": 1658.4,
+      "perGame": 88.74,
+      "teams": 14,
+      "standing": 14,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 12,
+       "points": 122.7,
+       "opponent": "Jimmy"
+      },
+      "bracket": "consolation",
+      "playoffs": [],
+      "topPlayers": [
+       {
+        "name": "Zay Flowers",
+        "position": "WR",
+        "points": 217.4
+       },
+       {
+        "name": "Jakobi Meyers",
+        "position": "WR",
+        "points": 163.2
+       },
+       {
+        "name": "Omarion Hampton",
+        "position": "RB",
+        "points": 153.1
+       },
+       {
+        "name": "Ollie Gordon II",
+        "position": "RB",
+        "points": 143.5
+       },
+       {
+        "name": "Jaylen Waddle",
+        "position": "WR",
+        "points": 142
+       },
+       {
+        "name": "Jake Bates",
+        "position": "K",
+        "points": 136
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 2
     },
     {
      "year": 2025,
-     "owner": "Eric"
+     "owner": "Eric",
+     "detail": {
+      "record": "6-8",
+      "points": 1432,
+      "pointsAgainst": 1593.9,
+      "perGame": 102.29,
+      "teams": 14,
+      "standing": 11,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 8,
+       "points": 146.1,
+       "opponent": "Josh"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Jimmy",
+        "points": 99.1,
+        "oppPoints": 86.4,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Billy / Andrew",
+        "points": 149.3,
+        "oppPoints": 114.8,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Matt B",
+        "points": 70.9,
+        "oppPoints": 75.7,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Matthew Stafford",
+        "position": "QB",
+        "points": 347.3
+       },
+       {
+        "name": "Zay Flowers",
+        "position": "WR",
+        "points": 243.3
+       },
+       {
+        "name": "Jaylen Warren",
+        "position": "RB",
+        "points": 217.1
+       },
+       {
+        "name": "Tetairoa McMillan",
+        "position": "WR",
+        "points": 211.4
+       },
+       {
+        "name": "Harold Fannin Jr.",
+        "position": "TE",
+        "points": 186.4
+       },
+       {
+        "name": "Tony Pollard",
+        "position": "RB",
+        "points": 185.8
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 2
     },
     {
      "year": 2024,
-     "owner": "Songwen"
+     "owner": "Songwen",
+     "detail": {
+      "record": "5-9",
+      "points": 1394.1,
+      "pointsAgainst": 1556,
+      "perGame": 99.58,
+      "teams": 14,
+      "standing": 13,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 11,
+       "points": 124.8,
+       "opponent": "Rodger"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Jimmy",
+        "points": 68.5,
+        "oppPoints": 126.2,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Reese",
+        "points": 82.2,
+        "oppPoints": 104.3,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Cole",
+        "points": 68.1,
+        "oppPoints": 119.4,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Kyler Murray",
+        "position": "QB",
+        "points": 294.4
+       },
+       {
+        "name": "Kyren Williams",
+        "position": "RB",
+        "points": 272.1
+       },
+       {
+        "name": "Josh Downs",
+        "position": "WR",
+        "points": 183.5
+       },
+       {
+        "name": "Rome Odunze",
+        "position": "WR",
+        "points": 144.9
+       },
+       {
+        "name": "Cade Otton",
+        "position": "TE",
+        "points": 140.6
+       },
+       {
+        "name": "Jake Elliott",
+        "position": "K",
+        "points": 139
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2023,
-     "owner": "Cole"
+     "owner": "Cole",
+     "detail": {
+      "record": "4-10",
+      "points": 1427.1,
+      "pointsAgainst": 1585.4,
+      "perGame": 101.94,
+      "teams": 14,
+      "standing": 14,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 2,
+       "points": 132.9,
+       "opponent": "Josh"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Peter",
+        "points": 81.5,
+        "oppPoints": 106.2,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Jimmy",
+        "points": 136.5,
+        "oppPoints": 67.5,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Matt B",
+        "points": 92.8,
+        "oppPoints": 104.1,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Lamar Jackson",
+        "position": "QB",
+        "points": 328.1
+       },
+       {
+        "name": "Bijan Robinson",
+        "position": "RB",
+        "points": 246.3
+       },
+       {
+        "name": "Amari Cooper",
+        "position": "WR",
+        "points": 227
+       },
+       {
+        "name": "DeAndre Hopkins",
+        "position": "WR",
+        "points": 223.6
+       },
+       {
+        "name": "Devin Singletary",
+        "position": "RB",
+        "points": 167.1
+       },
+       {
+        "name": "Jason Myers",
+        "position": "K",
+        "points": 157
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2022,
-     "owner": "Zeke"
+     "owner": "Zeke",
+     "detail": {
+      "record": "3-11",
+      "points": 1345.1,
+      "pointsAgainst": 1616.5,
+      "perGame": 96.08,
+      "teams": 14,
+      "standing": 14,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 1,
+       "points": 149.9,
+       "opponent": "John"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "John",
+        "points": 92.7,
+        "oppPoints": 144,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Songwen",
+        "points": 71.4,
+        "oppPoints": 110.2,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Billy / Andrew",
+        "points": 113.7,
+        "oppPoints": 87.5,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Jared Goff",
+        "position": "QB",
+        "points": 281.2
+       },
+       {
+        "name": "Brandon Aiyuk",
+        "position": "WR",
+        "points": 227.8
+       },
+       {
+        "name": "Michael Pittman Jr.",
+        "position": "WR",
+        "points": 216.5
+       },
+       {
+        "name": "Jerry Jeudy",
+        "position": "WR",
+        "points": 204.2
+       },
+       {
+        "name": "49ers D/ST",
+        "position": "DST",
+        "points": 168
+       },
+       {
+        "name": "Cole Kmet",
+        "position": "TE",
+        "points": 147.3
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2021,
-     "owner": "Jimmy"
+     "owner": "Jimmy",
+     "detail": {
+      "record": "7-7",
+      "points": 1472.4,
+      "pointsAgainst": 1506.1,
+      "perGame": 105.17,
+      "teams": 14,
+      "standing": 8,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 12,
+       "points": 139.7,
+       "opponent": "Matt K"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Peter",
+        "points": 73.9,
+        "oppPoints": 90.5,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Matt K",
+        "points": 85.1,
+        "oppPoints": 95,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Josh",
+        "points": 63.4,
+        "oppPoints": 174.8,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Leonard Fournette",
+        "position": "RB",
+        "points": 255.6
+       },
+       {
+        "name": "Jaylen Waddle",
+        "position": "WR",
+        "points": 245.8
+       },
+       {
+        "name": "DJ Moore",
+        "position": "WR",
+        "points": 237.5
+       },
+       {
+        "name": "Tua Tagovailoa",
+        "position": "QB",
+        "points": 178.4
+       },
+       {
+        "name": "Mike Gesicki",
+        "position": "TE",
+        "points": 165
+       },
+       {
+        "name": "Cole Beasley",
+        "position": "WR",
+        "points": 159.3
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2020,
-     "owner": "Eric"
+     "owner": "Eric",
+     "detail": {
+      "record": "5-8",
+      "points": 1294.3,
+      "pointsAgainst": 1440,
+      "perGame": 99.56,
+      "teams": 14,
+      "standing": 13,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 10,
+       "points": 138.8,
+       "opponent": "Cole"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Paul",
+        "points": 100.3,
+        "oppPoints": 92.3,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Josh",
+        "points": 93.3,
+        "oppPoints": 98.9,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Paul",
+        "points": 137.2,
+        "oppPoints": 89.1,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Kirk Cousins",
+        "position": "QB",
+        "points": 304
+       },
+       {
+        "name": "Robby Anderson",
+        "position": "WR",
+        "points": 224.1
+       },
+       {
+        "name": "Diontae Johnson",
+        "position": "WR",
+        "points": 221.8
+       },
+       {
+        "name": "Cooper Kupp",
+        "position": "WR",
+        "points": 208.7
+       },
+       {
+        "name": "Drew Brees",
+        "position": "QB",
+        "points": 207.8
+       },
+       {
+        "name": "D'Andre Swift",
+        "position": "RB",
+        "points": 189.8
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2019,
-     "owner": "John"
+     "owner": "John",
+     "detail": {
+      "record": "5-8",
+      "points": 1212.44,
+      "pointsAgainst": 1355.94,
+      "perGame": 93.26,
+      "teams": 14,
+      "standing": 13,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 3,
+       "points": 152.86,
+       "opponent": "Eric"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Peter",
+        "points": 92.32,
+        "oppPoints": 95.8,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Billy / Andrew",
+        "points": 96.98,
+        "oppPoints": 75.62,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Paul",
+        "points": 87.48,
+        "oppPoints": 107.92,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "A.J. Brown",
+        "position": "WR",
+        "points": 217.1
+       },
+       {
+        "name": "Terry McLaurin",
+        "position": "WR",
+        "points": 191.9
+       },
+       {
+        "name": "Kyle Allen",
+        "position": "QB",
+        "points": 177.48
+       },
+       {
+        "name": "David Montgomery",
+        "position": "RB",
+        "points": 170.4
+       },
+       {
+        "name": "Mike Williams",
+        "position": "WR",
+        "points": 161.3
+       },
+       {
+        "name": "David Johnson",
+        "position": "RB",
+        "points": 141.5
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 2
     },
     {
      "year": 2018,
-     "owner": "John"
+     "owner": "John",
+     "detail": {
+      "record": "2-11",
+      "points": 1315.82,
+      "pointsAgainst": 1657.64,
+      "perGame": 101.22,
+      "teams": 14,
+      "standing": 14,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 12,
+       "points": 119.66,
+       "opponent": "Zeke"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Josh",
+        "points": 98.1,
+        "oppPoints": 98.64,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Songwen",
+        "points": 70.94,
+        "oppPoints": 143.28,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Josh",
+        "points": 98.42,
+        "oppPoints": 97.78,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Julio Jones",
+        "position": "WR",
+        "points": 325.9
+       },
+       {
+        "name": "Dak Prescott",
+        "position": "QB",
+        "points": 285.9
+       },
+       {
+        "name": "Larry Fitzgerald",
+        "position": "WR",
+        "points": 185.68
+       },
+       {
+        "name": "Marcus Mariota",
+        "position": "QB",
+        "points": 175.92
+       },
+       {
+        "name": "Ryan Fitzpatrick",
+        "position": "QB",
+        "points": 165.84
+       },
+       {
+        "name": "Isaiah Crowell",
+        "position": "RB",
+        "points": 140.7
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2017,
-     "owner": "Matt B"
+     "owner": "Matt B",
+     "detail": {
+      "record": "6-7",
+      "points": 979.62,
+      "pointsAgainst": 1071.32,
+      "perGame": 75.36,
+      "teams": 14,
+      "standing": 10,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 6,
+       "points": 100.56,
+       "opponent": "Josh"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Peter",
+        "points": 63.58,
+        "oppPoints": 91.54,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Eric",
+        "points": 79.58,
+        "oppPoints": 85.24,
+        "won": false
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Josh",
+        "points": 50.9,
+        "oppPoints": 78.6,
+        "won": false
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Cam Newton",
+        "position": "QB",
+        "points": 299.48
+       },
+       {
+        "name": "Brandin Cooks",
+        "position": "WR",
+        "points": 156.2
+       },
+       {
+        "name": "Rams D/ST",
+        "position": "DST",
+        "points": 153
+       },
+       {
+        "name": "Christian McCaffrey",
+        "position": "RB",
+        "points": 148.6
+       },
+       {
+        "name": "Javorius Allen",
+        "position": "RB",
+        "points": 120.1
+       },
+       {
+        "name": "Sammy Watkins",
+        "position": "WR",
+        "points": 107.3
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     },
     {
      "year": 2016,
-     "owner": "Paul"
+     "owner": "Paul",
+     "detail": {
+      "record": "3-10",
+      "points": 978.54,
+      "pointsAgainst": 1155.14,
+      "perGame": 75.27,
+      "teams": 14,
+      "standing": 14,
+      "scoringRank": 14,
+      "bestWeek": {
+       "week": 9,
+       "points": 104.86,
+       "opponent": "Jimmy"
+      },
+      "bracket": "consolation",
+      "playoffs": [
+       {
+        "round": "Consolation",
+        "opponent": "Billy / Andrew",
+        "points": 102.18,
+        "oppPoints": 101.14,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Matt B",
+        "points": 72.74,
+        "oppPoints": 63.52,
+        "won": true
+       },
+       {
+        "round": "Consolation",
+        "opponent": "Jimmy",
+        "points": 87.48,
+        "oppPoints": 62.06,
+        "won": true
+       }
+      ],
+      "topPlayers": [
+       {
+        "name": "Matt Ryan",
+        "position": "QB",
+        "points": 347.46
+       },
+       {
+        "name": "Carson Palmer",
+        "position": "QB",
+        "points": 243.12
+       },
+       {
+        "name": "Davante Adams",
+        "position": "WR",
+        "points": 171.7
+       },
+       {
+        "name": "Lamar Miller",
+        "position": "RB",
+        "points": 160.1
+       },
+       {
+        "name": "Chiefs D/ST",
+        "position": "DST",
+        "points": 140
+       },
+       {
+        "name": "Julian Edelman",
+        "position": "WR",
+        "points": 132.3
+       }
+      ],
+      "playersNote": "Full-season points for the players on the roster at the end of the year."
+     },
+     "number": 1
     }
    ],
    "records": {
@@ -1223,7 +4215,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-29T16:57:59.164Z"
+   "updatedAt": "2026-12-29T17:02:00.314Z"
   }
  ]
 }

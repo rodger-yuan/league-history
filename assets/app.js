@@ -1,5 +1,9 @@
 // The Trophy Room — renders data/leagues.json into tabs, champions and records.
 
+// Deploys stamp a version on this file's URL; pass it on so the lazily loaded
+// trophy code can't be served from an older cached copy.
+const VERSION = new URL(import.meta.url).search;
+
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
@@ -157,8 +161,8 @@ function renderPanel(league, index) {
     "div",
     { class: "section" },
     h("div", { class: "section-head reveal" }, h("h2", {}, "League records"), h("p", {}, "All-time")),
-    renderTally("Championships", decided.map((c) => ({ year: c.year, owner: c.champion.owner })), "trophy", ["title", "titles"]),
-    renderTally("Sackos", league.sackos || [], "poop", ["sacko", "sackos"]),
+    renderTally(league, "Championships", decided.map(championEntry), "trophy", ["title", "titles"]),
+    renderTally(league, "Sackos", (league.sackos || []).map(sackoEntry), "poop", ["sacko", "sackos"]),
     RECORD_ROWS.map((row) =>
       h(
         "div",
@@ -179,13 +183,13 @@ function renderPanel(league, index) {
 
 // A leaderboard of managers, each under one small token (a trophy or a poop)
 // per year it happened. Most first.
-function renderTally(label, entries, kind, [one, many]) {
+function renderTally(league, label, entries, kind, [one, many]) {
   if (!entries.length) return null;
   const byOwner = new Map();
-  for (const e of entries) byOwner.set(e.owner, [...(byOwner.get(e.owner) || []), e.year]);
+  for (const e of entries) byOwner.set(e.owner, [...(byOwner.get(e.owner) || []), e]);
   const ranked = [...byOwner.entries()]
-    .map(([owner, years]) => ({ owner, years: years.sort((a, b) => a - b) }))
-    .sort((a, b) => b.years.length - a.years.length || b.years.at(-1) - a.years.at(-1));
+    .map(([owner, list]) => ({ owner, list: list.sort((a, b) => a.year - b.year) }))
+    .sort((a, b) => b.list.length - a.list.length || b.list.at(-1).year - a.list.at(-1).year);
   let n = 0;
   return h(
     "div",
@@ -200,19 +204,25 @@ function renderTally(label, entries, kind, [one, many]) {
           {},
           h(
             "div",
-            { class: "tokens", "aria-hidden": "true" },
-            r.years.map((year) =>
-              h(
-                "span",
-                { class: "token", style: `--i:${Math.min(n++, 24)}` },
-                kind === "trophy" ? svg(ICON.trophy, "mini-trophy") : h("span", { class: "poop" }, "💩"),
-                h("small", {}, year),
-              ),
-            ),
+            { class: "tokens" },
+            r.list.map((e) => {
+              const btn = h(
+                "button",
+                {
+                  class: "token",
+                  type: "button",
+                  style: `--i:${Math.min(n++, 24)}`,
+                  "aria-label": `${r.owner}, ${e.year} ${e.kind}. Open season details`,
+                },
+                kind === "trophy" ? svg(ICON.trophy, "mini-trophy") : h("span", { class: "poop", "aria-hidden": "true" }, "💩"),
+                h("small", {}, e.year),
+              );
+              btn.addEventListener("click", () => openSeason(league, e));
+              return btn;
+            }),
           ),
           h("p", { class: "tally-name" }, r.owner),
-          h("p", { class: "tally-count" }, `${r.years.length} ${r.years.length === 1 ? one : many}`),
-          h("span", { class: "visually-hidden" }, `: ${r.years.join(", ")}`),
+          h("p", { class: "tally-count" }, `${r.list.length} ${r.list.length === 1 ? one : many}`),
         ),
       ),
     ),
@@ -228,15 +238,31 @@ function webglOk() {
   }
 }
 
+// What the season popup needs, for a champion or a Sacko.
+const championEntry = (c) => ({
+  year: c.year,
+  owner: c.champion.owner,
+  kind: "champion",
+  badge: c.champion.titleNumber ? `${ordinal(c.champion.titleNumber)} title` : "",
+  detail: c.detail,
+});
+const sackoEntry = (s) => ({
+  year: s.year,
+  owner: s.owner,
+  kind: "Sacko",
+  badge: s.number ? `${ordinal(s.number)} Sacko` : "",
+  detail: s.detail,
+});
+
 const ordinal = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : Math.min(n % 10, 4) % 4]}`;
-const titleLabel = (c) => (c.titleNumber ? `${ordinal(c.titleNumber)} title` : "");
 const PER_LAYER = 5;
 
 function renderTrophy(league, decided, fallback) {
   // Oldest first: that is the order the plates go round the base.
   const champions = [...decided]
     .sort((a, b) => a.year - b.year)
-    .map((c) => ({ year: c.year, owner: c.champion.owner, titleNumber: c.champion.titleNumber, titleLabel: titleLabel(c.champion), season: c }));
+    .map(championEntry)
+    .map((c) => ({ ...c, titleLabel: c.badge }));
   const stage = h("div", { class: "trophy-stage", "aria-hidden": "true" }, h("div", { class: "trophy-loading" }));
   const caption = h("div", { class: "trophy-caption", "aria-live": "polite" });
   const arrow = (dir, label) =>
@@ -283,10 +309,11 @@ function renderTrophy(league, decided, fallback) {
       if (!entry.isIntersecting) return;
       io.disconnect();
       try {
-        const { mountTrophy } = await import("./trophy.js");
+        const { mountTrophy } = await import(`./trophy.js${VERSION}`);
         stage.replaceChildren();
         const trophy = mountTrophy(stage, {
           name: league.trophy.name,
+          portrait: league.trophy.portrait,
           champions,
           reduceMotion: reduceMotion.matches,
           onFaceChange: show,
@@ -316,7 +343,9 @@ function openSeason(league, c) {
     seasonDialog.addEventListener("click", (ev) => ev.target === seasonDialog && seasonDialog.close());
     document.body.append(seasonDialog);
   }
-  const d = c.season.detail;
+  const d = c.detail;
+  const sacko = c.kind === "Sacko";
+  seasonDialog.classList.toggle("is-sacko", sacko);
   const close = h("button", { class: "season-close", type: "button", "aria-label": "Close" }, "×");
   close.addEventListener("click", () => seasonDialog.close());
 
@@ -339,7 +368,7 @@ function openSeason(league, c) {
     );
     if (d.playoffs?.length) {
       body.push(
-        h("h3", {}, "Playoff run"),
+        h("h3", {}, d.bracket === "winners" ? "Playoff run" : d.bracket === "losers" ? "Losers bracket" : "Consolation games"),
         h(
           "ol",
           { class: "season-run" },
@@ -373,7 +402,7 @@ function openSeason(league, c) {
             ),
           ),
         ),
-        h("p", { class: "season-note" }, "Points scored while in the starting lineup, playoffs included."),
+        d.playersNote ? h("p", { class: "season-note" }, d.playersNote) : null,
       );
     }
   } else {
@@ -382,9 +411,9 @@ function openSeason(league, c) {
 
   seasonDialog.replaceChildren(
     close,
-    h("p", { class: "hero-kicker" }, `${league.name} · ${c.year} champion`),
-    h("h2", { id: "season-title" }, c.owner),
-    c.titleLabel ? h("p", { class: "season-badge" }, c.titleLabel) : null,
+    h("p", { class: "hero-kicker" }, `${league.name} · ${c.year} ${c.kind}`),
+    h("h2", { id: "season-title" }, sacko ? `${c.owner} 💩` : c.owner),
+    c.badge ? h("p", { class: "season-badge" }, c.badge) : null,
     ...body,
   );
   if (!seasonDialog.open) seasonDialog.showModal();

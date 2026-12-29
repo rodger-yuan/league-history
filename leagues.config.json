@@ -7,7 +7,8 @@
       "leagueId": "1312156446493794305",
       "excludeKickerAndDefense": true,
       "trophy": {
-        "name": "The Lindsay"
+        "name": "The Lindsay",
+        "portrait": "lindsay"
       },
       "managers": {
         "1179530532420141056": "Alex",
@@ -28,6 +29,10 @@
       "platform": "espn",
       "game": "ffl",
       "leagueId": "1391371",
+      "trophy": {
+        "name": "The Lindsay",
+        "portrait": "lindsay"
+      },
       "managers": {
         "{861CA018-48B1-4721-9CA0-1848B1D721C0}": "Harry",
         "{5294C70F-E69C-42B6-B895-DD2CBFA853C2}": "Josh",
@@ -50,6 +55,10 @@
       "game": "ffl",
       "leagueId": "806354",
       "firstSeason": 2016,
+      "trophy": {
+        "name": "The Koko",
+        "portrait": "panda"
+      },
       "managers": {
         "{259DC49E-5980-43E1-81B1-D28F71511BB2}": "Songwen",
         "{C9C0210B-4932-4529-BAA1-61FE0F38DDFC}": "Paul",

@@ -30,6 +30,113 @@ function canvasTexture(w, h, draw) {
   return t;
 }
 
+// A well-loved stuffed panda, seams and button eyes included.
+function pandaTexture() {
+  return canvasTexture(512, 512, (g, w, h) => {
+    const bg = g.createRadialGradient(256, 200, 40, 256, 256, 340);
+    bg.addColorStop(0, "#f0a35e");
+    bg.addColorStop(1, "#8f3f2a");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    const plush = (x, y, rx, ry, light, dark, rot = 0) => {
+      const grad = g.createRadialGradient(x - rx * 0.3, y - ry * 0.35, rx * 0.1, x, y, Math.max(rx, ry) * 1.15);
+      grad.addColorStop(0, light);
+      grad.addColorStop(1, dark);
+      g.fillStyle = grad;
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+      g.fill();
+    };
+    const BLACK = ["#4a4a52", "#17171b"];
+    const WHITE = ["#ffffff", "#d9d4cb"];
+
+    // Body and arms peeking up from the bottom.
+    plush(256, 520, 170, 130, ...WHITE);
+    plush(112, 470, 64, 92, ...BLACK, 0.5);
+    plush(400, 470, 64, 92, ...BLACK, -0.5);
+
+    // Ears, then the big round head.
+    plush(128, 132, 62, 60, ...BLACK);
+    plush(384, 132, 62, 60, ...BLACK);
+    plush(128, 138, 30, 28, "#6a6a73", "#33333a");
+    plush(384, 138, 30, 28, "#6a6a73", "#33333a");
+    plush(256, 262, 182, 166, ...WHITE);
+
+    // Centre seam with stitches, the giveaway that it is a toy.
+    g.strokeStyle = "rgba(120,110,95,.55)";
+    g.lineWidth = 3;
+    g.setLineDash([9, 8]);
+    g.beginPath();
+    g.moveTo(256, 100);
+    g.quadraticCurveTo(262, 170, 256, 236);
+    g.stroke();
+    g.setLineDash([]);
+
+    // Eye patches and shiny button eyes.
+    plush(184, 246, 50, 62, ...BLACK, 0.45);
+    plush(328, 246, 50, 62, ...BLACK, -0.45);
+    for (const x of [190, 322]) {
+      g.fillStyle = "#0b0b0d";
+      g.beginPath();
+      g.arc(x, 244, 19, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#5b5b66";
+      g.lineWidth = 3;
+      g.stroke();
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.arc(x - 6, 237, 6, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // Muzzle, nose and a stitched smile.
+    plush(256, 322, 66, 50, "#ffffff", "#e9e4da");
+    g.fillStyle = "#17171b";
+    g.beginPath();
+    g.moveTo(232, 300);
+    g.quadraticCurveTo(256, 290, 280, 300);
+    g.quadraticCurveTo(256, 334, 232, 300);
+    g.fill();
+    g.strokeStyle = "#17171b";
+    g.lineWidth = 4;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(256, 322);
+    g.lineTo(256, 338);
+    g.moveTo(228, 338);
+    g.quadraticCurveTo(242, 354, 256, 338);
+    g.quadraticCurveTo(270, 354, 284, 338);
+    g.stroke();
+
+    // Blush and a red bow.
+    for (const x of [140, 372]) {
+      const blush = g.createRadialGradient(x, 318, 3, x, 318, 34);
+      blush.addColorStop(0, "rgba(246,140,150,.55)");
+      blush.addColorStop(1, "rgba(246,140,150,0)");
+      g.fillStyle = blush;
+      g.beginPath();
+      g.arc(x, 318, 34, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "#d32f45";
+    for (const dir of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(256, 438);
+      g.quadraticCurveTo(256 + dir * 60, 392, 256 + dir * 92, 420);
+      g.quadraticCurveTo(256 + dir * 100, 452, 256 + dir * 88, 478);
+      g.quadraticCurveTo(256 + dir * 50, 470, 256, 438);
+      g.fill();
+    }
+    g.fillStyle = "#a81f33";
+    g.beginPath();
+    g.arc(256, 440, 20, 0, Math.PI * 2);
+    g.fill();
+  });
+}
+
+const PORTRAITS = { lindsay: portraitTexture, panda: pandaTexture };
+
 // The portrait on the medallion: a cheerful, round-faced blonde woman.
 function portraitTexture() {
   return canvasTexture(512, 512, (g, w, h) => {
@@ -290,7 +397,7 @@ function onFace(mesh, face, radius, y) {
   return mesh;
 }
 
-function buildTrophy({ name, champions }) {
+function buildTrophy({ name, champions, portrait: portraitKind }) {
   const root = new THREE.Group();
 
   const gold = new THREE.MeshPhysicalMaterial({ color: 0xf2bd52, metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.25 });
@@ -392,7 +499,7 @@ function buildTrophy({ name, champions }) {
 
   // Portrait medallions on both sides, so one always shows as it turns.
   const tilt = 0.3;
-  const portraitMap = portraitTexture();
+  const portraitMap = (PORTRAITS[portraitKind] || portraitTexture)();
   // The cylinder cap's texture axes come out a quarter-turn off once it faces forward.
   portraitMap.center.set(0.5, 0.5);
   portraitMap.rotation = Math.PI / 2;
@@ -430,7 +537,7 @@ function buildTrophy({ name, champions }) {
 // Mount
 // ---------------------------------------------------------------------------
 
-export function mountTrophy(stage, { name, champions, reduceMotion = false, onFaceChange = () => {}, onSelect = () => {} }) {
+export function mountTrophy(stage, { name, champions, portrait, reduceMotion = false, onFaceChange = () => {}, onSelect = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -449,7 +556,7 @@ export function mountTrophy(stage, { name, champions, reduceMotion = false, onFa
   rim.position.set(-5, 3, -4);
   scene.add(key, rim);
 
-  const { root, shadow, height, plates } = buildTrophy({ name, champions });
+  const { root, shadow, height, plates } = buildTrophy({ name, champions, portrait });
   scene.add(root, shadow);
 
   const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 100);

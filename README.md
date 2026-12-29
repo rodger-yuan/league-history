@@ -18,7 +18,7 @@ The site shows manager names, not team names. Each league's `managers` list in `
 
 ## The 3D trophy
 
-A league with a `trophy` entry in `leagues.config.json` (`{"name": "The Lindsay"}`) shows a draggable 3D trophy in place of the champion card and timeline. Champions are engraved on plates around its five-sided base, five to a layer, each with which title it was for that manager. Clicking a plate opens that season: record, points, playoff run and best players (Sleeper leagues only, since that needs lineup data). The model, the portrait on the medallion and the plates are all drawn in code in `assets/trophy.js` using three.js (vendored in `assets/vendor/`, MIT licence). If WebGL isn't available the tab falls back to the champion card and timeline.
+A league with a `trophy` entry in `leagues.config.json` (`{"name": "The Lindsay"}`) shows a draggable 3D trophy in place of the champion card and timeline. Champions are engraved on plates around its five-sided base, five to a layer, each with which title it was for that manager. Clicking a plate opens that season: record, points, playoff run and best players (on ESPN the best players are the end-of-season roster's full-season totals; on Sleeper they are points scored while starting). The model, the portrait on the medallion and the plates are all drawn in code in `assets/trophy.js` using three.js (vendored in `assets/vendor/`, MIT licence). If WebGL isn't available the tab falls back to the champion card and timeline.
 
 ## Private ESPN leagues
 
@@ -40,3 +40,7 @@ node scripts/serve.mjs
 ```
 
 Then open http://localhost:4190.
+
+## Trophies
+
+Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its `portrait` (`lindsay` or `panda`, both painted in `assets/trophy.js`). The trophies and poops on the Championships and Sackos boards open the same season popup as the plates.
