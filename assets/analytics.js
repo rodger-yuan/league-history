@@ -624,7 +624,7 @@ function managerPlayers(L, m) {
     pickups.length
       ? section(
           "Best waiver pickups",
-          "Points above replacement while started.",
+          "Points above replacement while started. No kickers or defenses.",
           table(
             [
               { label: "Player", get: (r) => r.name },
@@ -957,7 +957,7 @@ function seasonPlayers(L, x) {
     x.pickups.length
       ? section(
           "Best waiver pickups",
-          "Points above replacement while started.",
+          "Points above replacement while started. No kickers or defenses.",
           table(
             [
               { label: "Player", get: (p) => p[1] },
@@ -1305,7 +1305,7 @@ function insightsView(L, tab, link) {
       ),
       section(
         "Best waiver pickups ever",
-        "Points above replacement while started.",
+        "Points above replacement while started. No kickers or defenses.",
         table(
           [
             { label: "Player", get: (r) => r.p[1] },

@@ -433,7 +433,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
         t.adds++;
         t.spent += bid;
         const v = worth(si, Math.max(1, w), id, pid);
-        if (v.starts) pickups.push([owner.get(id), p.name, p.pos, w, v.starts, round2(v.value)]);
+        if (v.starts && p.pos !== "K" && p.pos !== "D/ST") pickups.push([owner.get(id), p.name, p.pos, w, v.starts, round2(v.value)]);
       }
       const once = new Map();
       for (const p of pickups) {
