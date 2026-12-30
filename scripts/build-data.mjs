@@ -497,6 +497,16 @@ function analyticsSeason(e, cfg, more) {
   const pct = (t) => (t.wins + t.ties / 2) / Math.max(1, t.wins + t.losses + t.ties);
   const ranked = [...s.teams].sort((a, b) => pct(b) - pct(a) || b.points - a.points);
   const espnSeed = new Map((raw.teams || []).map((t) => [t.id, t.playoffSeed]));
+  // Sleeper seeds on wins, then official points, which include any kickers and
+  // defenses the standings here leave out.
+  const official = (r) => (r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100;
+  const sleeperSeed = new Map(
+    cfg.platform === "sleeper"
+      ? [...(raw.rosters || [])]
+          .sort((a, b) => b.settings.wins + (b.settings.ties || 0) / 2 - (a.settings.wins + (a.settings.ties || 0) / 2) || official(b) - official(a))
+          .map((r, i) => [r.roster_id, i + 1])
+      : [],
+  );
   const playoffTeams =
     cfg.platform === "sleeper" ? raw.league?.settings?.playoff_teams : raw.settings?.scheduleSettings?.playoffTeamCount;
   const games = [];
@@ -515,7 +525,7 @@ function analyticsSeason(e, cfg, more) {
     ...(cfg.coChampions?.[e.year] ? { co: cfg.coChampions[e.year] } : {}),
     sacko: owner(s.sacko),
     teams: ranked.map((t, i) => {
-      const seed = (cfg.platform === "espn" && espnSeed.get(t.id)) || i + 1;
+      const seed = (cfg.platform === "espn" ? espnSeed : sleeperSeed).get(t.id) || i + 1;
       return {
         id: t.id,
         owner: t.owner || t.team,
@@ -532,6 +542,8 @@ function analyticsSeason(e, cfg, more) {
     players: more?.players ?? [],
     lineups: more?.teams ?? {},
     pickups: more?.pickups ?? [],
+    waivers: more?.waivers ?? {},
+    playoffs: more?.playoffs ?? { games: [], byes: [] },
     trades: more?.trades ?? [],
     draft: more?.draft ?? [],
     auction: more?.auction ?? false,

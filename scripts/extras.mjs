@@ -4,13 +4,14 @@
 //
 //   { year, picks:  [[overall, round, team, player, bid, slotTeam]],
 //     trades: [{week, at, how, teams, items: [[from, to, player]], picks: [[from, to, season, round, origTeam]]}],
-//     adds:   [[week, team, player, bid]],
+//     adds:   [[week, team, player, bid, at?]],
 //     weeks:  {week: [[team, player, started, points]]} }
 //
 // `how` says where a trade's players came from: "listed" by the platform, or
 // "rebuilt" from players changing teams between weekly lineups (ESPN stopped
 // listing them on many trades), or "unknown".
 import { collectMarket, marketOf } from "./market.mjs";
+import { playoffGames } from "./playoffs.mjs";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
@@ -239,7 +240,7 @@ async function fetchSleeperExtra(leagueId, year) {
     .sort((a, b) => a.at - b.at);
   const adds = done
     .filter((t) => t.type !== "trade")
-    .flatMap((t) => Object.entries(t.adds || {}).map(([pid, to]) => [t.leg, to, pid, t.settings?.waiver_bid || 0]));
+    .flatMap((t) => Object.entries(t.adds || {}).map(([pid, to]) => [t.leg, to, pid, t.settings?.waiver_bid || 0, t.status_updated]));
   // Every time a player left a roster without being traded.
   const drops = done.flatMap((t) => Object.entries(t.drops || {}).filter(([pid]) => t.type !== "trade" || !t.adds?.[pid]).map(([pid, from]) => [t.status_updated, from, pid])).sort((a, b) => a[0] - b[0]);
   return { year, startup, draftAt, picks, trades, adds, drops, tradedPicks: future.map((p) => [Number(p.season), p.round, p.roster_id, p.owner_id]) };
@@ -257,7 +258,7 @@ export async function collectExtras(root, cfg, entries, headers) {
 
   for (const e of entries.values()) {
     const have = out.get(e.year);
-    if (have?.final && (cfg.platform !== "sleeper" || have.drops)) continue;
+    if (have?.final && (cfg.platform !== "sleeper" || (have.drops && have.adds.every((a) => a[4])))) continue;
     try {
       let extra;
       if (cfg.platform === "sleeper") extra = await fetchSleeperExtra(e.raw.league.league_id, e.year);
@@ -409,7 +410,8 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
 
   // What `team` got from a player from a given week: points above replacement
   // in the weeks it started him, until he left the roster.
-  const worth = (si, week, team, pid) => {
+  // Weeks already in `seen` are not counted again.
+  const worth = (si, week, team, pid, seen) => {
     pid = String(pid);
     let value = 0;
     let starts = 0;
@@ -425,7 +427,8 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
           return { value, starts };
         }
         held = true;
-        if (r.on) {
+        if (r.on && !seen?.has(`${i}:${w}`)) {
+          seen?.add(`${i}:${w}`);
           starts++;
           value += r.pts - (d.repl[r.pos] || 0);
         }
@@ -509,6 +512,21 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
     return { year, week: t.week, at: t.at, how: t.how, market: true, sides: arr, swing: arr[0].netNow, points: Math.max(...arr.map((q) => q.net)), verdict: verdictOf(arr) };
   }
 
+  // How a team came by a player it started: its latest move for him. With no
+  // move on record he came in a trade ESPN did not list.
+  const originOf = (si, team, pid, week) => {
+    for (let i = si; i >= 0 && (i === si || sleeper); i--) {
+      const { x } = seasons[i];
+      if (!x) return "Unknown";
+      const upTo = i === si ? week : Infinity;
+      const add = Math.max(-1, ...x.adds.filter((a) => a[1] === team && String(a[2]) === pid && a[0] <= upTo).map((a) => a[0]));
+      const swap = Math.max(-1, ...x.trades.filter((t) => t.week <= upTo && t.items.some((q) => q[1] === team && String(q[2]) === pid)).map((t) => t.week));
+      if (add >= 0 || swap >= 0) return add > swap ? "Waivers" : "Trades";
+      if (x.picks.some((q) => q[2] === team && String(q[3]) === pid)) return sleeper ? (x.startup ? "Startup" : "Rookies") : "Draft";
+    }
+    return "Trades";
+  };
+
   const against = new Map();
   const bySeason = new Map();
   seasons.forEach((s, si) => {
@@ -555,10 +573,48 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
     }
     out.players = [...agg.values()].map((a) => [a.owner, a.name, a.pos, a.starts, round2(a.pts), round2(a.best), a.bestWeek, a.boom, a.bust]);
 
+    // Playoffs: who scored for the teams still alive, and how title teams
+    // came by the points that won it.
+    const bracket = playoffGames(s.e, cfg, (pid) => skip(info(pid).pos));
+    out.playoffs = bracket;
+    if (weeks.size) {
+      const perf = new Map();
+      const built = {};
+      const best = (w, id) => (weeks.has(w) ? round2(bestLineup(weeks.get(w).rows.filter((r) => r.team === id), slots)) : null);
+      for (const g of bracket.games) {
+        if (sleeper) for (const [k, id, own] of [["la", g.a, g.xa || g.pa], ["lb", g.b, g.xb || g.pb]]) g[k] = g.weeks.slice(0, own.length).map((w, i) => Math.max(own[i], best(w, id) ?? 0));
+        if (g.sacko || g.live) continue;
+        for (const id of [g.a, g.b])
+          for (const w of g.weeks)
+            for (const r of weeks.get(w)?.rows || []) {
+              if (r.team !== id || !r.on) continue;
+              const name = owner.get(id);
+              const p = perf.get(`${id}:${r.pid}`) || { name, player: r.name, pos: r.pos, starts: 0, pts: 0, best: 0, week: 0, final: 0 };
+              p.starts++;
+              p.pts += r.pts;
+              if (r.pts > p.best) [p.best, p.week] = [r.pts, w];
+              if (g.depth === 0) p.final = 1;
+              perf.set(`${id}:${r.pid}`, p);
+              if (s.e.season.complete && (g.won === id || g.depth > 0)) {
+                const how = originOf(si, id, r.pid, w);
+                (built[name] ||= {})[how] = (built[name][how] || 0) + r.pts;
+              }
+            }
+      }
+      const kings = [owner.get(s.e.season.champion), ...(cfg.coChampions?.[year] || [])];
+      out.playoffs.players = [...perf.values()].map((p) => [p.name, p.player, p.pos, p.starts, round2(p.pts), round2(p.best), p.week, p.final]);
+      out.playoffs.built = Object.fromEntries(kings.filter((n) => built[n]).map((n) => [n, Object.fromEntries(Object.entries(built[n]).map(([k, v]) => [k, round2(v)]))]));
+    }
+
     if (x) {
       // Waiver pickups, worth what they did as starters for the team that added them.
       const pickups = [];
-      for (const [w, id, pid, bid] of x.adds) {
+      // The ledger adds up every pickup: [adds, started, points, gems, share
+      // of a season's bidding money, market value gained (Dynasty)].
+      const ledger = {};
+      const counted = new Map();
+      const purse = sleeper ? s.e.raw.league.settings?.waiver_budget : s.e.raw.settings?.acquisitionSettings?.isUsingAcquisitionBudget ? s.e.raw.settings.acquisitionSettings.acquisitionBudget : 0;
+      for (const [w, id, pid, bid, at] of [...x.adds].sort((a, b) => a[0] - b[0] || (a[4] ?? 0) - (b[4] ?? 0))) {
         if (!owner.has(id)) continue;
         const p = info(pid);
         if (skip(p.pos)) continue;
@@ -568,7 +624,25 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
         t.adds++;
         const v = worth(si, Math.max(1, w), id, pid);
         if (v.starts) pickups.push([owner.get(id), p.name, p.pos, w, v.starts, round2(v.value)]);
+        const k = `${id}:${pid}`;
+        if (!counted.has(k)) counted.set(k, { seen: new Set(), value: 0, starts: 0 });
+        const c = counted.get(k);
+        const more = worth(si, Math.max(1, w), id, pid, c.seen);
+        c.value += more.value;
+        c.starts += more.starts;
+        const l = (ledger[owner.get(id)] ||= [0, 0, 0, 0, 0, 0]);
+        l[0]++;
+        l[2] += more.value;
+        if (purse) l[4] += bid / purse;
+        if (market && at) l[5] += market.player(whenPlayerLeft(id, pid, at)?.at ?? Date.now(), pid) - market.player(at, pid);
       }
+      for (const [k, c] of counted) {
+        const l = ledger[owner.get(Number(k.split(":")[0]))];
+        if (c.starts) l[1]++;
+        if (c.value >= 30) l[3]++;
+      }
+      for (const l of Object.values(ledger)) for (const i of [2, 4, 5]) l[i] = round2(l[i]);
+      out.waivers = ledger;
       const once = new Map();
       for (const p of pickups) {
         const k = `${p[0]}|${p[1]}`;
