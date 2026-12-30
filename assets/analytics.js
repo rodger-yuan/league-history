@@ -747,6 +747,120 @@ const edgeTable = (list, who) =>
   );
 const byEdge = (rows, dir) => rows.filter((r) => r.edge != null && r.pos !== "K" && r.pos !== "D/ST").sort((a, b) => dir * (a.edge - b.edge));
 
+// How well each manager drafts: edge in every scored draft, and by round and
+// position against the league average there.
+const STAGES = [["Early", 1, 4], ["Middle", 5, 9], ["Late", 10, 99]];
+function draftSkill(L) {
+  const rows = byEdge(draftRows(L).filter((r) => !r.auction), -1);
+  const avg = (list) => (list.length ? list.reduce((n, r) => n + r.edge, 0) / list.length : null);
+  const parts = [...STAGES.map(([k, a, b]) => [k, (r) => r.round >= a && r.round <= b]), ...["QB", "RB", "WR", "TE"].map((k) => [k, (r) => r.pos === k])];
+  const usual = Object.fromEntries(parts.map(([k, f]) => [k, avg(rows.filter(f)) ?? 0]));
+  const list = L.managers
+    .filter((m) => m.active)
+    .map((m) => {
+      const mine = rows.filter((r) => r.owner === m.name);
+      const years = [...new Set(mine.map((r) => r.year))].sort((a, b) => b - a);
+      const drafts = years.map((year) => ({ year, owner: m.name, edge: mine.filter((r) => r.year === year).reduce((n, r) => n + r.edge, 0) }));
+      const by = Object.fromEntries(parts.map(([k, f]) => [k, mine.some(f) ? avg(mine.filter(f)) - usual[k] : null]));
+      return { m, drafts, by, edge: avg(drafts), recent: avg(drafts.slice(0, 3)), good: drafts.filter((d) => d.edge > 0).length, hit: mine.filter((r) => r.edge > 0).length / (mine.length || 1) };
+    })
+    .filter((x) => x.drafts.length)
+    .sort((a, b) => b.edge - a.edge);
+  return { rows, list };
+}
+const edgeCol = (label, get, title) => ({ label, title, num: true, get: (x) => (get(x) == null ? "·" : signed0(get(x))), sort: (x) => get(x) ?? -1e9, cls: (x) => (get(x) == null ? "zero" : tone(get(x), 0.5)) });
+
+function draftingView(L, link) {
+  if (L.dynasty) return rookieView(L, link);
+  const { rows, list } = draftSkill(L);
+  if (!list.length) return [h("p", { class: "note" }, "No scored drafts yet.")];
+  const who = () => ({ label: "Manager", get: (x) => link("managers", `${x.m.slug}/draft`, x.m.name), sort: (x) => x.m.name });
+  const drafts = list.flatMap((x) => x.drafts).sort((a, b) => b.edge - a.edge);
+  const years = [...new Set(rows.map((r) => r.year))];
+  const draftTable = (l) => table([{ label: "Manager", get: (d) => d.owner }, { label: "Year", num: true, get: (d) => d.year }, edgeCol("Edge", (d) => d.edge)], l);
+  return [
+    section(
+      "Who drafts best",
+      `Edge is season points a draft above what those positions usually return at those picks, ${Math.min(...years)} on. Hit is the share of picks that beat it. Good is drafts that came out ahead. Kickers and defenses don't count.`,
+      table(
+        [
+          who(),
+          edgeCol("Edge", (x) => x.edge, "Average edge per draft"),
+          { label: "Hit", num: true, get: (x) => `${num(x.hit * 100, 0)}%`, sort: (x) => x.hit },
+          { label: "Good", num: true, get: (x) => `${x.good}/${x.drafts.length}`, sort: (x) => x.good / x.drafts.length },
+          edgeCol("Last 3", (x) => x.recent, "Average edge over the last three drafts"),
+        ],
+        list,
+        { sort: "Edge" },
+      ),
+    ),
+    section("By round", "Points a pick against the league average. Early is rounds 1–4, middle 5–9, late 10 on.", table([who(), ...STAGES.map(([k]) => edgeCol(k, (x) => x.by[k]))], list, { sort: "Early" })),
+    section("By position", "Points a pick against the league average at each position.", table([who(), ...["QB", "RB", "WR", "TE"].map((k) => edgeCol(k, (x) => x.by[k]))], list, { sort: "RB" })),
+    section("Best drafts", null, draftTable(drafts.slice(0, 5))),
+    section("Worst drafts", null, draftTable(drafts.slice(-5).reverse())),
+    section("Best picks ever", EDGE_NOTE, edgeTable(rows.slice(0, 10), true)),
+    section("Biggest busts ever", null, edgeTable(byEdge(rows, 1).slice(0, 10), true)),
+  ];
+}
+
+// Rookie picks: market value now against what the slot was worth on draft day.
+// Most rookies lose value, so each slot is marked down by as much as its whole
+// class has been; edge adds up to zero across a class.
+function rookieRows(L) {
+  const all = L.dynasty.rookies.map(([year, owner, name, pos, round, no, starts, pts, , paid, now]) => ({ year, owner, name, pos, round, no, starts, pts, paid, now }));
+  for (const year of new Set(all.map((r) => r.year))) {
+    const cls = all.filter((r) => r.year === year && r.paid != null);
+    const kept = cls.reduce((n, r) => n + r.now, 0) / (cls.reduce((n, r) => n + r.paid, 0) || 1);
+    for (const r of cls) [r.edge, r.kept] = [r.now - r.paid * kept, kept];
+  }
+  return all;
+}
+const slotOf = (r) => `${r.round}.${String(((r.no - 1) % 10) + 1).padStart(2, "0")}`;
+const ROOKIE_NOTE = "Paid is what the slot was worth on draft day and Now is the player's market value today, whoever has him. Edge is Now against what that slot should be worth, given how the whole class has held up.";
+const rookiePicks = (rows, who) =>
+  table(
+    [
+      { label: "Player", get: (r) => r.name },
+      who ? { label: "By", get: (r) => r.owner } : null,
+      { label: "Pick", num: true, get: slotOf, sort: (r) => -r.no },
+      { label: "Paid", num: true, get: (r) => num(r.paid ?? 0, 0), sort: (r) => r.paid },
+      { label: "Now", num: true, get: (r) => num(r.now ?? 0, 0), sort: (r) => r.now },
+      edgeCol("Edge", (r) => r.edge),
+      { label: "Pts", num: true, title: "Points as a starter for the team that drafted him", get: (r) => num(r.pts, 0), sort: (r) => r.pts },
+    ].filter(Boolean),
+    rows,
+    { sort: "Edge", limit: 10 },
+  );
+function rookieView(L, link) {
+  const rows = rookieRows(L).filter((r) => r.edge != null);
+  if (!rows.length) return [h("p", { class: "note" }, "No rookie drafts yet.")];
+  const years = [...new Set(rows.map((r) => r.year))];
+  const sum = (l, k) => l.reduce((n, r) => n + r[k], 0);
+  const list = L.managers
+    .map((m) => ({ m, mine: rows.filter((r) => r.owner === m.name) }))
+    .filter((x) => x.mine.length)
+    .map((x) => ({ ...x, paid: sum(x.mine, "paid"), now: sum(x.mine, "now"), edge: sum(x.mine, "edge") }));
+  const early = years.length === 1 ? `Based on one rookie draft so far (${years[0]}), so it's an early read. The startup draft isn't included. ` : "";
+  return [
+    section(
+      "Who drafts rookies best",
+      `${early}${ROOKIE_NOTE}`,
+      table(
+        [
+          { label: "Manager", get: (x) => link("managers", `${x.m.slug}/outlook`, x.m.name), sort: (x) => x.m.name },
+          { label: "Picks", num: true, get: (x) => x.mine.length },
+          { label: "Paid", num: true, get: (x) => num(x.paid, 0), sort: (x) => x.paid },
+          { label: "Now", num: true, get: (x) => num(x.now, 0), sort: (x) => x.now },
+          edgeCol("Edge", (x) => x.edge),
+        ],
+        list,
+        { sort: "Edge" },
+      ),
+    ),
+    section("Every rookie pick", "Tap a heading to sort. Pts is points as a starter for the team that drafted him.", rookiePicks(rows, true)),
+  ];
+}
+
 function splitOf(rows) {
   const total = rows.reduce((n, r) => n + r.bid, 0) || 1;
   return Object.fromEntries(POS.map((p) => [p, rows.filter((r) => r.pos === p).reduce((n, r) => n + r.bid, 0) / total]));
@@ -774,7 +888,27 @@ function managerDraft(L, m) {
   );
   const steals = section(isAuction ? "Best bargains" : "Best picks", EDGE_NOTE, edgeTable(byEdge(rows, -1).slice(0, 10)));
   const busts = section("Biggest busts", null, edgeTable(byEdge(rows, 1).slice(0, 10)));
-  if (!isAuction) return [section("Most drafted by position", null, favourites), steals, busts];
+  if (!isAuction) {
+    const { list } = draftSkill(L);
+    const at = list.findIndex((x) => x.m === m);
+    const me = list[at];
+    const top = me && Object.entries(me.by).filter(([k, v]) => v != null && STAGES.some((q) => q[0] === k)).sort((a, b) => b[1] - a[1])[0];
+    const sorted = me && [...me.drafts].sort((a, b) => b.edge - a.edge);
+    return [
+      me
+        ? cells(
+            cell("Draft edge", signed0(me.edge), `points a draft · ${ordinal(at + 1)} of ${list.length}`, me.edge >= 0 ? "up" : "down"),
+            cell("Hit rate", `${num(me.hit * 100, 0)}%`, "picks that beat expectations"),
+            cell("Best draft", signed0(sorted[0].edge), String(sorted[0].year)),
+            cell("Worst draft", signed0(sorted.at(-1).edge), String(sorted.at(-1).year)),
+            top ? cell("Best rounds", top[0], `${signed0(top[1])} a pick vs league`) : null,
+          )
+        : null,
+      section("Most drafted by position", null, favourites),
+      steals,
+      busts,
+    ];
+  }
 
   const years = [...new Set(rows.map((r) => r.year))];
   const yearly = years.map((y) => {
@@ -835,7 +969,7 @@ function managerOutlook(L, m) {
   const firsts = (x) => x.picks.filter((p) => p[1] === 1).length;
   const years = [...new Set(d.picks.map((p) => p[0]))];
   const rounds = Math.max(...all.flatMap((x) => x.picks.map((p) => p[1])));
-  const rookies = L.dynasty.rookies.filter((r) => r[1] === m.name);
+  const rookies = rookieRows(L).filter((r) => r.owner === m.name);
   return [
     cells(
       cell("Starter age", num(d.starterAge, 1), `${rank((x) => x.starterAge, "min")}`),
@@ -886,23 +1020,10 @@ function managerOutlook(L, m) {
         )
       : null,
     section("Age by position", null, cells(["QB", "RB", "WR", "TE"].map((p) => (d.byPos[p] ? cell(p, num(d.byPos[p], 1), `${rank((x) => x.byPos[p] ?? 99, "min")}`) : null)))),
-    rookies.length ? section("Rookie draft hits", "Points as a starter for the team that made the pick.", rookieTable(rookies)) : null,
+    rookies.length ? section("Rookie draft picks", ROOKIE_NOTE, rookiePicks(rookies)) : null,
     section("Longest held", null, records(d.longest.map((p) => record(p[1], { value: p[2], holders: [p] }, (v) => plural(v, "week"), (x) => x[0])))),
   ];
 }
-const rookieTable = (list, who) =>
-  table(
-    [
-      { label: "Player", get: (r) => r[2] },
-      who ? { label: "By", get: (r) => r[1] } : null,
-      { label: "Pos", get: (r) => r[3] },
-      { label: "Pick", num: true, get: (r) => `${r[4]}.${String(((r[5] - 1) % 10) + 1).padStart(2, "0")}`, sort: (r) => r[5] },
-      { label: "Starts", num: true, get: (r) => r[6] },
-      { label: "Pts", num: true, get: (r) => num(r[7], 1), sort: (r) => r[7] },
-    ].filter(Boolean),
-    list,
-    { sort: "Pts", limit: 10 },
-  );
 
 function managerTrades(L, m) {
   const mine = allTrades(L).filter((t) => t.sides.some((q) => q.owner === m.name));
@@ -1327,7 +1448,7 @@ function recordsView(L, tab, link) {
 
 // ---------- Insights ----------
 
-const insightTabs = (L) => [["luck", "What if"], ["rivalries", "Rivalries"], ["skill", "Coaching"], L.dynasty ? ["window", "Windows"] : null, L.seasons.some((x) => x.auction) ? ["auction", "Auction"] : null, ["market", "Trade web"]].filter(Boolean);
+const insightTabs = (L) => [["luck", "What if"], ["rivalries", "Rivalries"], ["skill", "Coaching"], L.seasons.some((x) => x.auction) ? null : ["drafting", "Drafting"], L.dynasty ? ["window", "Windows"] : null, L.seasons.some((x) => x.auction) ? ["auction", "Auction"] : null, ["market", "Trade web"]].filter(Boolean);
 
 // Each manager's record had they played another manager's schedule.
 function scheduleSwap(x) {
@@ -1436,6 +1557,7 @@ function insightsView(L, tab, link) {
         ),
       ),
     ];
+  if (tab === "drafting") return draftingView(L, link);
   if (tab === "window") return windowView(L, link);
   if (tab === "auction") {
     const rows = draftRows(L).filter((r) => r.auction);
@@ -1548,7 +1670,6 @@ function windowView(L, link) {
         { sort: "Avg" },
       ),
     ),
-    D.rookies.length ? section("Rookie draft report", "Points as a starter for the team that made the pick.", rookieTable(D.rookies, true)) : null,
   ];
 }
 

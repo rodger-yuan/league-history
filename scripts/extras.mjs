@@ -218,9 +218,11 @@ async function fetchSleeperExtra(leagueId, year) {
   ]);
   const picks = [];
   let startup = false;
+  let draftAt = null;
   for (const d of drafts) {
     const [full, made] = await Promise.all([get(`/draft/${d.draft_id}`), get(`/draft/${d.draft_id}/picks`)]);
     startup ||= d.settings?.rounds > 10;
+    draftAt = d.last_picked || d.start_time || draftAt;
     for (const p of made) picks.push([p.pick_no, p.round, p.roster_id, p.player_id, 0, full.slot_to_roster_id?.[p.draft_slot] ?? null]);
   }
   const done = rounds.flat().filter((t) => t?.status === "complete");
@@ -240,7 +242,7 @@ async function fetchSleeperExtra(leagueId, year) {
     .flatMap((t) => Object.entries(t.adds || {}).map(([pid, to]) => [t.leg, to, pid, t.settings?.waiver_bid || 0]));
   // Every time a player left a roster without being traded.
   const drops = done.flatMap((t) => Object.entries(t.drops || {}).filter(([pid]) => t.type !== "trade" || !t.adds?.[pid]).map(([pid, from]) => [t.status_updated, from, pid])).sort((a, b) => a[0] - b[0]);
-  return { year, startup, picks, trades, adds, drops, tradedPicks: future.map((p) => [Number(p.season), p.round, p.roster_id, p.owner_id]) };
+  return { year, startup, draftAt, picks, trades, adds, drops, tradedPicks: future.map((p) => [Number(p.season), p.round, p.roster_id, p.owner_id]) };
 }
 
 // Brings data/archive/<league>/extra up to date and returns it by year.
@@ -643,11 +645,11 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
   for (const n of against.values()) if (!nemesis[n.foe] || nemesis[n.foe][2] < n.pts) nemesis[n.foe] = [n.name, n.pos, round2(n.pts), n.games];
 
   const result = { bySeason, nemesis };
-  if (sleeper) result.dynasty = deriveDynasty(seasons, info, skip, worth, sleeperPlayers);
+  if (sleeper) result.dynasty = deriveDynasty(seasons, info, skip, worth, sleeperPlayers, market);
   return result;
 }
 
-function deriveDynasty(seasons, info, skip, worth, db) {
+function deriveDynasty(seasons, info, skip, worth, db, market) {
   const now = seasons.at(-1);
   const { owner, x, e } = now;
   const age = (pid) => {
@@ -727,7 +729,11 @@ function deriveDynasty(seasons, info, skip, worth, db) {
           starts++;
         }
       }
-      rookies.push([s.year, s.owner.get(id), p.name, p.pos, rd, no, starts, round2(points), round2(v.value)]);
+      // What the slot was worth on draft day, and what the player is worth now,
+      // whoever has him: a good pick stays a good pick after he is traded.
+      const paid = market && s.x.draftAt ? market.pick(s.x.draftAt, s.year, rd, no) : null;
+      const value = paid == null ? null : market.player(Date.now(), pid);
+      rookies.push([s.year, s.owner.get(id), p.name, p.pos, rd, no, starts, round2(points), round2(v.value), paid, value]);
     }
   });
   return { year: now.year, teams, rookies };
