@@ -60,3 +60,7 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 ## League-specific pages
 
 `boston/` shows only Big Tone's (no switcher) and `san-diego/` shows only the two Beat Boys leagues. Each is a copy of `index.html` with `data-only="<league keys>"` on `<html>` and `../` asset paths, so a change to `index.html` needs repeating in both. All league data is still in the one public `data/leagues.json`; the pages only choose what to show.
+
+## Advanced analytics
+
+`analytics/` (plus `boston/analytics/` and `san-diego/analytics/`) is a denser page with Managers, Seasons and Records sections. The build writes `data/analytics.json` (every team and regular-season game) and `assets/analytics.js` works out all the numbers in the browser. `analyticsAveragesFrom` in the config limits a league's average score and average against to an era. The password screen lives in `assets/gate.js` and is shared with the Trophy Room.

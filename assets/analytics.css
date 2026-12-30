@@ -1,0 +1,283 @@
+/* Advanced analytics: denser than the Trophy Room, same palette. */
+.analytics main {
+  width: min(1180px, 100%);
+}
+.analytics .masthead h1 {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+}
+.back {
+  color: inherit;
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--text);
+}
+.to-analytics {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: rgba(246, 196, 83, 0.1);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+}
+.to-analytics:hover {
+  background: rgba(246, 196, 83, 0.2);
+  transform: translateY(-1px);
+}
+.is-locked .to-analytics {
+  display: none;
+}
+
+/* Pickers */
+.pills {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+.pills.wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.pills::-webkit-scrollbar {
+  display: none;
+}
+.pills a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pills a:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+}
+.pills a.dim {
+  opacity: 0.6;
+  font-weight: 500;
+}
+.pills a[aria-current="page"] {
+  background: linear-gradient(120deg, #fff, color-mix(in srgb, var(--accent) 55%, #fff));
+  border-color: transparent;
+  color: #0a0b10;
+  opacity: 1;
+}
+.pills.leagues a,
+.pills.sections a {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+}
+.pills.sections {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.one-league {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+/* Sheet */
+.sheet {
+  margin-top: 14px;
+}
+.lede {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), rgba(20, 21, 30, 0.7));
+}
+.lede h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lede p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.lede .hardware {
+  color: var(--gold);
+  font-weight: 600;
+}
+.tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.block {
+  margin-top: 22px;
+}
+.block h3 {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.note {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.tile {
+  padding: 11px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(20, 21, 30, 0.72);
+  min-width: 0;
+}
+.tile dt {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+.tile dd {
+  margin: 5px 0 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.tile dd a,
+.sheet td a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  text-underline-offset: 3px;
+}
+.tile p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.tile p.who {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+.tile p.fine {
+  font-style: italic;
+  font-size: 0.7rem;
+}
+.tile.up dd {
+  color: #6fe3a1;
+}
+.tile.down dd {
+  color: #ff9aa5;
+}
+.tile.gold dd {
+  color: var(--gold);
+}
+
+/* Tables */
+.table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(20, 21, 30, 0.72);
+}
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+.sheet th,
+.sheet td {
+  padding: 7px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.sheet th {
+  color: var(--muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.03);
+}
+.sheet .n {
+  text-align: right;
+}
+.sheet .dim {
+  color: var(--muted);
+}
+.sheet tbody tr:last-child td {
+  border-bottom: 0;
+}
+.sheet tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.04);
+}
+.sheet tr.in td:nth-child(2) {
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+@media (max-width: 600px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tile dd {
+    font-size: 1.12rem;
+  }
+  .sheet th,
+  .sheet td {
+    padding: 7px 9px;
+  }
+  .pills.leagues,
+  .pills.sections {
+    flex-wrap: wrap;
+  }
+}

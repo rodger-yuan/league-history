@@ -486,6 +486,43 @@ function sleeperTeamDetail(raw, id, { teams, weeks, players, drop, playoffStart 
   };
 }
 
+const analytics = [];
+function analyticsSeason(e, cfg) {
+  const s = e.season;
+  const raw = e.raw;
+  const owner = (id) => s.teams.find((t) => t.id === id)?.owner ?? null;
+  const pct = (t) => (t.wins + t.ties / 2) / Math.max(1, t.wins + t.losses + t.ties);
+  const ranked = [...s.teams].sort((a, b) => pct(b) - pct(a) || b.points - a.points);
+  const espnSeed = new Map((raw.teams || []).map((t) => [t.id, t.playoffSeed]));
+  const playoffTeams =
+    cfg.platform === "sleeper" ? raw.league?.settings?.playoff_teams : raw.settings?.scheduleSettings?.playoffTeamCount;
+  const games = [];
+  for (const w of s.weeks) if (w.id < w.oppId) games.push([w.week, w.id, w.oppId, round2(w.points), round2(w.oppPoints)]);
+  return {
+    year: s.year,
+    complete: s.complete,
+    regularDone: s.regularSeasonComplete,
+    champion: owner(s.champion),
+    runnerUp: owner(s.runnerUp),
+    sacko: owner(s.sacko),
+    teams: ranked.map((t, i) => {
+      const seed = (cfg.platform === "espn" && espnSeed.get(t.id)) || i + 1;
+      return {
+        id: t.id,
+        owner: t.owner || t.team,
+        w: t.wins,
+        l: t.losses,
+        t: t.ties,
+        pf: round2(t.points),
+        seed,
+        playoff: Boolean(s.regularSeasonComplete && playoffTeams && seed <= playoffTeams),
+        trades: t.trades ?? null,
+      };
+    }),
+    games,
+  };
+}
+
 // Walks the league back through previous_league_id. Finished seasons already in
 // the archive are read from disk instead of the API.
 async function collectSleeper(cfg, archive) {
@@ -853,9 +890,19 @@ for (const cfg of config.leagues) {
   if (counted.length) {
     const updatedAt = [...entries.values()].map((e) => e.fetchedAt).sort().at(-1);
     out.push({ ...base, name, ...summarize(counted.map((e) => e.season), cfg), notes: meta.notes || "Regular-season games only.", status: "ok", updatedAt });
+    analytics.push({ key: cfg.key, name, averagesFrom: cfg.analyticsAveragesFrom ?? null, lowFrom: cfg.lowScoringFrom ?? null, seasons: counted.map((e) => analyticsSeason(e, cfg)).sort((a, b) => b.year - a.year) });
   } else {
     out.push({ ...base, name, status: "pending", message: problem?.message || "No seasons found." });
   }
+}
+
+// The analytics page works everything out in the browser from this compact
+// file: each season's teams and every regular-season game.
+const ANALYTICS_OUT = resolve(root, "data/analytics.json");
+const analyticsBody = JSON.stringify({ leagues: analytics });
+if ((await readFile(ANALYTICS_OUT, "utf8").catch(() => "")) !== analyticsBody) {
+  await writeFile(ANALYTICS_OUT, analyticsBody);
+  console.log(`Wrote ${ANALYTICS_OUT}`);
 }
 
 const body = JSON.stringify({ leagues: out }, null, 1);
