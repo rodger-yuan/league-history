@@ -238,6 +238,10 @@ function table(cols, list, { sort, desc = true, limit } = {}) {
     );
   }
   draw();
+  body.addEventListener("click", (e) => {
+    if (e.target.closest("a, button") || String(getSelection())) return;
+    e.target.closest("tr")?.querySelector("td:first-child > a.mgr")?.click();
+  });
   return [
     h("div", { class: "table-wrap", tabindex: "0", role: "region", "aria-label": "Table" }, h("table", {}, h("thead", {}, h("tr", {}, heads)), body)),
     more,
@@ -430,7 +434,7 @@ function managersBoard(L, link) {
     { label: "Trades", num: true, get: (m) => m.trades ?? "·", sort: (m) => m.trades ?? 0 },
   ];
   return [
-    section("Career board", `Tap a heading to sort, or a name for the full profile.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""}`, table(cols, list, { sort: "Pct" })),
+    section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""}`, table(cols, list, { sort: "Pct" })),
     former.length ? section("Former managers", null, table(cols, former, { sort: "Pct" })) : null,
   ];
 }
@@ -1465,7 +1469,7 @@ function render() {
   const [a, b] = ACCENTS[L.accent % ACCENTS.length];
   document.documentElement.style.setProperty("--accent", a);
   document.documentElement.style.setProperty("--accent-2", b);
-  const link = (x, id, text) => h("a", { href: href(L, x, id) }, text);
+  const link = (x, id, text) => h("a", { href: href(L, x, id), class: x === "managers" ? "mgr" : null }, text);
   let body;
   let title;
   if (sec === "managers") {

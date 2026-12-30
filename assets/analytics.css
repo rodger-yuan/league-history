@@ -368,6 +368,53 @@
   text-underline-offset: 3px;
 }
 
+/* Manager names are buttons: tinted pill with an arrow. */
+.sheet a.mgr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.sheet a.mgr::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid color-mix(in srgb, var(--accent) 60%, #fff);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.sheet .gold a.mgr {
+  color: var(--gold);
+}
+.sheet .down a.mgr {
+  color: var(--bad);
+}
+.sheet td:first-child:has(> a.mgr) {
+  padding-block: 5px;
+}
+.sheet tbody tr:has(> td:first-child > a.mgr) {
+  cursor: pointer;
+}
+.sheet a.mgr:active,
+.sheet tr:active a.mgr {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+@media (hover: hover) {
+  .sheet a.mgr:hover,
+  .sheet tr:hover a.mgr {
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .sheet tbody tr:has(> td:first-child > a.mgr):hover > td {
+    background: #1c1d27;
+  }
+}
+
 /* Record lists */
 .rec-list {
   margin: 0;
