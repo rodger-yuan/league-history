@@ -1155,7 +1155,8 @@ function recordsView(L, tab, link) {
   if (tab === "players") {
     const rows = playerRows(L);
     const career = careerPlayers(rows, (r) => `${r.name}|${r.pos}`);
-    const loyal = careerPlayers(rows, (r) => `${r.name}|${r.pos}|${r.owner}`);
+    const noDst = (c) => c.pos !== "D/ST";
+    const loyal = careerPlayers(rows, (r) => `${r.name}|${r.pos}|${r.owner}`).filter(noDst);
     return [
       section("Career points", `${since(L)} on.`, byPosition(career, (c) => c.pts, (c) => `${num(c.pts, 0)} in ${plural(c.starts, "start")}`)),
       section(
@@ -1163,7 +1164,7 @@ function recordsView(L, tab, link) {
         null,
         records(
           record("Most starts for one manager", best(loyal, (c) => c.starts), String, (c) => c.name, (c) => [...c.owners].join(", ")),
-          record("Started by the most managers", best(career, (c) => c.owners.size), String, (c) => c.name),
+          record("Started by the most managers", best(career.filter(noDst), (c) => c.owners.size), String, (c) => c.name),
         ),
       ),
       ...playerRecords(rows, true),
