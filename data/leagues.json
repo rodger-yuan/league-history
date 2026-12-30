@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-30T01:53:34.880Z",
+ "generatedAt": "2026-12-30T01:54:28.895Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -2540,7 +2540,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-30T01:53:24.093Z"
+   "updatedAt": "2026-12-30T01:54:18.010Z"
   },
   {
    "key": "espn-806354",
@@ -4609,7 +4609,7 @@
    },
    "notes": "Regular-season games only.",
    "status": "ok",
-   "updatedAt": "2026-12-30T01:53:29.374Z"
+   "updatedAt": "2026-12-30T01:54:23.307Z"
   }
  ]
 }
