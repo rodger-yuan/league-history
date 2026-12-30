@@ -395,7 +395,7 @@ function tradeCard(t, focus) {
   );
 }
 const signed1 = (n) => `${n > 0.05 ? "+" : n < -0.05 ? "−" : ""}${num(Math.abs(n), 1)}`;
-const TRADE_NOTE = "Trade value is points above replacement in the weeks the new team started the player. Tap a trade for both sides.";
+const TRADE_NOTE = "Trade value is points above replacement in the weeks the new team started the player. Kickers and defenses count as zero. Tap a trade for both sides.";
 function tradeList(list, focus) {
   if (!list.length) return h("p", { class: "note" }, "None on record.");
   const box = h("div", { class: "trades" }, list.slice(0, 5).map((t) => tradeCard(t, focus)));

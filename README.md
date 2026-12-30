@@ -67,6 +67,6 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 
 `scripts/extras.mjs` archives drafts, trades, waiver adds and weekly lineups to `data/archive/<league>/extra/<year>.json` and turns them into the player, draft, trade and dynasty numbers.
 
-- **Trade value**: points above replacement in the weeks the new team started the player. Replacement is that week's average for benched players at the position who scored; positions few teams bench (kickers, defenses) use the weakest third of starters. Dynasty counts across seasons, and a used pick counts as the player drafted.
+- **Trade value**: points above replacement in the weeks the new team started the player. Replacement is that week's average for benched players at the position who scored; positions few teams bench use the weakest third of starters. Kickers and defenses count as zero, and are left out of waiver pickups. Dynasty counts across seasons, and a used pick counts as the player drafted.
 - **Rebuilt trades**: ESPN often doesn't list who moved in older trades. Those are rebuilt from lineup changes around the trade, and left out when that is unclear. ESPN has no trade detail before 2018.
 - **ESPN's activity feed** needs a sign-in. Without one the daily refresh keeps the saved copy and rebuilds any newer trades.

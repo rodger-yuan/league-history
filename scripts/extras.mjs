@@ -298,6 +298,8 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
     return { name: v?.[0] || "Unknown player", pos: ESPN_POS[v?.[1]] || "?" };
   };
   const skip = (pos) => sleeper && cfg.excludeKickerAndDefense && (pos === "K" || pos === "D/ST");
+  // Kickers and defenses never earn trade or pickup value, in any league.
+  const noValue = (pos) => pos === "K" || pos === "D/ST";
   const list = [...entries].sort((a, b) => a.year - b.year);
 
   // Every rostered player, every week, in one time-ordered list.
@@ -433,7 +435,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
         t.adds++;
         t.spent += bid;
         const v = worth(si, Math.max(1, w), id, pid);
-        if (v.starts && p.pos !== "K" && p.pos !== "D/ST") pickups.push([owner.get(id), p.name, p.pos, w, v.starts, round2(v.value)]);
+        if (v.starts && !noValue(p.pos)) pickups.push([owner.get(id), p.name, p.pos, w, v.starts, round2(v.value)]);
       }
       const once = new Map();
       for (const p of pickups) {
@@ -452,7 +454,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
         for (const id of t.teams || []) side(id);
         for (const [from, to, pid] of t.items) {
           const p = info(pid);
-          const v = skip(p.pos) ? { value: 0, starts: 0 } : tradeWorth(si, t, to, pid);
+          const v = noValue(p.pos) ? { value: 0, starts: 0 } : tradeWorth(si, t, to, pid);
           side(to).got.push([p.name, p.pos, round2(v.value), v.starts, ...(v.flipped ? [1] : [])]);
           side(to).v += v.value;
           if (from != null) side(from).gave += v.value;
@@ -467,7 +469,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
             continue;
           }
           const p = info(made[3]);
-          const v = skip(p.pos) ? { value: 0, starts: 0 } : worth(di, 1, made[2], made[3]);
+          const v = noValue(p.pos) ? { value: 0, starts: 0 } : worth(di, 1, made[2], made[3]);
           side(to).got.push([`${label}: ${p.name}`, "Pick", round2(v.value), v.starts, ...(made[2] === to ? [] : [1])]);
           side(to).v += v.value;
           side(from).gave += v.value;
