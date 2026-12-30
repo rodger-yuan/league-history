@@ -1106,7 +1106,7 @@ function recordsView(L, tab, link) {
       teams.some((t) => t.lineup?.opt)
         ? section(
             "Lineup setting",
-            `From ${since(L)}.`,
+            `From ${since(L)}. Waiver adds leave out kickers and defenses.`,
             records(
               record("Best lineup season", best(teams, (t) => (t.lineup?.opt ? t.lineup.act / t.lineup.opt : NaN)), (v) => `${num(v * 100, 1)}%`, who, yr),
               record("Worst lineup season", best(teams, (t) => (t.lineup?.opt ? t.lineup.act / t.lineup.opt : NaN), "min"), (v) => `${num(v * 100, 1)}%`, who, yr),
@@ -1305,7 +1305,7 @@ function insightsView(L, tab, link) {
     return [
       section(
         "Who sets the best lineup",
-        `Actual points as a share of the best lineup available, ${since(L)} on. Thrown away means losses the right lineup would have won.`,
+        `Actual points as a share of the best lineup available, ${since(L)} on. Thrown away means losses the right lineup would have won. Adds leave out kickers and defenses.`,
         table(
           [
             { label: "Manager", get: (m) => link("managers", m.slug, m.name), sort: (m) => m.name },
