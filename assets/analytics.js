@@ -457,6 +457,25 @@ function tradeCard(t, focus, byPoints) {
     ),
   );
 }
+// Trades ESPN confirms but lists no players for: on the record, never valued.
+const unvalued = (list) => list.filter((t) => t.how === "unknown").sort((a, b) => b.at - a.at);
+const unvaluedSection = (list) =>
+  list.length
+    ? section(
+        "On record, players unknown",
+        "These trades happened, but ESPN doesn't say who moved, so they have no value in any record or total. Likely partners are guesses from that week's rosters.",
+        table(
+          [
+            { label: "Date", get: (t) => dayOf(t.at), sort: (t) => t.at },
+            { label: "Accepted by", get: (t) => t.sides[0]?.owner ?? "?" },
+            { label: "Likely partner", get: (t) => t.sides[1]?.owner ?? "Unknown" },
+            { label: "Value", num: true, get: () => "—", sort: () => 0 },
+          ],
+          list,
+          { sort: "Date", limit: 5 },
+        ),
+      )
+    : null;
 const signed1 = (n) => `${n > 0.05 ? "+" : n < -0.05 ? "−" : ""}${num(Math.abs(n), 1)}`;
 const TRADE_NOTE = "Trade value is points above replacement in the weeks the new team started the player. Kickers and defenses count as zero. Tap a trade for both sides.";
 const MARKET_NOTE = "Ranked by dynasty market value today, players and picks included. Tap a trade for value then, value now and points since.";
@@ -890,7 +909,6 @@ function managerTrades(L, m) {
   const side = (t) => t.sides.find((q) => q.owner === m.name);
   const net = (t) => lead(t, side(t));
   const fair = judged(mine).sort((a, b) => net(b) - net(a));
-  const lost = mine.filter((t) => t.how === "unknown").length;
   const open = mine.filter(pending);
   const partners = new Map();
   for (const t of mine) for (const q of t.sides) if (q.owner !== m.name && q.owner !== "?") partners.set(q.owner, (partners.get(q.owner) || 0) + 1);
@@ -928,7 +946,8 @@ function managerTrades(L, m) {
     section("Best trades", TRADE_NOTE, tradeList(good, m.name)),
     section("Worst trades", null, tradeList(bad, m.name)),
     open.length ? section("Still open", "Not judged until the picks are used.", tradeList(open, m.name)) : null,
-    h("p", { class: "note" }, `Trade details start in ${since(L)}.${lost ? ` ${plural(lost, "trade")} left out because ESPN doesn't say who moved.` : ""}`),
+    unvaluedSection(unvalued(mine)),
+    h("p", { class: "note" }, `Trade details start in ${since(L)}.`),
   ];
 }
 
@@ -1090,14 +1109,13 @@ function seasonTrades(L, x) {
   const list = x.trades.map((t) => ({ ...t, season: x }));
   const fair = judged(list).sort((a, b) => b.swing - a.swing);
   const rest = list.filter((t) => t.how !== "unknown" && !fair.includes(t));
-  const lost = list.filter((t) => t.how === "unknown").length;
   return [
     section("Most consequential trades", noteFor(L), tradeList(fair.slice(0, 5))),
     L.dynasty ? section("Best win-now trades", NOW_NOTE, tradeList(winNow(fair, (t) => t.points).slice(0, 5), null, true)) : null,
     fair.length > 5 ? section("The rest", null, tradeList(fair.slice(5))) : null,
     rest.length ? section("Not judged", null, tradeList(rest)) : null,
     L.dynasty ? h("p", { class: "note" }, MARKET_KEY) : null,
-    lost ? h("p", { class: "note" }, `${plural(lost, "more trade")} left out because ESPN doesn't say who moved.`) : null,
+    unvaluedSection(unvalued(list)),
   ];
 }
 
@@ -1302,6 +1320,7 @@ function recordsView(L, tab, link) {
         { sort: L.dynasty ? "Value" : "Net" },
       ),
     ),
+    unvaluedSection(unvalued(allTrades(L))),
     L.dynasty ? h("p", { class: "note" }, `${MARKET_KEY} Values come from DynastyProcess and update weekly.`) : null,
   ];
 }

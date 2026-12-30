@@ -114,7 +114,11 @@ export function espnTrades(txs, picks, weeks, adds) {
   for (const b of blank) {
     const g = got.get(b);
     if (g) trades.push({ week: b.week, at: b.at, how: "rebuilt", items: g.items, teams: g.teams });
-    else trades.push({ week: b.week, at: b.at, how: "unknown", items: [], teams: near(b, all.filter((x) => !swaps.includes(x)))[0]?.teams ?? [b.team] });
+    else {
+      // Who accepted is certain; the partner is a guess from a one-way move.
+      const partner = near(b, all.filter((x) => !swaps.includes(x)))[0]?.teams.find((id) => id !== b.team);
+      trades.push({ week: b.week, at: b.at, how: "unknown", items: [], teams: partner ? [b.team, partner] : [b.team] });
+    }
   }
   return trades.sort((a, b) => a.at - b.at);
 }
