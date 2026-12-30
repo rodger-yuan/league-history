@@ -1160,6 +1160,22 @@ function recordsView(L, tab, link) {
     return [
       section("Career points", `${since(L)} on.`, byPosition(career, (c) => c.pts, (c) => `${num(c.pts, 0)} in ${plural(c.starts, "start")}`)),
       section(
+        "All-time best waiver adds",
+        "Points above replacement while started. No kickers or defenses.",
+        table(
+          [
+            { label: "Player", get: (r) => r.p[1] },
+            { label: "Value", num: true, get: (r) => signed1(r.p[5]), sort: (r) => r.p[5] },
+            { label: "Pos", get: (r) => r.p[2] },
+            { label: "By", get: (r) => r.p[0] },
+            { label: "Added", num: true, get: (r) => `${r.y} W${r.p[3]}`, sort: (r) => r.y * 100 + r.p[3] },
+            { label: "Starts", num: true, get: (r) => r.p[4] },
+          ],
+          L.seasons.flatMap((x) => x.pickups.map((p) => ({ p, y: x.year }))).sort((a, b) => b.p[5] - a.p[5]).slice(0, 25),
+          { sort: "Value", limit: 10 },
+        ),
+      ),
+      section(
         "Loyalty",
         null,
         records(
@@ -1302,20 +1318,6 @@ function insightsView(L, tab, link) {
           ],
           active.filter((m) => m.opt),
           { sort: "Lineup" },
-        ),
-      ),
-      section(
-        "Best waiver pickups ever",
-        "Points above replacement while started. No kickers or defenses.",
-        table(
-          [
-            { label: "Player", get: (r) => r.p[1] },
-            { label: "By", get: (r) => r.p[0] },
-            { label: "Added", num: true, get: (r) => `${r.y} W${r.p[3]}`, sort: (r) => r.y * 100 + r.p[3] },
-            { label: "Value", num: true, get: (r) => signed1(r.p[5]), sort: (r) => r.p[5] },
-          ],
-          L.seasons.flatMap((x) => x.pickups.map((p) => ({ p, y: x.year }))).sort((a, b) => b.p[5] - a.p[5]).slice(0, 15),
-          { sort: "Value", limit: 8 },
         ),
       ),
     ];
