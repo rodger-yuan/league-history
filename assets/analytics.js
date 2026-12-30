@@ -356,11 +356,74 @@ function matrix(names, get, caption, onPick) {
 // ---------- Trades ----------
 
 const allTrades = (L) => L.seasons.flatMap((x) => x.trades.map((t) => ({ ...t, season: x })));
-const pending = (t) => t.sides.some((q) => q.got.some((g) => g[1] === "Pick" && g[2] == null));
+const pending = (t) => !t.market && t.sides.some((q) => q.got.some((g) => g[1] === "Pick" && g[2] == null));
 // Trades that can be judged: players known, and every pick already made.
 const judged = (list) => list.filter((t) => t.how !== "unknown" && t.sides.length > 1 && t.sides.every((q) => q.got.length) && !pending(t));
 
-function tradeCard(t, focus) {
+// Dynasty trades are measured by market value; the rest by points.
+const lead = (t, q) => (t.market ? q.netNow : q.net);
+const signed0 = (n) => `${n >= 0.5 ? "+" : n <= -0.5 ? "−" : ""}${num(Math.abs(n), 0)}`;
+const tone = (n, by = 0.05) => (Math.abs(n) < by ? "zero" : n > 0 ? "pos-v" : "neg-v");
+const dayOf = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+function verdictText(t) {
+  const [kind, a, b] = t.verdict || [];
+  const gap = num(t.swing, 0);
+  const pts = (name) => signed0(t.sides.find((q) => q.owner === name).net);
+  return {
+    "Win-win": () => "Both sides now hold more than they gave up.",
+    "Points vs. value": () => `${a} got the points (${pts(a)}). ${b} holds more value (+${gap}).`,
+    Fleeced: () => `${a} is ahead by ${gap} in value, at least double what the other side holds.`,
+    "Clear win": () => `${a} is ahead by ${gap} in value.`,
+    "Slight edge": () => `${a} is a little ahead, by ${gap} in value.`,
+    "Points edge": () => `Value is about level, and ${a} got more points (${pts(a)}).`,
+    Even: () => "Neither side is clearly ahead.",
+    Small: () => "A minor deal so far.",
+  }[kind]?.();
+}
+
+function marketCard(t, focus, byPoints) {
+  const by = byPoints ? (q) => q.net : (q) => q.netNow;
+  const sides = [...t.sides].sort((a, b) => (focus ? (b.owner === focus) - (a.owner === focus) : 0) || by(b) - by(a));
+  const n = by(sides[0]);
+  const champ = t.season?.complete && t.sides.find((q) => isChamp(t.season, q.owner));
+  const row = (g) =>
+    h(
+      "tr",
+      {},
+      h("td", {}, h("span", { class: "pos" }, g[1]), g[0], g[6] ? h("i", {}, ` (${g[6]})`) : null),
+      h("td", { class: "n" }, num(g[4], 0)),
+      h("td", { class: "n" }, num(g[5], 0)),
+      h("td", { class: "n" }, g[3] ? signed0(g[2]) : "·"),
+    );
+  return h(
+    "details",
+    { class: "trade" },
+    h(
+      "summary",
+      {},
+      h("span", { class: "t-when" }, dayOf(t.at)),
+      h("span", { class: "t-sum" }, sides.map((q, i) => [i ? h("i", {}, " ⇄ ") : null, h("b", {}, q.owner), " got ", q.got.slice(0, 2).map((g) => g[0]).join(", ") || "nothing", q.got.length > 2 ? ` +${q.got.length - 2}` : ""])),
+      h("span", { class: `t-net ${tone(n, 0.5)}` }, `${signed0(n)}${byPoints ? " pts" : ""}`, h("small", {}, t.verdict?.[0])),
+    ),
+    h("p", { class: "t-verdict" }, verdictText(t), champ ? ` 🏆 ${champ.owner} won the title that season.` : null),
+    h(
+      "div",
+      { class: "t-sides t-market" },
+      sides.map((q) =>
+        h(
+          "table",
+          {},
+          h("thead", {}, h("tr", {}, h("th", { scope: "col" }, `${q.owner} got`), ["Then", "Now", "Pts"].map((x) => h("th", { scope: "col", class: "n" }, x)))),
+          h("tbody", {}, q.got.map(row), h("tr", { class: "total" }, h("td", {}, "Total"), h("td", { class: "n" }, num(q.then, 0)), h("td", { class: "n" }, num(q.now, 0)), h("td", { class: "n" }, signed0(q.v)))),
+        ),
+      ),
+    ),
+  );
+}
+
+function tradeCard(t, focus, byPoints) {
+  if (t.market) return marketCard(t, focus, byPoints);
   const [win] = t.sides;
   const sides = focus ? [...t.sides].sort((a, b) => (b.owner === focus) - (a.owner === focus)) : t.sides;
   const asset = (g) =>
@@ -396,13 +459,18 @@ function tradeCard(t, focus) {
 }
 const signed1 = (n) => `${n > 0.05 ? "+" : n < -0.05 ? "−" : ""}${num(Math.abs(n), 1)}`;
 const TRADE_NOTE = "Trade value is points above replacement in the weeks the new team started the player. Kickers and defenses count as zero. Tap a trade for both sides.";
-function tradeList(list, focus) {
+const MARKET_NOTE = "Ranked by dynasty market value today, players and picks included. Tap a trade for value then, value now and points since.";
+const MARKET_KEY = "Then and Now are market values, where a top player is about 10,000. Now stops on the day a team traded or dropped someone. Pts is points above replacement while started; kickers and defenses count as zero.";
+const NOW_NOTE = "Ranked by points above replacement since the trade.";
+const noteFor = (L) => (L.dynasty ? MARKET_NOTE : TRADE_NOTE);
+const winNow = (list, points) => list.filter((t) => t.market && points(t) >= 25).sort((a, b) => points(b) - points(a));
+function tradeList(list, focus, byPoints) {
   if (!list.length) return h("p", { class: "note" }, "None on record.");
-  const box = h("div", { class: "trades" }, list.slice(0, 5).map((t) => tradeCard(t, focus)));
-  if (list.length <= 6) box.append(...list.slice(5).map((t) => tradeCard(t, focus)));
+  const box = h("div", { class: "trades" }, list.slice(0, 5).map((t) => tradeCard(t, focus, byPoints)));
+  if (list.length <= 6) box.append(...list.slice(5).map((t) => tradeCard(t, focus, byPoints)));
   else {
     const more = h("button", { class: "more", type: "button" }, `Show all ${list.length}`);
-    more.addEventListener("click", () => more.replaceWith(...list.slice(5).map((t) => tradeCard(t, focus))));
+    more.addEventListener("click", () => more.replaceWith(...list.slice(5).map((t) => tradeCard(t, focus, byPoints))));
     box.append(more);
   }
   return box;
@@ -819,7 +887,8 @@ const rookieTable = (list, who) =>
 
 function managerTrades(L, m) {
   const mine = allTrades(L).filter((t) => t.sides.some((q) => q.owner === m.name));
-  const net = (t) => t.sides.find((q) => q.owner === m.name).net;
+  const side = (t) => t.sides.find((q) => q.owner === m.name);
+  const net = (t) => lead(t, side(t));
   const fair = judged(mine).sort((a, b) => net(b) - net(a));
   const lost = mine.filter((t) => t.how === "unknown").length;
   const open = mine.filter(pending);
@@ -830,11 +899,30 @@ function managerTrades(L, m) {
   const won = fair.filter((t) => net(t) > 0).length;
   const good = fair.filter((t) => net(t) > 0).slice(0, 5);
   const bad = fair.filter((t) => net(t) < 0).slice(-5).reverse();
+  const buddyCell = buddy ? cell("Favorite partner", buddy[0], plural(buddy[1], "trade")) : null;
+  if (L.dynasty) {
+    const sum = (k) => fair.reduce((n, t) => n + side(t)[k], 0);
+    const up = (n) => (n >= 0 ? "up" : "down");
+    const now = winNow(fair, (t) => side(t).net).slice(0, 5);
+    return [
+      cells(
+        cell("Value today", signed0(sum("netNow")), "gained or lost by trading", up(sum("netNow"))),
+        cell("On paper", signed0(sum("netThen")), "value on the day", up(sum("netThen"))),
+        cell("Points", signed0(sum("net")), "since the trades", up(sum("net"))),
+        fair.length ? cell("Ahead in", `${won} of ${fair.length}`, "by value today") : null,
+        buddyCell,
+      ),
+      section("Best trades", MARKET_NOTE, tradeList(good, m.name)),
+      section("Worst trades", null, tradeList(bad, m.name)),
+      now.length ? section("Best win-now trades", NOW_NOTE, tradeList(now, m.name, true)) : null,
+      h("p", { class: "note" }, MARKET_KEY),
+    ];
+  }
   return [
     cells(
       cell("Net value", signed1(total), `${plural(fair.length, "trade")} judged`, total >= 0 ? "up" : "down"),
       fair.length ? cell("Trades won", `${won} of ${fair.length}`, `${num((won / fair.length) * 100, 0)}%`) : null,
-      buddy ? cell("Favorite partner", buddy[0], plural(buddy[1], "trade")) : null,
+      buddyCell,
       open.length ? cell("Still open", open.length, "waiting on future picks") : null,
     ),
     section("Best trades", TRADE_NOTE, tradeList(good, m.name)),
@@ -1004,9 +1092,11 @@ function seasonTrades(L, x) {
   const rest = list.filter((t) => t.how !== "unknown" && !fair.includes(t));
   const lost = list.filter((t) => t.how === "unknown").length;
   return [
-    section("Most consequential trades", TRADE_NOTE, tradeList(fair.slice(0, 5))),
+    section("Most consequential trades", noteFor(L), tradeList(fair.slice(0, 5))),
+    L.dynasty ? section("Best win-now trades", NOW_NOTE, tradeList(winNow(fair, (t) => t.points).slice(0, 5), null, true)) : null,
     fair.length > 5 ? section("The rest", null, tradeList(fair.slice(5))) : null,
-    rest.length ? section(L.dynasty ? "Still open" : "Not judged", L.dynasty ? "Includes picks that haven't been used yet." : null, tradeList(rest)) : null,
+    rest.length ? section("Not judged", null, tradeList(rest)) : null,
+    L.dynasty ? h("p", { class: "note" }, MARKET_KEY) : null,
     lost ? h("p", { class: "note" }, `${plural(lost, "more trade")} left out because ESPN doesn't say who moved.`) : null,
   ];
 }
@@ -1189,24 +1279,30 @@ function recordsView(L, tab, link) {
   const trades = judged(allTrades(L)).sort((a, b) => b.swing - a.swing);
   const totals = M.map((m) => {
     const mine = trades.filter((t) => t.sides.some((q) => q.owner === m.name));
-    return { m, n: mine.length, net: mine.reduce((n, t) => n + t.sides.find((q) => q.owner === m.name).net, 0), won: mine.filter((t) => t.sides.find((q) => q.owner === m.name).net > 0).length };
+    const side = (t) => t.sides.find((q) => q.owner === m.name);
+    const sum = (f) => mine.reduce((n, t) => n + f(side(t), t), 0);
+    return { m, n: mine.length, net: sum((q, t) => lead(t, q)), won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
   }).filter((x) => x.n);
   return [
-    section("Most consequential trades", `${TRADE_NOTE} ${since(L)} on.`, tradeList(trades.slice(0, 10))),
+    section("Most consequential trades", `${noteFor(L)} ${since(L)} on.`, tradeList(trades.slice(0, 10))),
+    L.dynasty ? section("Best win-now trades", NOW_NOTE, tradeList(winNow(trades, (t) => t.points).slice(0, 10), null, true)) : null,
     section(
       "Trade ledger",
-      null,
+      L.dynasty ? "Gained or lost across every trade: market value today, value on the day (Paper), and points since." : null,
       table(
         [
           { label: "Manager", get: (x) => link("managers", `${x.m.slug}/trades`, x.m.name), sort: (x) => x.m.name },
           { label: "Trades", num: true, get: (x) => x.n },
           { label: "Won", num: true, get: (x) => `${num((x.won / x.n) * 100, 0)}%`, sort: (x) => x.won / x.n },
-          { label: "Net", num: true, get: (x) => signed1(x.net), sort: (x) => x.net, cls: (x) => (x.net >= 0 ? "pos-v" : "neg-v") },
-        ],
+          { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => (L.dynasty ? signed0(x.net) : signed1(x.net)), sort: (x) => x.net, cls: (x) => (x.net >= 0 ? "pos-v" : "neg-v") },
+          L.dynasty ? { label: "Paper", num: true, title: "Value on the day of the trade", get: (x) => signed0(x.paper), sort: (x) => x.paper, cls: (x) => tone(x.paper) } : null,
+          L.dynasty ? { label: "Pts", num: true, title: "Points above replacement since", get: (x) => signed0(x.points), sort: (x) => x.points, cls: (x) => tone(x.points) } : null,
+        ].filter(Boolean),
         totals,
-        { sort: "Net" },
+        { sort: L.dynasty ? "Value" : "Net" },
       ),
     ),
+    L.dynasty ? h("p", { class: "note" }, `${MARKET_KEY} Values come from DynastyProcess and update weekly.`) : null,
   ];
 }
 

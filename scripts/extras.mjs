@@ -10,6 +10,7 @@
 // `how` says where a trade's players came from: "listed" by the platform, or
 // "rebuilt" from players changing teams between weekly lineups (ESPN stopped
 // listing them on many trades), or "unknown".
+import { collectMarket, marketOf } from "./market.mjs";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
@@ -198,7 +199,9 @@ async function fetchSleeperExtra(leagueId, year) {
   const adds = done
     .filter((t) => t.type !== "trade")
     .flatMap((t) => Object.entries(t.adds || {}).map(([pid, to]) => [t.leg, to, pid, t.settings?.waiver_bid || 0]));
-  return { year, startup, picks, trades, adds, tradedPicks: future.map((p) => [Number(p.season), p.round, p.roster_id, p.owner_id]) };
+  // Every time a player left a roster without being traded.
+  const drops = done.flatMap((t) => Object.entries(t.drops || {}).filter(([pid]) => t.type !== "trade" || !t.adds?.[pid]).map(([pid, from]) => [t.status_updated, from, pid])).sort((a, b) => a[0] - b[0]);
+  return { year, startup, picks, trades, adds, drops, tradedPicks: future.map((p) => [Number(p.season), p.round, p.roster_id, p.owner_id]) };
 }
 
 // Brings data/archive/<league>/extra up to date and returns it by year.
@@ -213,7 +216,7 @@ export async function collectExtras(root, cfg, entries, headers) {
 
   for (const e of entries.values()) {
     const have = out.get(e.year);
-    if (have?.final) continue;
+    if (have?.final && (cfg.platform !== "sleeper" || have.drops)) continue;
     try {
       let extra;
       if (cfg.platform === "sleeper") extra = await fetchSleeperExtra(e.raw.league.league_id, e.year);
@@ -251,7 +254,13 @@ export async function collectExtras(root, cfg, entries, headers) {
     const kept = Object.fromEntries(Object.entries(names).filter(([k, v]) => v && used.has(k)));
     if (JSON.stringify(kept) !== before) await save(namesFile, kept);
   }
-  return { byYear: out, names };
+  let market = null;
+  if (cfg.platform === "sleeper") {
+    const first = Math.min(...[...out.values()].flatMap((x) => x.trades.map((t) => t.at)));
+    const lineup = [...entries.values()].at(-1).raw.league.roster_positions || [];
+    if (Number.isFinite(first)) market = marketOf(await collectMarket(root, cfg.key, first, lineup.includes("SUPER_FLEX")));
+  }
+  return { byYear: out, names, market };
 }
 
 // ---------- Working it out ----------
@@ -285,6 +294,23 @@ function fit(points) {
   const sxx = points.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
   const b = sxx ? points.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / sxx : 0;
   return (x) => my + b * (x - mx);
+}
+
+// A plain label for a dynasty trade. Sides come sorted by value today.
+function verdictOf(sides) {
+  if (sides.length < 2) return null;
+  const top = Math.max(...sides.map((q) => q.now));
+  if (Math.max(top, ...sides.map((q) => q.then)) < 500 && sides.every((q) => Math.abs(q.net) < 25)) return ["Small"];
+  const gap = sides[0].netNow;
+  const value = gap >= 150 && gap >= top * 0.1 ? sides[0].owner : null;
+  const scorer = [...sides].sort((a, b) => b.net - a.net)[0];
+  const points = scorer.net >= 25 ? scorer.owner : null;
+  const lopsided = gap >= 1000 && gap >= top * 0.5;
+  if (!lopsided && sides.every((q) => q.now >= q.gave * 1.1 && q.now >= 500)) return ["Win-win"];
+  if (value && points && value !== points) return ["Points vs. value", points, value];
+  if (value) return [lopsided ? "Fleeced" : gap >= top * 0.25 ? "Clear win" : "Slight edge", value];
+  if (points) return ["Points edge", points];
+  return ["Even"];
 }
 
 export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
@@ -378,6 +404,70 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
     return { ...tradeWorth(si, next, to, pid, depth + 1), flipped: true };
   };
 
+  // Dynasty trades: what each side was worth on the day, what it is worth now,
+  // and the points it has scored since. Anything a team later traded or dropped
+  // keeps the value it had the day it left.
+  const market = extras.market;
+  const allTrades = seasons.flatMap((s) => s.x?.trades || []);
+  const allDrops = seasons.flatMap((s) => s.x?.drops || []);
+  const whenPlayerLeft = (team, pid, after) => {
+    const sold = allTrades.find((n) => n.at > after && n.items.some((i) => i[0] === team && String(i[2]) === String(pid)))?.at ?? Infinity;
+    const cut = allDrops.find((d) => d[0] > after && d[1] === team && String(d[2]) === String(pid))?.[0] ?? Infinity;
+    return sold === Infinity && cut === Infinity ? null : sold <= cut ? { at: sold, how: "traded" } : { at: cut, how: "dropped" };
+  };
+  function dynastyTrade(t, si, year) {
+    const { owner } = seasons[si];
+    const sides = new Map();
+    const side = (id) => {
+      if (!sides.has(id)) sides.set(id, { owner: owner.get(id) || "?", got: [], then: 0, now: 0, pts: 0, gaveThen: 0, gaveNow: 0, gavePts: 0 });
+      return sides.get(id);
+    };
+    for (const id of t.teams || []) side(id);
+    const add = (from, to, name, pos, then, now, v, left) => {
+      side(to).got.push([name, pos, round2(v.value), v.starts, then, now, left]);
+      for (const [k, n] of [["then", then], ["now", now], ["pts", v.value]]) {
+        side(to)[k] += n;
+        side(from)[`gave${k[0].toUpperCase()}${k.slice(1)}`] += n;
+      }
+    };
+    const none = { value: 0, starts: 0 };
+    const today = Date.now();
+    for (const [from, to, pid] of t.items) {
+      const p = info(pid);
+      const left = whenPlayerLeft(to, pid, t.at);
+      const scored = noValue(p.pos) ? none : worth(si, Math.max(1, t.week), to, pid);
+      add(from, to, p.name, p.pos, market.player(t.at, pid), market.player(left?.at ?? today, pid), scored, left?.how ?? null);
+    }
+    for (const [from, to, season, rd, orig] of t.picks || []) {
+      const label = `${season} round ${rd}${orig !== from && owner.get(orig) ? ` (${owner.get(orig)}'s)` : ""}`;
+      const flip = allTrades.find((n) => n.at > t.at && (n.picks || []).some((k) => k[0] === to && k[2] === season && k[3] === rd && k[4] === orig));
+      const di = seasons.findIndex((q) => q.year === season);
+      const made = di >= 0 ? seasons[di].x?.picks.find((p) => p[1] === rd && p[5] === orig) : null;
+      const then = market.pick(t.at, season, rd, made?.[0]);
+      if (flip || !made || made[2] !== to) {
+        add(from, to, label, "Pick", then, market.pick(flip?.at ?? today, season, rd, made?.[0]), none, flip ? "traded" : null);
+        continue;
+      }
+      const pid = made[3];
+      const p = info(pid);
+      const left = whenPlayerLeft(to, pid, t.at);
+      add(from, to, `${label}: ${p.name}`, "Pick", then, market.player(left?.at ?? today, pid), noValue(p.pos) ? none : worth(di, 1, to, pid), left?.how ?? null);
+    }
+    const arr = [...sides.values()].map((q) => ({
+      owner: q.owner,
+      got: q.got.sort((a, b) => b[5] - a[5] || b[4] - a[4]),
+      v: round2(q.pts),
+      net: round2(q.pts - q.gavePts),
+      then: q.then,
+      now: q.now,
+      netThen: q.then - q.gaveThen,
+      netNow: q.now - q.gaveNow,
+      gave: q.gaveThen,
+    }));
+    arr.sort((a, b) => b.netNow - a.netNow || b.net - a.net);
+    return { year, week: t.week, at: t.at, how: t.how, market: true, sides: arr, swing: arr[0].netNow, points: Math.max(...arr.map((q) => q.net)), verdict: verdictOf(arr) };
+  }
+
   const against = new Map();
   const bySeason = new Map();
   seasons.forEach((s, si) => {
@@ -446,7 +536,8 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
       out.pickups = [...once.values()].sort((a, b) => b[5] - a[5]).slice(0, 40);
 
       // Trades.
-      for (const t of x.trades) {
+      if (sleeper && extras.market) out.trades = x.trades.map((t) => dynastyTrade(t, si, year));
+      else for (const t of x.trades) {
         const sides = new Map();
         const side = (id) => {
           if (!sides.has(id)) sides.set(id, { owner: owner.get(id) || "?", got: [], v: 0, gave: 0 });

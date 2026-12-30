@@ -840,6 +840,49 @@
 .t-sides i {
   color: var(--muted);
 }
+.t-net {
+  text-align: right;
+}
+.t-net small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.t-verdict {
+  margin: 0;
+  padding: 0 12px 6px;
+  font-size: 0.86rem;
+}
+.t-market {
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+}
+.sheet .t-market table {
+  font-size: 0.82rem;
+  align-self: start;
+}
+.sheet .t-market th,
+.sheet .t-market td {
+  padding: 4px 0 4px 10px;
+}
+.sheet .t-market tr > :first-child {
+  position: static;
+  width: 100%;
+  padding-left: 0;
+  font-weight: 500;
+  white-space: normal;
+}
+.sheet .t-market th:first-child {
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.sheet .t-market .total td {
+  font-weight: 700;
+}
+.t-market .pos {
+  display: inline-block;
+}
 .pos {
   width: 32px;
   color: var(--muted);
