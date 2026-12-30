@@ -53,34 +53,66 @@ export function espnTrades(txs, picks, weeks, adds) {
   snaps.sort((a, b) => a[0] - b[0]);
   const last = new Map();
   const groups = new Map();
+  const moved = (from, to, pid, week) => {
+    const key = [Math.min(from, to), Math.max(from, to), week].join();
+    if (!groups.has(key)) groups.set(key, { teams: [from, to], week, items: [] });
+    groups.get(key).items.push([from, to, pid]);
+  };
   for (const [week, snap] of snaps)
     for (const [pid, team] of snap) {
       const was = last.get(pid);
-      if (was && was.team !== team) {
-        const added = adds.some((a) => a[2] === pid && a[1] === team && a[0] >= was.week && a[0] <= week);
-        const explained = trades.some((t) => t.week >= was.week - 1 && t.week <= week + 1 && t.items.some((i) => i[2] === pid));
-        if (!added && !explained) {
-          const key = [Math.min(was.team, team), Math.max(was.team, team), week].join();
-          if (!groups.has(key)) groups.set(key, { teams: [was.team, team], week, items: [] });
-          groups.get(key).items.push([was.team, team, pid]);
-        }
-      }
       last.set(pid, { team, week });
+      if (!week || was?.team === team) continue;
+      const since = was?.week ?? 0;
+      const claims = adds.filter((a) => a[2] === pid && a[0] >= since && a[0] <= week);
+      if (claims.some((a) => a[1] === team)) continue; // off waivers
+      // Someone else may have claimed the player and traded him on before the
+      // next lineup, so he came from them.
+      const from = claims.filter((a) => a[0] > since).at(-1)?.[1] ?? was?.team;
+      if (from == null || from === team) continue;
+      const known = trades.filter((t) => t.week >= since - 1 && t.week <= week + 1).flatMap((t) => t.items.filter((i) => i[2] === pid));
+      if (known.some((i) => i[0] === from && i[1] === team)) continue;
+      // A listed trade may cover only half of a two-step move.
+      const into = known.find((i) => i[1] === team);
+      const out = known.find((i) => i[0] === from);
+      if (into && out) continue;
+      if (into) moved(from, into[0], pid, week);
+      else if (out) moved(out[1], team, pid, week);
+      else moved(from, team, pid, week);
     }
-  // Match each blank accept to the closest group involving that team; a swap
-  // (players both ways) beats a one-way move.
-  const free = [...groups.values()];
-  const twoWay = (g) => new Set(g.items.map((i) => i[0])).size > 1;
-  for (const b of blank.sort((x, y) => x.at - y.at)) {
-    const fits = free
-      .filter((g) => g.teams.includes(b.team) && g.week - b.week >= 0 && g.week - b.week <= 1)
-      .sort((x, y) => twoWay(y) - twoWay(x) || x.week - y.week);
-    if (!fits.length) {
-      trades.push({ week: b.week, at: b.at, how: "unknown", teams: [b.team], items: [] });
-      continue;
+  // Match blank accepts to groups with players going both ways, the closest
+  // week first. An accept with other options gives its group up to one without.
+  const all = [...groups.values()];
+  const swaps = all.filter((g) => new Set(g.items.map((i) => i[0])).size > 1);
+  const near = (b, list) => list.filter((g) => g.teams.includes(b.team) && g.week - b.week >= 0 && g.week - b.week <= 1).sort((x, y) => x.week - y.week);
+  const taken = new Map();
+  const claim = (b, tried) => {
+    const fits = near(b, swaps);
+    const open = fits.find((g) => !taken.has(g));
+    if (open) return taken.set(open, b), true;
+    for (const g of fits) {
+      if (tried.has(g)) continue;
+      tried.add(g);
+      if (claim(taken.get(g), tried)) {
+        taken.set(g, b);
+        return true;
+      }
     }
-    free.splice(free.indexOf(fits[0]), 1);
-    trades.push({ week: b.week, at: b.at, how: twoWay(fits[0]) ? "rebuilt" : "unknown", items: twoWay(fits[0]) ? fits[0].items : [], teams: fits[0].teams });
+    return false;
+  };
+  // Everyone takes a free group in date order before anything is shuffled.
+  blank.sort((x, y) => x.at - y.at);
+  const left = blank.filter((b) => {
+    const g = near(b, swaps).find((x) => !taken.has(x));
+    if (g) taken.set(g, b);
+    return !g;
+  });
+  for (const b of left) claim(b, new Set());
+  const got = new Map([...taken].map(([g, b]) => [b, g]));
+  for (const b of blank) {
+    const g = got.get(b);
+    if (g) trades.push({ week: b.week, at: b.at, how: "rebuilt", items: g.items, teams: g.teams });
+    else trades.push({ week: b.week, at: b.at, how: "unknown", items: [], teams: near(b, all.filter((x) => !swaps.includes(x)))[0]?.teams ?? [b.team] });
   }
   return trades.sort((a, b) => a.at - b.at);
 }
