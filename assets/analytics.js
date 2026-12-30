@@ -463,7 +463,7 @@ const unvaluedSection = (list) =>
   list.length
     ? section(
         "On record, players unknown",
-        "These trades happened, but ESPN doesn't say who moved, so they have no value in any record or total. Likely partners are guesses from that week's rosters.",
+        "These trades happened, but ESPN doesn't say who moved, so they have no value in any record or total. Likely partners come from that week's rosters and ESPN's count of each manager's trades.",
         table(
           [
             { label: "Date", get: (t) => dayOf(t.at), sort: (t) => t.at },
