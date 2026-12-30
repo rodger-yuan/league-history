@@ -63,4 +63,10 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 
 ## Advanced analytics
 
-`analytics/` (plus `boston/analytics/` and `san-diego/analytics/`) is a denser page with Managers, Seasons and Records sections. The build writes `data/analytics.json` (every team and regular-season game) and `assets/analytics.js` works out all the numbers in the browser. `analyticsAveragesFrom` in the config limits a league's average score and average against to an era. The password screen lives in `assets/gate.js` and is shared with the Trophy Room.
+`analytics/` (plus `boston/analytics/` and `san-diego/analytics/`) is a denser page with Managers, Seasons, Records and Insights sections. The build writes `data/analytics.json` and `assets/analytics.js` works out most numbers in the browser. `analyticsAveragesFrom` in the config limits a league's average score and average against to an era. The password screen lives in `assets/gate.js` and is shared with the Trophy Room.
+
+`scripts/extras.mjs` archives drafts, trades, waiver adds and weekly lineups to `data/archive/<league>/extra/<year>.json` and turns them into the player, draft, trade and dynasty numbers.
+
+- **Trade value**: points above replacement in the weeks the new team started the player. Replacement is that week's average for benched players at the position who scored; positions few teams bench (kickers, defenses) use the weakest third of starters. Dynasty counts across seasons, and a used pick counts as the player drafted.
+- **Rebuilt trades**: ESPN often doesn't list who moved in older trades. Those are rebuilt from lineup changes around the trade, and left out when that is unclear. ESPN has no trade detail before 2018.
+- **ESPN's activity feed** needs a sign-in. Without one the daily refresh keeps the saved copy and rebuilds any newer trades.

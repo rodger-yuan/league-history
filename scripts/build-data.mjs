@@ -18,6 +18,7 @@
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectExtras, deriveExtras } from "./extras.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(root, "data/leagues.json");
@@ -210,8 +211,10 @@ async function loadSleeperDb() {
     for (const [id, p] of Object.entries(all)) {
       players[id] = {
         name: p.full_name || `${p.first_name || ""} ${p.last_name || ""}`.trim() || id,
-        pos: p.position || null,
+        // Two-way players are listed at their defensive spot; use the fantasy one.
+        pos: [p.position, ...(p.fantasy_positions || [])].find((x) => ["QB", "RB", "WR", "TE", "K", "DEF"].includes(x)) || p.position || null,
         team: p.team || null,
+        born: p.birth_date || null,
       };
     }
     await mkdir(dirname(cache), { recursive: true });
@@ -487,7 +490,7 @@ function sleeperTeamDetail(raw, id, { teams, weeks, players, drop, playoffStart 
 }
 
 const analytics = [];
-function analyticsSeason(e, cfg) {
+function analyticsSeason(e, cfg, more) {
   const s = e.season;
   const raw = e.raw;
   const owner = (id) => s.teams.find((t) => t.id === id)?.owner ?? null;
@@ -497,13 +500,19 @@ function analyticsSeason(e, cfg) {
   const playoffTeams =
     cfg.platform === "sleeper" ? raw.league?.settings?.playoff_teams : raw.settings?.scheduleSettings?.playoffTeamCount;
   const games = [];
-  for (const w of s.weeks) if (w.id < w.oppId) games.push([w.week, w.id, w.oppId, round2(w.points), round2(w.oppPoints)]);
+  const best = (w, id) => {
+    const own = s.weeks.find((g) => g.week === w && g.id === id)?.max;
+    return own != null ? round2(own) : (more?.max[w]?.[id] ?? null);
+  };
+  for (const w of s.weeks)
+    if (w.id < w.oppId) games.push([w.week, w.id, w.oppId, round2(w.points), round2(w.oppPoints), best(w.week, w.id), best(w.week, w.oppId)]);
   return {
     year: s.year,
     complete: s.complete,
     regularDone: s.regularSeasonComplete,
     champion: owner(s.champion),
     runnerUp: owner(s.runnerUp),
+    ...(cfg.coChampions?.[e.year] ? { co: cfg.coChampions[e.year] } : {}),
     sacko: owner(s.sacko),
     teams: ranked.map((t, i) => {
       const seed = (cfg.platform === "espn" && espnSeed.get(t.id)) || i + 1;
@@ -520,6 +529,13 @@ function analyticsSeason(e, cfg) {
       };
     }),
     games,
+    players: more?.players ?? [],
+    lineups: more?.teams ?? {},
+    pickups: more?.pickups ?? [],
+    trades: more?.trades ?? [],
+    draft: more?.draft ?? [],
+    auction: more?.auction ?? false,
+    budget: more?.budget ?? null,
   };
 }
 
@@ -890,7 +906,19 @@ for (const cfg of config.leagues) {
   if (counted.length) {
     const updatedAt = [...entries.values()].map((e) => e.fetchedAt).sort().at(-1);
     out.push({ ...base, name, ...summarize(counted.map((e) => e.season), cfg), notes: meta.notes || "Regular-season games only.", status: "ok", updatedAt });
-    analytics.push({ key: cfg.key, name, averagesFrom: cfg.analyticsAveragesFrom ?? null, lowFrom: cfg.lowScoringFrom ?? null, seasons: counted.map((e) => analyticsSeason(e, cfg)).sort((a, b) => b.year - a.year) });
+    // Drafts, trades and weekly lineups, for the analytics page.
+    const extras = await collectExtras(root, cfg, new Map([...entries].filter(([y]) => y >= (cfg.firstSeason ?? 0))), cfg.platform === "espn" ? await espnHeaders() : {});
+    const more = deriveExtras(cfg, counted, extras, cfg.platform === "sleeper" ? await loadSleeperDb() : null);
+    analytics.push({
+      key: cfg.key,
+      name,
+      averagesFrom: cfg.analyticsAveragesFrom ?? null,
+      lowFrom: cfg.lowScoringFrom ?? null,
+      lowUsesMax: Boolean(cfg.lowScoringUsesMax),
+      nemesis: more.nemesis,
+      dynasty: more.dynasty ?? null,
+      seasons: counted.map((e) => analyticsSeason(e, cfg, more.bySeason.get(e.year))).sort((a, b) => b.year - a.year),
+    });
   } else {
     out.push({ ...base, name, status: "pending", message: problem?.message || "No seasons found." });
   }
