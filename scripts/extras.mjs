@@ -36,6 +36,8 @@ export function espnTrades(txs, picks, weeks, adds) {
   const blank = [];
   for (const t of txs) {
     if (t.type !== "TRADE_ACCEPT" && t.type !== "TRADE_UPHOLD") continue;
+    // Vetoed and never carried out. A veto alone is only one manager's vote.
+    if (t.status !== "EXECUTED" && txs.some((v) => v.type === "TRADE_VETO" && v.rel && (v.rel === t.rel || v.rel === t.id))) continue;
     const only = (x) => (x?.items || []).filter((i) => i[0] === "TRADE").map((i) => [i[1], i[2], i[3]]);
     let items = only(t);
     if (!items.length) items = only(byId.get(t.rel));
@@ -143,6 +145,7 @@ async function fetchEspnExtra(cfg, year, headers, have) {
           id: t.id,
           rel: t.relatedTransactionId || null,
           type: t.type,
+          status: t.status,
           week: t.scoringPeriodId,
           at: t.processDate || t.proposedDate || 0,
           team: t.teamId,
