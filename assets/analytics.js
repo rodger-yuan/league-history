@@ -439,11 +439,11 @@ function tradeCard(t, focus, byPoints) {
       h(
         "span",
         { class: "t-sum" },
-        sides.map((q, i) => [i ? h("i", {}, " ⇄ ") : null, h("b", {}, q.owner), " got ", q.got.slice(0, 2).map((g) => g[0]).join(", ") || "?", q.got.length > 2 ? ` +${q.got.length - 2}` : ""]),
+        sides.map((q, i) => [i ? h("i", {}, " ⇄ ") : null, h("b", {}, q.owner), " got ", q.got.slice(0, 2).map((g) => g[0]).join(", ") || q.also?.join(", ") || "?", q.got.length > 2 ? ` +${q.got.length - 2}` : ""]),
       ),
       h("span", { class: `t-net ${pending(t) ? "" : (focus ? sides[0].net : t.swing) >= 0 ? "pos-v" : "neg-v"}` }, pending(t) ? "Open" : signed1(focus ? sides[0].net : t.swing)),
     ),
-    h("div", { class: "t-sides" }, sides.map((q) => h("div", {}, h("h4", {}, `${q.owner} received`, h("b", {}, signed1(q.v))), h("ul", {}, q.got.map(asset))))),
+    h("div", { class: "t-sides" }, sides.map((q) => h("div", {}, h("h4", {}, `${q.owner} received`, h("b", {}, signed1(q.v))), h("ul", {}, q.got.map(asset), (q.also || []).map((a) => h("li", {}, h("span", { class: "pos" }, "$"), h("span", { class: "a-name" }, a), h("b", { class: "zero" }, "—"))))))),
     h(
       "p",
       { class: "note" },
@@ -451,6 +451,7 @@ function tradeCard(t, focus, byPoints) {
         won ? `🏆 ${win.owner} won the title that season.` : null,
         pending(t) ? "Still open: includes picks that haven't been used yet." : null,
         t.how === "rebuilt" ? "Rebuilt from lineup changes, because ESPN didn't list the players." : null,
+        t.how === "emailed" ? "Confirmed by the league's trade emails." : null,
       ]
         .filter(Boolean)
         .join(" "),

@@ -9,7 +9,8 @@
 //
 // `how` says where a trade's players came from: "listed" by the platform, or
 // "rebuilt" from players changing teams between weekly lineups (ESPN stopped
-// listing them on many trades), or "unknown".
+// listing them on many trades), "emailed" for trades confirmed by the league's
+// trade emails (confirmed.json, applied over the archive), or "unknown".
 import { collectMarket, marketOf } from "./market.mjs";
 import { playoffGames } from "./playoffs.mjs";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
@@ -283,6 +284,23 @@ export async function collectExtras(root, cfg, entries, headers) {
       out.set(e.year, extra);
     } catch (err) {
       console.warn(`  ${cfg.key} ${e.year} extras: ${err.message}${have ? "; using the archive" : ""}`);
+    }
+  }
+  // What the league's trade emails say beats ESPN's gaps and anything rebuilt.
+  const emails = await readJson(resolve(dir, "extra/confirmed.json"));
+  if (emails) {
+    for (const [id, v] of Object.entries(emails.players || {})) names[id] ||= v;
+    for (const [year, x] of out) {
+      const byTime = new Map((emails[year] || []).map((r) => [r.at, r]));
+      if (!byTime.size) continue;
+      const trades = x.trades.map((t) => {
+        const r = byTime.get(t.at);
+        if (!r) return t;
+        if (!r.items) return { ...t, also: r.also };
+        const teams = [...new Set([...r.items, ...(r.slots || [])].flatMap((i) => [i[0], i[1]]))];
+        return { week: t.week, at: t.at, how: "emailed", items: r.items, teams, ...(r.slots ? { slots: r.slots } : {}) };
+      });
+      out.set(year, { ...x, trades });
     }
   }
   if (cfg.platform === "espn") {
@@ -666,6 +684,19 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
           side(to).v += v.value;
           if (from != null) side(from).gave += v.value;
         }
+        // Draft slots swapped before an ESPN draft, judged by who was taken there.
+        for (const [from, to, overall] of t.slots || []) {
+          const made = x.picks.find((p) => p[0] === overall);
+          const p = info(made?.[3]);
+          const v = !made || noValue(p.pos) ? { value: 0, starts: 0 } : worth(si, 1, to, made[3]);
+          side(to).got.push([made ? `Pick ${overall}: ${p.name}` : `Pick ${overall}`, "Pick", round2(v.value), v.starts]);
+          side(to).v += v.value;
+          side(from).gave += v.value;
+        }
+        for (const [from, to, text] of t.also || []) {
+          side(from);
+          (side(to).also ||= []).push(text);
+        }
         for (const [from, to, season, rd, orig] of t.picks || []) {
           const di = seasons.findIndex((q) => q.year === season);
           const whose = orig !== from && owner.get(orig) ? ` (${owner.get(orig)}'s)` : "";
@@ -681,7 +712,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
           side(to).v += v.value;
           side(from).gave += v.value;
         }
-        const arr = [...sides.values()].map((q) => ({ owner: q.owner, got: q.got.sort((a, b) => (b[2] ?? 0) - (a[2] ?? 0)), v: round2(q.v), net: round2(q.v - q.gave) }));
+        const arr = [...sides.values()].map((q) => ({ owner: q.owner, got: q.got.sort((a, b) => (b[2] ?? 0) - (a[2] ?? 0)), v: round2(q.v), net: round2(q.v - q.gave), ...(q.also ? { also: q.also } : {}) }));
         arr.sort((a, b) => b.net - a.net);
         out.trades.push({ year, week: t.week, at: t.at, how: t.how, sides: arr, swing: round2(arr.length > 1 ? arr[0].net : 0) });
       }
