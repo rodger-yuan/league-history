@@ -262,8 +262,6 @@ main {
 .strip b { font-weight: 600; line-height: 1.15; }
 .strip em { max-width: 124px; overflow: hidden; text-overflow: ellipsis; font-size: 0.82rem; font-style: normal; line-height: 1.2; white-space: nowrap; color: #d9a868; }
 .strip [aria-current] em { font-weight: 800; color: #ffd6a0; }
-.owner { margin-top: 22px; text-align: center; font-size: 0.9rem; color: var(--dim); }
-.owner .quiet { margin-left: 6px; color: var(--dim); }
 .strip span { font-size: 0.82rem; line-height: 1.15; white-space: nowrap; }
 .strip [aria-current] { color: #ffd6a0; }
 .strip [aria-current] b { font-size: 1.12rem; font-weight: 800; }
@@ -309,21 +307,6 @@ textarea { resize: vertical; line-height: 1.45; }
 .card-head dd { margin: 0; font: 800 1.45rem/1.15 var(--display); white-space: nowrap; }
 .card h2 { margin-top: 10px; font: 800 clamp(1.8rem, 8vw, 2.5rem) / 1.02 var(--display); text-wrap: balance; overflow-wrap: anywhere; }
 .story { margin-top: 10px; max-width: 62ch; white-space: pre-line; overflow-wrap: anywhere; }
-.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 8px; }
-.card-foot small { color: #6a5328; text-align: right; }
-.ink {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 14px 0 11px;
-  border: 1.5px solid var(--ink);
-  border-radius: 8px;
-  background: none;
-  font-weight: 700;
-}
-.ink:hover { background: rgba(44, 33, 17, 0.08); }
-.ink:focus-visible { outline-color: var(--ink); }
 .holes { display: flex; justify-content: space-between; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(44, 33, 17, 0.35); }
 .holes span { flex: 1; display: flex; justify-content: space-between; }
 .holes i { width: 6px; height: 13px; font: 500 7px/13px var(--mono); text-align: center; color: #8c7139; }
@@ -391,8 +374,6 @@ textarea { resize: vertical; line-height: 1.45; }
 @keyframes up { from { translate: 0 60px; opacity: 0; } }
 .form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
-.the { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 800; }
-.the input { flex: 1; min-width: 0; }
 .go { width: 100%; }
 .drop { display: grid; justify-items: center; gap: 2px; padding: 20px; border: 2px dashed #6d8076; border-radius: 14px; cursor: pointer; }
 .drop .ico { width: 30px; height: 30px; color: var(--brass-light); }
@@ -413,10 +394,9 @@ textarea { resize: vertical; line-height: 1.45; }
 .stage iframe { width: 100%; aspect-ratio: 16 / 10; max-height: 66dvh; border: 0; border-radius: 8px; background: #000; }
 .words { margin-top: 12px; overflow-wrap: anywhere; }
 .words small { display: block; color: var(--dim); }
-.view-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; min-height: 50px; }
+.view-foot { display: flex; align-items: center; justify-content: center; margin-top: 10px; min-height: 50px; }
 .view-bar { display: flex; align-items: center; gap: 12px; }
 .count { color: var(--dim); font-variant-numeric: tabular-nums; }
-.quiet { min-height: 44px; padding: 0 4px; border: 0; background: none; color: #ffb08a; text-decoration: underline; text-underline-offset: 3px; }
 .toast {
   position: fixed;
   left: 50%;
@@ -436,7 +416,6 @@ textarea { resize: vertical; line-height: 1.45; }
   font-weight: 600;
   box-shadow: 0 0 0 1.5px var(--brass), 0 12px 30px rgba(0, 0, 0, 0.6);
 }
-.toast button { min-height: 40px; padding: 0 8px; border: 0; background: none; font-weight: 800; text-decoration: underline; }
 
 @media (min-width: 900px) {
   main { display: grid; grid-template-columns: 430px 1fr; gap: 36px; align-items: start; padding-top: 14px; }
