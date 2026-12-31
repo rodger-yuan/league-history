@@ -1,6 +1,5 @@
 // Advanced analytics — managers, seasons and records, worked out in the
 // browser from data/analytics.json (every team and regular-season game).
-import { unlock } from "./gate.js?v=dev";
 
 const ACCENTS = [
   ["#8f7dff", "#36d6c3"],
@@ -1747,6 +1746,28 @@ function tradeLedger(L, trades, link, year, all = allTrades(L)) {
   );
 }
 
+// The best and worst years anyone had trading, laid out like the waiver seasons.
+function tradeSeasons(L) {
+  const every = allTrades(L);
+  const runs = seasonEdges(L)
+    .flatMap((e) => e.trade)
+    .filter((r) => r.owner !== "?")
+    .map((r) => ({ ...r, trades: every.filter((t) => t.year === r.year && t.sides.some((q) => q.owner === r.owner)).length }))
+    .sort((a, b) => b.v - a.v);
+  const show = L.dynasty ? signed0 : tradeNum(inCash(L));
+  const runTable = (l) =>
+    table(
+      [
+        { label: "Manager", get: (r) => r.owner },
+        { label: "Year", num: true, get: (r) => r.year },
+        { label: "Trades", num: true, get: (r) => r.trades },
+        { label: L.dynasty ? "Value" : "Net", num: true, get: (r) => show(r.v), sort: (r) => r.v, cls: (r) => tone(r.v) },
+      ],
+      l,
+    );
+  return [section("Best trade seasons", null, runTable(runs.slice(0, 5))), section("Worst trade seasons", null, runTable(runs.slice(-5).reverse()))];
+}
+
 function tradesView(L, tab, link) {
   if (tab === "all") return movesView(L, "trades");
   if (tab === "web") return compareView(L, "market", link);
@@ -1755,6 +1776,7 @@ function tradesView(L, tab, link) {
   if (tab === "records")
     return [
       section("Most consequential trades", `${noteFor(L)} ${since(L)} on.`, tradeList(trades.slice(0, 10))),
+      ...tradeSeasons(L),
       L.dynasty ? section("Best win-now trades", NOW_NOTE, tradeList(winNow(trades, (t) => t.points).slice(0, 10), null, true)) : null,
       key,
     ];
@@ -3181,5 +3203,4 @@ async function boot() {
   render();
 }
 
-await unlock();
 boot();

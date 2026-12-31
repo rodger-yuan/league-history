@@ -20,9 +20,6 @@
 .to-analytics:hover {
   background: rgba(246, 196, 83, 0.2);
 }
-.is-locked .to-analytics {
-  display: none;
-}
 
 /* ---------- Frame ---------- */
 .analytics {
@@ -59,10 +56,6 @@
   letter-spacing: 0;
   text-transform: none;
   font-size: 0.84rem;
-}
-.is-locked.analytics .masthead,
-.is-locked .analytics .masthead {
-  justify-content: center;
 }
 .back {
   display: inline-flex;

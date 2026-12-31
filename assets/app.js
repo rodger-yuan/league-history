@@ -1,5 +1,4 @@
 // The Trophy Room — renders data/leagues.json into tabs, champions and records.
-import { unlock } from "./gate.js?v=dev";
 
 // Deploys stamp a version on this file's URL; pass it on so the lazily loaded
 // trophy code can't be served from an older cached copy.
@@ -934,5 +933,4 @@ async function boot() {
   }
 }
 
-await unlock();
 boot();
