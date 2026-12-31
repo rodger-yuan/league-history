@@ -755,6 +755,16 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
         const total = new Map();
         for (const [, d] of weeks) for (const r of d.rows) total.set(r.pid, (total.get(r.pid) || 0) + r.pts);
         out.auction = s.e.raw.settings?.draftSettings?.type === "AUCTION";
+        // Season points of the best player outside the league's lineups, by
+        // position: with 37 receivers started a week, the 38th best receiver.
+        out.base = {};
+        const all = [...weeks.values()].flatMap((d) => d.rows);
+        const posOf = new Map(all.map((r) => [r.pid, r.pos]));
+        for (const pos of new Set(posOf.values())) {
+          const spots = Math.round(all.filter((r) => r.on && r.pos === pos).length / weeks.size);
+          const ranked = [...total].filter(([pid]) => posOf.get(pid) === pos).map((e) => e[1]).sort((a, b) => b - a);
+          out.base[pos] = ranked[Math.min(ranked.length - 1, spots)] ?? 0;
+        }
         // A cheap auction buy dropped by the end of week 2 is not a bargain or a
         // bust, wherever he ended up, so it gets no edge.
         const cut = new Map();
@@ -771,21 +781,19 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
     bySeason.set(year, out);
   });
 
-  // Auction edge: run each auction again knowing how the season went. The same
-  // players at a position are ranked by season points and handed the same price
-  // tags in that order; edge is that hindsight price minus what was paid.
+  // Auction edge: price each auction again knowing how the season went. Every
+  // player bought is worth $1, and the rest of the money spent at his position is
+  // shared out by points above the best player outside the league's lineups. Edge
+  // is that worth minus what was paid.
   for (const o of bySeason.values()) {
     if (!o.auction) continue;
     const graded = o.draft.filter((p) => p[6] != null && p[8] == null);
     for (const pos of new Set(graded.map((p) => p[2]))) {
-      const same = graded.filter((p) => p[2] === pos).sort((a, b) => b[6] - a[6]);
-      const tags = same.map((p) => p[5]).sort((a, b) => b - a);
-      for (let i = 0, j; i < same.length; i = j) {
-        // Level on points: share the tags.
-        for (j = i; j < same.length && same[j][6] === same[i][6]; ) j++;
-        const worth = tags.slice(i, j).reduce((a, b) => a + b, 0) / (j - i);
-        for (const p of same.slice(i, j)) p[7] = round2(worth - p[5]);
-      }
+      const same = graded.filter((p) => p[2] === pos);
+      const above = (p) => Math.max(0, p[6] - (o.base[pos] ?? 0));
+      const money = same.reduce((n, p) => n + p[5], 0) - same.length;
+      const value = same.reduce((n, p) => n + above(p), 0);
+      for (const p of same) p[7] = Math.round(1 + (value ? (money * above(p)) / value : 0)) - p[5];
     }
   }
 
