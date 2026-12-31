@@ -1,5 +1,5 @@
 // Runs Code.gs on this computer with a pretend Google Drive, for testing the
-// page. Nothing is kept. Usage: node drive-storage/mock.mjs   (password "test")
+// page. Nothing is kept. Usage: node drive-storage/mock.mjs   (passwords "test" and, for the owner, "boss")
 import http from "node:http";
 import vm from "node:vm";
 import { createHmac, randomUUID } from "node:crypto";
@@ -65,7 +65,7 @@ const google = {
   ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ t, setMimeType() { return this; } }) },
 };
 vm.createContext(google);
-vm.runInContext(readFileSync(new URL("Code.gs", import.meta.url), "utf8").replace('"CHANGE ME"; //', '"test"; //'), google);
+vm.runInContext(readFileSync(new URL("Code.gs", import.meta.url), "utf8").replace('"CHANGE ME"; //', '"test"; //').replace('"CHANGE ME TOO"; //', '"boss"; //'), google);
 
 http
   .createServer(async (req, res) => {

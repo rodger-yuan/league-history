@@ -81,18 +81,18 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 
 ## Sacko Time Machine
 
-`time-machine/` (and `boston/time-machine/`) shows what each Big Tone's Sacko had to do, 2016 on. The Sackos come from `data/leagues.json`. Members write up the punishment and add photos, videos and links from the page. It is the only page with a password.
+`time-machine/` (and `boston/time-machine/`) shows what each Big Tone's Sacko had to do, 2016 on. The Sackos come from `data/leagues.json`. Members sign in with the league password and can add photos, videos and links. Only the owner, who signs in with a second password ("Owner sign-in" at the bottom of the page), can name and describe a punishment or remove anything. The script enforces this, not only the page.
 
 Uploads go to the owner's Google Drive through a small Google Apps Script (`drive-storage/`), which checks the password and passes files on. It only has access to files it made itself. Photos and videos sit in a "Sacko Time Machine" folder, one folder a year. Each file opens for anyone who has its long random link, and the page only hands those out after the password. Removed files go to Drive's trash for 30 days.
 
 To set it up, signed in to the Google account that should hold the files:
 
 1. Open https://script.google.com/create and name the project Sacko Time Machine.
-2. Replace everything in `Code.gs` with [drive-storage/Code.gs](drive-storage/Code.gs), and change `CHANGE ME` to the league password.
+2. Replace everything in `Code.gs` with [drive-storage/Code.gs](drive-storage/Code.gs), and change `CHANGE ME` to the league password and `CHANGE ME TOO` to a different one that only you know.
 3. In Project Settings, tick "Show appsscript.json manifest file in editor". Back in the editor, replace that file with [drive-storage/appsscript.json](drive-storage/appsscript.json). Save both files.
 4. Choose Deploy, New deployment, type Web app, then Deploy, and allow access when asked.
 5. Put the web app address in `STORE` at the top of `assets/timemachine.js`.
 
-After changing the script, use Deploy, Manage deployments, Edit, New version, so the address stays the same. Never commit the password.
+After changing the script, use Deploy, Manage deployments, Edit, New version, so the address stays the same. Never commit the passwords.
 
-To test without Google, run `node drive-storage/mock.mjs` beside the local site and use the password `test`.
+To test without Google, run `node drive-storage/mock.mjs` beside the local site and use the password `test`, or `boss` for the owner.

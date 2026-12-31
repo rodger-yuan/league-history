@@ -248,8 +248,8 @@ main {
   align-content: center;
   gap: 3px;
   min-width: 66px;
-  min-height: 68px;
-  padding: 10px 0 6px;
+  min-height: 84px;
+  padding: 9px 9px 7px;
   border: 0;
   background: none;
   color: var(--dim);
@@ -260,6 +260,10 @@ main {
 .strip button:last-child { margin-right: 24px; }
 .strip button:focus-visible { outline-offset: -4px; border-radius: 10px; }
 .strip b { font-weight: 600; line-height: 1.15; }
+.strip em { max-width: 124px; overflow: hidden; text-overflow: ellipsis; font-size: 0.82rem; font-style: normal; line-height: 1.2; white-space: nowrap; color: #d9a868; }
+.strip [aria-current] em { font-weight: 800; color: #ffd6a0; }
+.owner { margin-top: 22px; text-align: center; font-size: 0.9rem; color: var(--dim); }
+.owner .quiet { margin-left: 6px; color: var(--dim); }
 .strip span { font-size: 0.82rem; line-height: 1.15; white-space: nowrap; }
 .strip [aria-current] { color: #ffd6a0; }
 .strip [aria-current] b { font-size: 1.12rem; font-weight: 800; }
@@ -320,7 +324,7 @@ textarea { resize: vertical; line-height: 1.45; }
 }
 .ink:hover { background: rgba(44, 33, 17, 0.08); }
 .ink:focus-visible { outline-color: var(--ink); }
-.holes { display: flex; justify-content: space-between; gap: 6px; padding-top: 10px; border-top: 1px dashed rgba(44, 33, 17, 0.35); }
+.holes { display: flex; justify-content: space-between; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(44, 33, 17, 0.35); }
 .holes span { flex: 1; display: flex; justify-content: space-between; }
 .holes i { width: 6px; height: 13px; font: 500 7px/13px var(--mono); text-align: center; color: #8c7139; }
 .holes .cut { border-radius: 1px; background: #101713; color: transparent; }

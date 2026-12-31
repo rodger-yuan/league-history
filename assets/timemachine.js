@@ -251,7 +251,7 @@ let strip;
 function buildDial() {
   const years = [...sackos.keys()].sort();
   const step = (n, name, label) => h("button", { class: "key round", type: "button", "aria-label": label, onclick: () => travel(years[(years.indexOf(year) + n + years.length) % years.length]) }, icon(name));
-  strip = h("div", { class: "strip", role: "group", "aria-label": "Choose a year" }, years.map((y) => h("button", { type: "button", "data-year": y, onclick: () => travel(y) }, h("i", { class: "lamp" }), h("b", {}, String(y)), h("span", {}, sackos.get(y).owner))));
+  strip = h("div", { class: "strip", role: "group", "aria-label": "Choose a year" }, years.map((y) => h("button", { type: "button", "data-year": y, onclick: () => travel(y) }, h("i", { class: "lamp" }), h("b", {}, String(y)), h("span", {}, sackos.get(y).owner), h("em", {}))));
   dial.replaceChildren(step(-1, "left", "Previous year"), strip, step(1, "right", "Next year"));
   markDial();
 }
@@ -264,7 +264,9 @@ function markDial() {
       strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.clientWidth / 2, behavior: still.matches ? "auto" : "smooth" });
     }
     b.classList.toggle("known", known(y));
-    b.setAttribute("aria-label", `${y}, ${sackos.get(y).owner}${known(y) ? "" : ", nothing recorded yet"}`);
+    const named = data.years[y]?.title;
+    b.querySelector("em").textContent = named || "The ?";
+    b.setAttribute("aria-label", `${y}, ${sackos.get(y).owner}${named ? `, ${named}` : ""}${known(y) ? "" : ", nothing recorded yet"}`);
   }
 }
 
@@ -323,8 +325,8 @@ function draw(arriving) {
     { class: arriving ? "card feed" : "card" },
     h("dl", { class: "card-head" }, [["Name", s.owner], ["Season", y], ["Record", s.detail?.record || "?"]].map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, String(v))))),
     h("h2", {}, told?.title || (told ? `${s.owner}’s punishment` : fresh ? "Sentence pending" : "Lost to history")),
-    told ? (told.story ? h("p", { class: "story" }, told.story) : null) : h("p", { class: "story" }, fresh ? `${s.owner} finished last in ${y}. Once the punishment is settled, write it down here.` : `Nobody has said what ${s.owner} had to do for finishing last in ${y}. If you were there, set the record straight.`),
-    h("div", { class: "card-foot" }, h("button", { class: "ink", type: "button", onclick: writeUp }, icon("pen"), told ? "Edit" : "Write it down"), told?.by ? h("small", {}, `${told.by}, ${day(told.at)}`) : null),
+    told ? (told.story ? h("p", { class: "story" }, told.story) : null) : h("p", { class: "story" }, fresh ? `${s.owner} finished last in ${y}. The punishment is still to come.` : `Nobody has said what ${s.owner} had to do for finishing last in ${y}. If you were there, add your photos and videos below.`),
+    data.owner ? h("div", { class: "card-foot" }, h("button", { class: "ink", type: "button", onclick: writeUp }, icon("pen"), told ? "Edit" : "Write it down")) : null,
     holes,
   );
   log.replaceChildren(
@@ -332,6 +334,7 @@ function draw(arriving) {
     h("div", { class: "proof-head" }, h("h2", {}, "The evidence"), items.length ? h("span", {}, String(items.length)) : null),
     items.length ? h("ul", { class: "proof" }, items.map((it, i) => h("li", {}, tile(it, () => view(items, i))))) : h("p", { class: "none" }, "No photos, videos or links yet."),
     h("div", { class: "adds" }, h("button", { class: "key", type: "button", onclick: addFiles }, icon("photo"), "Add photos or videos"), h("button", { class: "key", type: "button", onclick: addLink }, icon("link"), "Add a link")),
+    h("p", { class: "owner" }, data.owner ? "Signed in as the owner." : null, h("button", { class: "quiet", type: "button", onclick: data.owner ? signOut : ownerSignIn }, data.owner ? "Sign out" : "Owner sign-in")),
   );
 }
 
@@ -355,7 +358,12 @@ function tile(it, open) {
   const yt = it.kind === "link" && youtube(it.url);
   const label = it.caption || (it.kind === "link" ? hostOf(it.url) : it.kind === "video" ? "Video" : "Photo");
   const cap = it.caption || it.kind === "link" ? h("span", { class: "cap" }, label) : null;
-  if (it.kind === "link" && !yt) return h("a", { class: "tile link", href: it.url, target: "_blank", rel: "noopener noreferrer" }, icon("link"), h("b", {}, label), h("small", {}, hostOf(it.url)));
+  if (it.kind === "link" && !yt) {
+    const face = [icon("link"), h("b", {}, label), h("small", {}, hostOf(it.url))];
+    // The owner gets the pop-up, which is where Remove is.
+    if (data.owner) return h("button", { class: "tile link", type: "button", onclick: open, "aria-label": `Open link: ${label}` }, face);
+    return h("a", { class: "tile link", href: it.url, target: "_blank", rel: "noopener noreferrer" }, face);
+  }
   const src = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : photoUrl(it.file, 600);
   const pic = it.kind === "video" && LOCAL ? h("video", { src: `${src}#t=0.1`, preload: "metadata", muted: true, playsinline: true }) : picture(src, "");
   return h("button", { class: "tile", type: "button", onclick: open, "aria-label": `Open ${it.kind === "photo" ? "photo" : "video"}: ${label}` }, pic, it.kind === "photo" ? null : h("span", { class: "play" }, icon("play")), cap);
@@ -391,7 +399,7 @@ function view(items, i) {
   const move = (n) => ((i = (i + n + items.length) % items.length), put());
   const gone = h("button", { class: "quiet", type: "button" }, "Remove");
   const bar = h("div", { class: "view-bar" }, h("button", { class: "key round", type: "button", "aria-label": "Previous", onclick: () => move(-1) }, icon("left")), count, h("button", { class: "key round", type: "button", "aria-label": "Next", onclick: () => move(1) }, icon("right")));
-  const box = popup(`${year}`, "view", stage, words, h("div", { class: "view-foot" }, gone, items.length > 1 ? bar : null));
+  const box = popup(`${year}`, "view", stage, words, h("div", { class: "view-foot" }, data.owner ? gone : null, items.length > 1 ? bar : null));
   function put() {
     const it = items[i];
     const yt = it.kind === "link" && youtube(it.url);
@@ -484,10 +492,27 @@ function formPopup(title, button, fields, send) {
   return box;
 }
 
+function signOut() {
+  token = null;
+  store.set("sacko-pass", null);
+  showGate();
+}
+function ownerSignIn() {
+  const input = h("input", { type: "password", autocomplete: "current-password", autocapitalize: "none", spellcheck: "false", required: true });
+  formPopup("Owner sign-in", "Sign in", [field("Owner password", input)], async (signal, say) => {
+    say("Checking…");
+    const res = await ask("login", { password: input.value }, signal);
+    if (!res.owner) throw new Error("That's not the owner password.");
+    token = res.token;
+    store.set("sacko-pass", token);
+    data = await ask("all", {}, signal);
+    draw();
+    markDial();
+  });
+}
 function writeUp() {
   const y = year;
   const told = data.years[y];
-  const name = nameField();
   // Every punishment is called "The" plus one word. A write-up from before that
   // rule has its old headline moved into the story, so nothing is lost.
   const rest = (t) => t.trim().replace(/^the(\s+|$)/i, "");
@@ -496,12 +521,12 @@ function writeUp() {
   const title = h("input", { type: "text", maxlength: 24, autocapitalize: "words", value: named ? rest(old) : "", placeholder: "Lemonade", required: true });
   const story = h("textarea", { rows: 6, maxlength: 2000, placeholder: "How it went down, who was there, what was said." });
   story.value = [named ? "" : old, told?.story].filter(Boolean).join("\n\n");
-  formPopup(`${sackos.get(y).owner}’s punishment, ${y}`, "Save", [field("Name of the punishment (one word)", h("span", { class: "the" }, "The", title)), field("What did they have to do? (optional)", story), name.el], async (signal, say) => {
+  formPopup(`${sackos.get(y).owner}’s punishment, ${y}`, "Save", [field("Name of the punishment (one word)", h("span", { class: "the" }, "The", title)), field("What did they have to do? (optional)", story)], async (signal, say) => {
     const called = rest(title.value);
     if (!called) throw new Error("Give the punishment a name.");
     if (/\s/.test(called)) throw new Error("Use just one word after “The”.");
     say("Saving…");
-    data.years[y] = await ask("story", { year: y, title: `The ${called[0].toUpperCase()}${called.slice(1)}`, story: story.value, by: name.get() }, signal);
+    data.years[y] = await ask("story", { year: y, title: `The ${called[0].toUpperCase()}${called.slice(1)}`, story: story.value }, signal);
     if (y === year) draw();
     markDial();
   });

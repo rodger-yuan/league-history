@@ -2,6 +2,7 @@
 // under the Drive owner's account, and can only touch files it made itself.
 // Setup steps are in the site's README.
 const PASSWORD = "CHANGE ME"; // the league password; keep the quotes
+const OWNER_PASSWORD = "CHANGE ME TOO"; // yours alone: writes, edits and removes
 
 const FIRST_YEAR = 2016;
 const FOLDER = "Sacko Time Machine";
@@ -20,8 +21,9 @@ function doGet() {
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
-    if (d.action === "login") return reply({ token: login(d.password) });
+    if (d.action === "login") return reply(login(d.password));
     if (!goodToken(d.token)) return reply({ error: "Enter the password again.", signIn: true });
+    if (["story", "remove", "restore"].includes(d.action) && !isOwner(d.token)) no("Only the owner can change that.");
     const act = { all, story, link, start, piece, remove, restore }[d.action];
     return reply(act ? act(d) : { error: "Unknown request." });
   } catch (err) {
@@ -48,17 +50,23 @@ function login(password) {
   const cache = CacheService.getScriptCache();
   const misses = Number(cache.get("misses") || 0);
   if (misses >= 30) no("Too many wrong tries. Wait 15 minutes.");
-  if (sign(clean(password)) !== sign(clean(PASSWORD))) {
+  const owner = ownerReady() && sign(clean(password)) === sign(clean(OWNER_PASSWORD));
+  if (!owner && sign(clean(password)) !== sign(clean(PASSWORD))) {
     cache.put("misses", String(misses + 1), 900);
     no("That's not it. Try again.");
   }
   const until = Date.now() + 180 * DAY;
-  return `${until}.${sign(`${until}:${clean(PASSWORD)}`)}`;
+  return { owner, token: `${until}.${sign(owner ? ownerPass(until) : `${until}:${clean(PASSWORD)}`)}` };
 }
-function goodToken(token) {
+// Off until the owner's password is set to something the league doesn't know.
+const ownerReady = () => OWNER_PASSWORD !== "CHANGE ME TOO" && clean(OWNER_PASSWORD) !== "" && clean(OWNER_PASSWORD) !== clean(PASSWORD);
+const ownerPass = (until) => `owner:${until}:${clean(OWNER_PASSWORD)}`;
+function signedAs(token, pass) {
   const [until, sig] = String(token || "").split(".");
-  return Number(until) > Date.now() && sig === sign(`${until}:${clean(PASSWORD)}`);
+  return Number(until) > Date.now() && sig === sign(pass(until));
 }
+const isOwner = (token) => ownerReady() && signedAs(token, ownerPass);
+const goodToken = (token) => signedAs(token, (until) => `${until}:${clean(PASSWORD)}`) || isOwner(token);
 
 // ---------- What members see and write ----------
 const text = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
@@ -68,7 +76,7 @@ function yearOf(v) {
 }
 const newId = () => Utilities.getUuid().replace(/-/g, "").slice(0, 16);
 
-function all() {
+function all(d) {
   const years = {};
   const items = [];
   for (const [key, value] of Object.entries(props().getProperties())) {
@@ -78,7 +86,7 @@ function all() {
       if (!item.removed) items.push(item);
     }
   }
-  return { years, items: items.sort((a, b) => a.at - b.at) };
+  return { owner: isOwner(d.token), years, items: items.sort((a, b) => a.at - b.at) };
 }
 function story(d) {
   const y = yearOf(d.year);
