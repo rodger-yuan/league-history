@@ -5,6 +5,7 @@
 //   { year, picks:  [[overall, round, team, player, bid, slotTeam]],
 //     trades: [{week, at, how, teams, items: [[from, to, player]], picks: [[from, to, season, round, origTeam]]}],
 //     adds:   [[week, team, player, bid, at?]],
+//     drops:  [[week, team, player]] on ESPN, [[at, team, player]] on Sleeper,
 //     weeks:  {week: [[team, player, started, points]]} }
 //
 // `how` says where a trade's players came from: "listed" by the platform, or
@@ -19,6 +20,9 @@ import { dirname, resolve } from "node:path";
 const ESPN = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl";
 const SLEEPER = "https://api.sleeper.app/v1";
 const ESPN_POS = { 1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST" };
+// Auction buys at or under this price, dropped by this week, are not graded.
+const CUT_PRICE = 4;
+const CUT_WEEK = 2;
 const round2 = (n) => Math.round(n * 100) / 100;
 const readJson = async (f) => JSON.parse(await readFile(f, "utf8").catch(() => "null"));
 const save = async (f, d) => {
@@ -139,6 +143,7 @@ async function fetchEspnExtra(cfg, year, headers, have) {
   const picks = draft.map((p) => [p.overallPickNumber, p.roundId, p.teamId, p.playerId, p.bidAmount || 0]);
   const weeks = {};
   const adds = [];
+  const drops = [];
   const txs = [];
   const seen = new Set();
   for (let w = 0; w <= 17; w++) {
@@ -159,6 +164,7 @@ async function fetchEspnExtra(cfg, year, headers, have) {
         });
       if (t.status !== "EXECUTED") continue;
       for (const i of t.items || []) if (i.type === "ADD") adds.push([t.scoringPeriodId, i.toTeamId, i.playerId, t.bidAmount || 0]);
+        else if (i.type === "DROP") drops.push([t.scoringPeriodId, i.fromTeamId, i.playerId]);
     }
     const rows = [];
     for (const m of box?.schedule || [])
@@ -188,12 +194,12 @@ async function fetchEspnExtra(cfg, year, headers, have) {
     feed = (await get("/communication/?view=kona_league_communication", { "x-fantasy-filter": JSON.stringify(filter) })).topics || [];
   } catch {
     if (have?.fromFeed) feed = null;
-    else return { extra: { year, picks, trades: espnTrades(txs, picks, weeks, adds), adds, weeks }, names };
+    else return { extra: { year, picks, trades: espnTrades(txs, picks, weeks, adds), adds, drops, weeks }, names };
   }
   if (!feed) {
     const known = new Set(have.trades.flatMap((t) => t.items.map(String)));
     const later = espnTrades(txs, picks, weeks, adds).filter((t) => t.at > have.trades.at(-1).at + 864e5 && !t.items.some((i) => known.has(String(i))));
-    return { extra: { year, picks, trades: [...have.trades, ...later], adds, weeks, fromFeed: true }, names };
+    return { extra: { year, picks, trades: [...have.trades, ...later], adds, drops, weeks, fromFeed: true }, names };
   }
   const trades = feed
     .map((t) => {
@@ -204,7 +210,7 @@ async function fetchEspnExtra(cfg, year, headers, have) {
     })
     .filter((t) => t.items.length)
     .sort((a, b) => a.at - b.at);
-  return { extra: { year, picks, trades, adds, weeks, fromFeed: true }, names };
+  return { extra: { year, picks, trades, adds, drops, weeks, fromFeed: true }, names };
 }
 
 async function fetchSleeperExtra(leagueId, year) {
@@ -269,7 +275,7 @@ export async function collectExtras(root, cfg, entries, headers) {
         if (saved && e.season.complete) {
           const weeks = Object.fromEntries(Object.entries(saved.weeks).map(([w, rows]) => [w, rows.map((r) => [r[0], r[1], isStart(r[2]) ? 1 : 0, r[3]])]));
           const got = (adds || []).filter((a) => a[0] === "ADD").map((a) => [a[2], a[4], a[5], a[6]]);
-          extra = { year: e.year, picks: saved.picks.map((p) => p.slice(0, 5)), trades: espnTrades(saved.trades, saved.picks, weeks, got), adds: got, weeks };
+          extra = { year: e.year, picks: saved.picks.map((p) => p.slice(0, 5)), trades: espnTrades(saved.trades, saved.picks, weeks, got), adds: got, drops: (adds || []).filter((a) => a[0] === "DROP").map((a) => [a[2], a[3], a[5]]), weeks };
           Object.assign(names, (await readJson(resolve(root, ".espn-import/players.json"))) || {});
         } else if (!e.season.complete) {
           const r = await fetchEspnExtra(cfg, e.year, headers, have);
@@ -721,12 +727,16 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
       if (!sleeper) {
         const total = new Map();
         for (const [, d] of weeks) for (const r of d.rows) total.set(r.pid, (total.get(r.pid) || 0) + r.pts);
+        out.auction = s.e.raw.settings?.draftSettings?.type === "AUCTION";
+        // A cheap auction buy dropped by the end of week 2 is not a bargain or a
+        // bust, wherever he ended up, so it gets no edge.
+        const cut = new Map();
+        for (const [w, , pid] of x.drops || []) if (w <= CUT_WEEK) cut.set(pid, Math.max(1, Math.min(w, cut.get(pid) ?? w)));
         for (const [no, rd, id, pid, bid] of x.picks) {
           if (!owner.has(id)) continue;
           const p = info(pid);
-          out.draft.push([owner.get(id), p.name, p.pos, rd, no, bid, weeks.size ? round2(total.get(String(pid)) || 0) : null, null]);
+          out.draft.push([owner.get(id), p.name, p.pos, rd, no, bid, weeks.size ? round2(total.get(String(pid)) || 0) : null, null, ...(out.auction && bid <= CUT_PRICE && cut.has(pid) ? [cut.get(pid)] : [])]);
         }
-        out.auction = s.e.raw.settings?.draftSettings?.type === "AUCTION";
         out.budget = s.e.raw.settings?.draftSettings?.auctionBudget || 200;
       }
     }
@@ -737,7 +747,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
   // Draft surplus: points above what that position and price usually returned,
   // measured separately for auction and snake drafts.
   for (const auction of [true, false]) {
-    const drafts = [...bySeason.values()].filter((o) => Boolean(o.auction) === auction).flatMap((o) => o.draft.filter((p) => p[6] != null));
+    const drafts = [...bySeason.values()].filter((o) => Boolean(o.auction) === auction).flatMap((o) => o.draft.filter((p) => p[6] != null && p[8] == null));
     const price = (p) => (auction ? Math.sqrt(p[5]) : Math.log(p[4]));
     for (const pos of new Set(drafts.map((p) => p[2]))) {
       const same = drafts.filter((p) => p[2] === pos);

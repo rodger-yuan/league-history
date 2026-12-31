@@ -509,6 +509,9 @@ const rankOf = (L, m, by, dir = "max") => {
 function managersBoard(L, link) {
   const list = L.managers.filter((m) => m.active);
   const former = L.managers.filter((m) => !m.active);
+  const edges = careerEdges(L);
+  const auction = L.seasons.some((x) => x.auction);
+  const unit = L.dynasty ? "market value" : "points";
   const cols = [
     { label: "Manager", get: (m) => link("managers", m.slug, m.name), sort: (m) => m.name },
     { label: "W-L", num: true, get: (m) => rec(m.w, m.l, m.t), sort: (m) => m.w },
@@ -517,12 +520,15 @@ function managersBoard(L, link) {
     { label: "💩", title: "Sackos", num: true, get: (m) => m.sackos.length || "·", sort: (m) => m.sackos.length },
     { label: "Avg", num: true, title: "Average score", get: (m) => num(m.avg, 1), sort: (m) => m.avg },
     { label: "Luck", num: true, title: "Wins above expected", get: (m) => signed1(m.luck), sort: (m) => m.luck, cls: (m) => (m.luck >= 0 ? "pos-v" : "neg-v") },
+    edgeCol(auction ? "Auction" : L.dynasty ? "Rookies" : "Draft", (m) => edges.get(m.name).draft, `${auction ? "Auction" : L.dynasty ? "Rookie draft" : "Draft"} edge a season, in ${unit}`),
+    edgeCol("Trade", (m) => edges.get(m.name).trade, `Trade edge a season, in ${unit}`),
+    edgeCol("Waiver", (m) => edges.get(m.name).waiver, `Waiver edge a season, in ${unit}`),
     { label: "Playoffs", num: true, get: (m) => `${m.playoffYears.length}/${m.playoffSeasons}`, sort: (m) => m.playoffYears.length },
     { label: "Lineup", num: true, title: "Share of the best possible points", get: (m) => (m.opt ? `${num((m.act / m.opt) * 100, 1)}%` : "·"), sort: (m) => (m.opt ? m.act / m.opt : 0) },
     { label: "Trades", num: true, get: (m) => m.trades ?? "·", sort: (m) => m.trades ?? 0 },
   ];
   return [
-    section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""}`, table(cols, list, { sort: "Pct" })),
+    section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""} ${auction ? "Auction" : L.dynasty ? "Rookies" : "Draft"}, Trade and Waiver are edge a season in ${unit}${L.dynasty ? "" : `, ${since(L)} on`}.`, table(cols, list, { sort: "Pct" })),
     former.length ? section("Former managers", null, table(cols, former, { sort: "Pct" })) : null,
   ];
 }
@@ -731,9 +737,10 @@ function managerPlayers(L, m) {
 }
 
 const draftRows = (L, owner) =>
-  L.seasons.flatMap((x) => x.draft.filter((p) => !owner || p[0] === owner).map((p) => ({ year: x.year, auction: x.auction, budget: x.budget, owner: p[0], name: p[1], pos: p[2], round: p[3], no: p[4], bid: p[5], pts: p[6], edge: x.regularDone ? p[7] : null })));
+  L.seasons.flatMap((x) => x.draft.filter((p) => !owner || p[0] === owner).map((p) => ({ year: x.year, auction: x.auction, budget: x.budget, owner: p[0], name: p[1], pos: p[2], round: p[3], no: p[4], bid: p[5], pts: p[6], edge: x.regularDone ? p[7] : null, cut: p[8] })));
 const costOf = (r) => (r.auction ? `$${r.bid}` : `R${r.round}, #${r.no}`);
 const EDGE_NOTE = "Edge is season points above what that position usually returned at that price.";
+const edgeNote = (auction) => (auction ? `${EDGE_NOTE} ${CUT_NOTE}` : EDGE_NOTE);
 const edgeTable = (list, who) =>
   table(
     [
@@ -888,7 +895,7 @@ function managerDraft(L, m) {
       return p ? cell(pos, p.name, `${p.years.length}× · ${p.years.sort().map((y) => `’${String(y).slice(2)}`).join(" ")}`) : null;
     }),
   );
-  const steals = section(isAuction ? "Best bargains" : "Best picks", EDGE_NOTE, edgeTable(byEdge(rows, -1).slice(0, 10)));
+  const steals = section(isAuction ? "Best bargains" : "Best picks", edgeNote(isAuction), edgeTable(byEdge(rows, -1).slice(0, 10)));
   const busts = section("Biggest busts", null, edgeTable(byEdge(rows, 1).slice(0, 10)));
   if (!isAuction) {
     const { list } = draftSkill(L);
@@ -923,14 +930,35 @@ function managerDraft(L, m) {
   const [mine, league] = [splitOf(rows), splitOf(leagueRows)];
   const stars = mean(yearly, (x) => x.stars);
   const top = [...rows].sort((a, b) => b.bid - a.bid)[0];
-  const priced = rows.filter((r) => r.edge != null);
+  const auctions = auctionTeams(L).filter((d) => d.owner === m.name && d.edge != null);
+  const ranked = auctionCareers(L).filter((c) => c.m.active && c.edge != null).sort((a, b) => b.edge - a.edge);
+  const place = ranked.findIndex((c) => c.m === m) + 1;
+  const edge = meanOf(auctions, (d) => d.edge);
   return [
     cells(
       cell("Record buy", `$${top.bid}`, `${top.name}, ${top.year}`, "gold"),
       cell("Style", stars > 0.62 ? "Stars & scrubs" : stars < 0.5 ? "Spread out" : "Balanced", `${num(stars * 100, 0)}% on top two players`),
-      cell("Left unspent", `$${num(mean(yearly, (x) => x.left), 1)}`, "average a year"),
-      priced.length ? cell("Auction edge", signed1(priced.reduce((n, r) => n + r.edge, 0) / years.length), "points a year vs price") : null,
+      cell("Left unspent", `$${num(mean(yearly, (x) => x.left), 0)}`, "average a year"),
+      edge != null ? cell("Auction edge", signed0(edge), `points a year${place ? ` · ${ordinal(place)} of ${ranked.length}` : ""}`, edge >= 0 ? "up" : "down") : null,
     ),
+    auctions.length
+      ? section(
+          "Every auction",
+          null,
+          table(
+            [
+              { label: "Year", get: (d) => d.year },
+              edgeCol("Edge", (d) => d.edge),
+              { label: "Rank", num: true, get: (d) => `${d.rank}/${d.of}`, sort: (d) => -d.rank },
+              { label: "Hit", num: true, get: (d) => pct0(d.hit), sort: (d) => d.hit },
+              { label: "Finish", get: seasonEnd, sort: endOrder },
+              { label: "Best buy", get: (d) => `${d.graded[0].name} $${d.graded[0].bid}`, sort: (d) => d.graded[0].edge },
+            ],
+            auctions,
+            { sort: "Year" },
+          ),
+        )
+      : null,
     section(
       "Where the money goes",
       "Share of budget by position. The tick is the league.",
@@ -1090,6 +1118,7 @@ function seasonStandings(L, x, link) {
       x.sacko && x.regularDone ? cell("Sacko", person(x.sacko), null, "down") : null,
       cell("Average score", played ? num(total / played, 1) : "—"),
       traders?.value ? cell("Most trades", traders.value, traders.holders.map((t) => t.owner).join(", ")) : null,
+      draftEnds(L, x),
     ),
     section(
       "Standings",
@@ -1204,18 +1233,19 @@ function seasonPlayers(L, x) {
   ];
 }
 
-function seasonDraft(L, x) {
+function seasonDraft(L, x, link) {
   const rows = draftRows({ seasons: [x] });
   const judgedRows = byEdge(rows, -1);
   return [
-    judgedRows.length ? section(x.auction ? "Best bargains" : "Best picks", EDGE_NOTE, edgeTable(judgedRows.slice(0, 10), true)) : null,
+    draftGrades(L, x, link),
+    judgedRows.length ? section(x.auction ? "Best bargains" : "Best picks", null, edgeTable(judgedRows.slice(0, 10), true)) : null,
     judgedRows.length ? section("Biggest busts", null, edgeTable(byEdge(rows, 1).slice(0, 10), true)) : null,
     section(
       x.auction ? "Every purchase" : "Every pick",
-      null,
+      rows.some((r) => r.cut) ? "“Cut” marks a cheap buy dropped in the first two weeks, so not graded." : null,
       table(
         [
-          { label: "Player", get: (r) => r.name },
+          { label: "Player", get: (r) => (r.cut ? h("span", {}, r.name, h("small", { class: "cut" }, " Cut")) : r.name), sort: (r) => r.name },
           { label: "Pos", get: (r) => r.pos },
           { label: "By", get: (r) => r.owner },
           { label: x.auction ? "Bid" : "Pick", num: true, get: (r) => (x.auction ? `$${r.bid}` : r.no), sort: (r) => (x.auction ? r.bid : r.no) },
@@ -1308,6 +1338,10 @@ function recordsView(L, tab, link) {
   if (tab === "season") {
     const missed = teams.filter((t) => !t.playoff);
     const made = teams.filter((t) => t.playoff);
+    const over = L.seasons.filter((x) => x.complete);
+    const crowned = over.flatMap((x) => x.teams.filter((t) => isChamp(x, t.owner)));
+    const buried = over.flatMap((x) => x.teams.filter((t) => x.sacko === t.owner));
+    const line = (t) => `${t.year}, ${rec(t.w, t.l, t.t)}`;
     const xw = (t) => `${t.year}, ${t.w} wins, ${num(t.xw, 1)} expected`;
     return [
       section(
@@ -1321,6 +1355,18 @@ function recordsView(L, tab, link) {
           record("Most points against", best(teams, (t) => t.avgPa), (v) => `${num(v)} a week`, who, yr),
           record("Weekly high scores", best(teams, (t) => t.highs), String, who, yr),
           teams.some((t) => t.trades) ? record("Most trades", best(teams, (t) => t.trades ?? NaN), String, who, yr) : null,
+        ),
+      ),
+      section(
+        "Titles and Sackos",
+        null,
+        records(
+          record("Fewest wins, won the title", best(crowned, (t) => t.w, "min"), String, who, line),
+          record("Most wins, won the title", best(crowned, (t) => t.w), String, who, line),
+          record("Lowest average, won the title", best(crowned.filter(lowOk), (t) => t.avg, "min"), num, who, line),
+          record("Most wins, got the Sacko", best(buried, (t) => t.w), String, who, line),
+          record("Fewest wins, got the Sacko", best(buried, (t) => t.w, "min"), String, who, line),
+          record("Highest average, got the Sacko", best(buried, (t) => t.avg), num, who, line),
         ),
       ),
       section(
@@ -1402,6 +1448,7 @@ function recordsView(L, tab, link) {
     ];
   }
   if (tab === "waivers") return waiverView(L, link);
+  if (tab === "auction") return auctionRecords(L);
   const trades = judged(allTrades(L)).sort((a, b) => b.swing - a.swing);
   const totals = M.map((m) => {
     const mine = trades.filter((t) => t.sides.some((q) => q.owner === m.name));
@@ -1546,36 +1593,7 @@ function insightsView(L, tab, link) {
     ];
   if (tab === "drafting") return draftingView(L, link);
   if (tab === "window") return windowView(L, link);
-  if (tab === "auction") {
-    const rows = draftRows(L).filter((r) => r.auction);
-    const list = active
-      .map((m) => {
-        const mine = rows.filter((r) => r.owner === m.name);
-        const years = new Set(mine.map((r) => r.year)).size;
-        const rated = mine.filter((r) => r.edge != null);
-        const ry = new Set(rated.map((r) => r.year)).size;
-        return { m, years, split: splitOf(mine), edge: ry ? rated.reduce((n, r) => n + r.edge, 0) / ry : 0, max: Math.max(...mine.map((r) => r.bid)) };
-      })
-      .filter((x) => x.years);
-    return [
-      section(
-        "Auction styles",
-        `Share of budget by position, and edge: points a year above what the money usually buys. ${Math.min(...rows.map((r) => r.year))} on.`,
-        table(
-          [
-            { label: "Manager", get: (x) => link("managers", `${x.m.slug}/draft`, x.m.name), sort: (x) => x.m.name },
-            { label: "Edge", num: true, get: (x) => signed1(x.edge), sort: (x) => x.edge, cls: (x) => (x.edge >= 0 ? "pos-v" : "neg-v") },
-            ...["QB", "RB", "WR", "TE"].map((p) => ({ label: p, num: true, get: (x) => `${num(x.split[p] * 100, 0)}%`, sort: (x) => x.split[p] })),
-            { label: "Top bid", num: true, get: (x) => `$${x.max}`, sort: (x) => x.max },
-          ],
-          list,
-          { sort: "Edge" },
-        ),
-      ),
-      section("Best bargains ever", EDGE_NOTE, edgeTable(byEdge(rows, -1).slice(0, 10), true)),
-      section("Biggest busts ever", null, edgeTable(byEdge(rows, 1).slice(0, 10), true)),
-    ];
-  }
+  if (tab === "auction") return auctionInsights(L, link);
   const count = new Map();
   for (const t of allTrades(L)) {
     const o = [...new Set(t.sides.map((q) => q.owner))].filter((n) => n !== "?");
@@ -1655,6 +1673,338 @@ function windowView(L, link) {
         ],
         pts,
         { sort: "Avg" },
+      ),
+    ),
+  ];
+}
+
+// ---------- Auctions ----------
+
+const CUT_NOTE = "Buys of $4 or less who were dropped in the first two weeks don't count, and neither do kickers or defenses.";
+const TIERS = [["$1–4", 0, 4], ["$5–19", 5, 19], ["$20–39", 20, 39], ["$40+", 40, 999]];
+const skillPos = (r) => !["K", "D/ST"].includes(r.pos);
+const pct0 = (n) => `${num(n * 100, 0)}%`;
+const addUp = (list, f) => list.reduce((n, r) => n + f(r), 0);
+const meanOf = (list, f) => (list.length ? addUp(list, f) / list.length : null);
+
+// One row per team per draft: what it spent and how it turned out. Works for
+// snake drafts too, minus the money.
+function draftTeams(L) {
+  if (L._draftTeams) return L._draftTeams;
+  const all = draftRows(L);
+  const out = L.seasons.flatMap((x) => {
+    const mine = all.filter((r) => r.year === x.year);
+    const list = x.teams
+      .map((t) => {
+        const rows = mine.filter((r) => r.owner === t.owner).sort((a, b) => b.bid - a.bid);
+        const graded = byEdge(rows, -1);
+        return {
+          x, t, rows, graded,
+          owner: t.owner,
+          year: x.year,
+          edge: graded.length ? addUp(graded, (r) => r.edge) : null,
+          hit: graded.length ? graded.filter((r) => r.edge > 0).length / graded.length : null,
+          left: (x.budget || 0) - addUp(rows, (r) => r.bid),
+          top2: addUp(rows.slice(0, 2), (r) => r.bid) / (x.budget || 1),
+          dollar: rows.filter((r) => r.bid === 1 && skillPos(r)).length,
+        };
+      })
+      .filter((d) => d.rows.length);
+    const order = list.filter((d) => d.edge != null).sort((a, b) => b.edge - a.edge);
+    order.forEach((d, i) => ([d.rank, d.of] = [i + 1, order.length]));
+    return list;
+  });
+  return (L._draftTeams = out);
+}
+const auctionTeams = (L) => draftTeams(L).filter((d) => d.x.auction);
+const seasonEnd = (d) => (isChamp(d.x, d.owner) ? "🏆" : d.x.runnerUp === d.owner ? "🥈" : d.x.sacko === d.owner ? "💩" : d.t.playoff ? "Playoffs" : "");
+const endOrder = (d) => (isChamp(d.x, d.owner) ? 4 : d.x.runnerUp === d.owner ? 3 : d.t.playoff ? 2 : d.x.sacko === d.owner ? 0 : 1);
+const draftWord = (x) => (x.auction ? "auction" : "draft");
+
+// Best and worst draft of one season, for its overview and its draft tab.
+function draftEnds(L, x) {
+  const list = draftTeams(L).filter((d) => d.year === x.year && d.rank).sort((a, b) => a.rank - b.rank);
+  if (!list.length) return [];
+  const [a, z] = [list[0], list.at(-1)];
+  return [cell(`Best ${draftWord(x)}`, a.owner, `${signed0(a.edge)} edge`, "up"), cell(`Worst ${draftWord(x)}`, z.owner, `${signed0(z.edge)} edge`, "down")];
+}
+function draftGrades(L, x, link) {
+  const list = draftTeams(L).filter((d) => d.year === x.year && d.rank);
+  if (!list.length) return null;
+  const name = (r) => `${r.name}${x.auction ? ` $${r.bid}` : ""}`;
+  return section(
+    x.auction ? "Who won the auction" : "Who won the draft",
+    `Edge is season points above what those ${x.auction ? "prices" : "picks"} usually return. ${x.auction ? CUT_NOTE : "Kickers and defenses don't count."}`,
+    cells(draftEnds(L, x)),
+    table(
+      [
+        { label: "Manager", get: (d) => link("managers", `${slug(d.owner)}/draft`, d.owner), sort: (d) => d.owner },
+        edgeCol("Edge", (d) => d.edge),
+        { label: "Hit", num: true, title: "Share of picks that beat the usual return", get: (d) => pct0(d.hit), sort: (d) => d.hit },
+        { label: "Finish", get: seasonEnd, sort: endOrder },
+        { label: "Best", get: (d) => name(d.graded[0]), sort: (d) => d.graded[0].edge },
+        { label: "Worst", get: (d) => name(d.graded.at(-1)), sort: (d) => -d.graded.at(-1).edge },
+        x.auction ? { label: "Unspent", num: true, get: (d) => `$${d.left}`, sort: (d) => d.left } : null,
+      ].filter(Boolean),
+      list,
+      { sort: "Edge" },
+    ),
+  );
+}
+
+function auctionCareers(L) {
+  const teams = auctionTeams(L);
+  return L.managers
+    .map((m) => {
+      const mine = teams.filter((d) => d.owner === m.name);
+      const scored = mine.filter((d) => d.edge != null).sort((a, b) => b.year - a.year);
+      const graded = scored.flatMap((d) => d.graded);
+      return { m, name: m.name, mine, scored, graded, rows: mine.flatMap((d) => d.rows), edge: meanOf(scored, (d) => d.edge), recent: meanOf(scored.slice(0, 3), (d) => d.edge), hit: meanOf(graded, (r) => (r.edge > 0 ? 1 : 0)), good: scored.filter((d) => d.edge > 0).length };
+    })
+    .filter((c) => c.mine.length);
+}
+
+// Career edges for the managers board, all as averages a season so long and
+// short careers compare. Dynasty is measured in market value, the rest in points.
+function careerEdges(L) {
+  if (L._edges) return L._edges;
+  const trades = judged(allTrades(L));
+  const waivers = new Map(waiverTotals(L).map((x) => [x.m.name, L.dynasty ? x.gain / x.n : x.pts / x.n]));
+  const tradeYears = new Set(L.seasons.filter((x) => x.trades.length).map((x) => x.year));
+  const rookies = L.dynasty ? rookieRows(L).filter((r) => r.edge != null) : [];
+  const auction = L.seasons.some((x) => x.auction);
+  const drafts = draftTeams(L).filter((d) => d.edge != null && (!auction || d.x.auction));
+  return (L._edges = new Map(
+    L.managers.map((m) => {
+      const years = L.seasons.filter((x) => tradeYears.has(x.year) && x.teams.some((t) => t.owner === m.name)).length;
+      const net = addUp(trades, (t) => { const q = t.sides.find((z) => z.owner === m.name); return q ? lead(t, q) : 0; });
+      const picks = rookies.filter((r) => r.owner === m.name);
+      const draft = L.dynasty ? (picks.length ? addUp(picks, (r) => r.edge) / new Set(picks.map((r) => r.year)).size : null) : meanOf(drafts.filter((d) => d.owner === m.name), (d) => d.edge);
+      return [m.name, { draft, trade: years ? net / years : null, waiver: waivers.get(m.name) ?? null }];
+    }),
+  ));
+}
+
+function auctionRecords(L) {
+  const teams = auctionTeams(L);
+  const rows = teams.flatMap((d) => d.rows);
+  if (!rows.length) return [h("p", { class: "note" }, "No auctions on record.")];
+  const from = Math.min(...rows.map((r) => r.year));
+  const graded = byEdge(rows, -1);
+  const scored = teams.filter((d) => d.edge != null).sort((a, b) => b.edge - a.edge);
+  const careers = auctionCareers(L);
+  const regular = careers.filter((c) => c.scored.length >= 2);
+  const player = (r) => r.name;
+  const own = (d) => d.owner;
+  const yr = (d) => String(d.year);
+  const deal = (r) => `$${r.bid}, ${r.owner} ${r.year}`;
+  const dollars = (v) => `$${num(v, 0)}`;
+  const points = (v) => `${num(v, 0)} pts`;
+  const pairs = new Map();
+  const pool = new Map();
+  for (const r of rows.filter(skillPos))
+    for (const [map, key] of [[pairs, `${r.owner}|${r.name}`], [pool, r.name]]) {
+      const p = map.get(key) || { owner: r.owner, name: r.name, years: [], bid: 0 };
+      p.years.push(r.year);
+      p.bid += r.bid;
+      map.set(key, p);
+    }
+  const [loves, market] = [[...pairs.values()], [...pool.values()]];
+  const span = (p) => p.years.sort().map((y) => `’${String(y).slice(2)}`).join(" ");
+  const run = (d) => `${d.year} ${seasonEnd(d)}`.trim();
+  const spent = (d, pos) => addUp(d.rows.filter((r) => r.pos === pos), (r) => r.bid);
+  const teamTable = (l) => table([{ label: "Manager", get: own }, { label: "Year", num: true, get: (d) => d.year }, edgeCol("Edge", (d) => d.edge), { label: "Finish", get: seasonEnd, sort: endOrder }], l);
+  const over = scored.filter((d) => d.x.complete);
+  const kings = over.filter((d) => isChamp(d.x, d.owner));
+  const big = graded.filter((r) => r.bid >= 40);
+  return [
+    section("Best auctions", `Edge is season points above what those prices usually return, ${from} on. ${CUT_NOTE}`, teamTable(scored.slice(0, 5))),
+    section("Worst auctions", null, teamTable(scored.slice(-5).reverse())),
+    section("Best bargains", null, edgeTable(graded.slice(0, 10), true)),
+    section("Biggest busts", null, edgeTable(graded.slice(-10).reverse(), true)),
+    section(
+      "Highest price paid",
+      null,
+      cells(
+        ["QB", "RB", "WR", "TE", "K", "D/ST"].map((p) => {
+          const f = best(rows.filter((r) => r.pos === p), (r) => r.bid);
+          return f && cell(p, `$${f.value}`, f.holders.length > 2 ? `${f.holders.length} players` : f.holders.map((r) => `${r.name}, ${r.owner} ${r.year}`).join(" · "));
+        }),
+      ),
+    ),
+    section(
+      "Purchases",
+      null,
+      records(
+        record("Most points from a buy", best(graded, (r) => r.pts), points, player, deal),
+        record("Best $1 player", best(graded.filter((r) => r.bid === 1), (r) => r.pts), points, player, (r) => `${r.owner} ${r.year}`),
+        record("Best return on $40 or more", best(big, (r) => r.edge), signed1, player, deal),
+        record("Fewest points, $40 or more", best(big, (r) => r.pts, "min"), points, player, deal),
+      ),
+    ),
+    section(
+      "One auction",
+      null,
+      records(
+        record("Most spent on two players", best(teams, (d) => addUp(d.rows.slice(0, 2), (r) => r.bid)), dollars, own, (d) => `${d.year}, ${d.rows.slice(0, 2).map(player).join(" & ")}`),
+        record("Cheapest top buy", best(teams, (d) => d.rows[0].bid, "min"), dollars, own, (d) => `${d.year}, ${d.rows[0].name}`),
+        record("Most players at $20 or more", best(teams, (d) => d.rows.filter((r) => r.bid >= 20).length), String, own, yr),
+        record("Most $1 players", best(teams, (d) => d.dollar), String, own, yr),
+        record("Most spent on running backs", best(teams, (d) => spent(d, "RB")), dollars, own, yr),
+        record("Most spent on receivers", best(teams, (d) => spent(d, "WR")), dollars, own, yr),
+        record("Most money left unspent", best(teams, (d) => d.left || NaN), dollars, own, yr),
+        record("Best hit rate", best(scored, (d) => d.hit), pct0, own, yr),
+      ),
+    ),
+    section(
+      "Did it matter?",
+      null,
+      records(
+        record("Best auction, missed the playoffs", best(over.filter((d) => !d.t.playoff), (d) => d.edge), signed0, own, run),
+        record("Worst auction, made the playoffs", best(over.filter((d) => d.t.playoff), (d) => d.edge, "min"), signed0, own, run),
+        record("Best auction by a champion", best(kings, (d) => d.edge), signed0, own, yr),
+        record("Worst auction by a champion", best(kings, (d) => d.edge, "min"), signed0, own, yr),
+        record("Best auction, got the Sacko", best(over.filter((d) => d.x.sacko === d.owner), (d) => d.edge), signed0, own, yr),
+      ),
+    ),
+    section(
+      "Careers",
+      "Averages need two graded auctions.",
+      records(
+        record("Best average edge", best(regular, (c) => c.edge), signed0, (c) => c.name, (c) => plural(c.scored.length, "auction")),
+        record("Worst average edge", best(regular, (c) => c.edge, "min"), signed0, (c) => c.name, (c) => plural(c.scored.length, "auction")),
+        record("Auctions won (best edge)", best(careers, (c) => c.scored.filter((d) => d.rank === 1).length), String, (c) => c.name),
+        record("Best hit rate", best(regular, (c) => c.hit), pct0, (c) => c.name),
+        record("Bought the same player most", best(loves, (p) => p.years.length), (v) => `${v}×`, (p) => p.owner, (p) => `${p.name} ${span(p)}`),
+        record("Most spent on one player", best(loves, (p) => p.bid), dollars, (p) => p.owner, (p) => `${p.name} ${span(p)}`),
+        record("Most money drawn by a player", best(market, (p) => p.bid), dollars, (p) => p.name, (p) => plural(p.years.length, "auction")),
+      ),
+    ),
+  ];
+}
+
+function auctionInsights(L, link) {
+  const teams = auctionTeams(L);
+  const careers = auctionCareers(L).filter((c) => c.m.active);
+  const rows = teams.flatMap((d) => d.rows);
+  const graded = byEdge(rows, -1);
+  const from = Math.min(...rows.map((r) => r.year));
+  const who = () => ({ label: "Manager", get: (c) => link("managers", `${c.m.slug}/draft`, c.name), sort: (c) => c.name });
+  const POS4 = ["QB", "RB", "WR", "TE"];
+  const tier = ([, a, b]) => (r) => r.bid >= a && r.bid <= b;
+  const hitOf = (l) => meanOf(l, (r) => (r.edge > 0 ? 1 : 0));
+  const lift = (c, f) => meanOf(c.graded.filter(f), (r) => r.edge);
+  const over = teams.filter((d) => d.x.complete && d.edge != null);
+  const ends = [["Champions", (d) => isChamp(d.x, d.owner)], ["Playoff teams", (d) => d.t.playoff], ["Missed", (d) => !d.t.playoff], ["Sackos", (d) => d.x.sacko === d.owner]];
+  const top = over.filter((d) => d.rank <= d.of / 2);
+  const low = over.filter((d) => d.rank > d.of / 2);
+  const made = (l) => pct0(meanOf(l, (d) => (d.t.playoff ? 1 : 0)));
+  const kings = over.filter((d) => isChamp(d.x, d.owner));
+  const years = [...new Set(rows.map((r) => r.year))];
+  // Purchases are numbered in the order they came up, so split each auction in three.
+  const last = new Map(years.map((y) => [y, Math.max(...rows.filter((r) => r.year === y).map((r) => r.no))]));
+  const stages = ["First third", "Middle third", "Last third"].map((label, i) => {
+    const l = graded.filter((r) => Math.floor(((r.no - 1) / last.get(r.year)) * 3) === i);
+    return { label, bid: meanOf(l, (r) => r.bid), edge: meanOf(l, (r) => r.edge), hit: hitOf(l) };
+  });
+  const yearly = years.map((year) => {
+    const l = rows.filter((r) => r.year === year);
+    return { year, split: splitOf(l), top: best(l, (r) => r.bid).holders[0] };
+  });
+  const usual = (l) => (l.length >= 5 ? `${num(meanOf(l, (r) => r.pts), 0)} · ${pct0(hitOf(l))}` : "·");
+  return [
+    section(
+      "Who runs the best auction",
+      `Edge is points a season above what the money usually buys, ${from} on. Hit is the share of buys that beat their price. Good is auctions that came out ahead. ${CUT_NOTE}`,
+      table(
+        [
+          who(),
+          edgeCol("Edge", (c) => c.edge, "Average edge per auction"),
+          { label: "Hit", num: true, get: (c) => (c.hit == null ? "·" : pct0(c.hit)), sort: (c) => c.hit ?? -1 },
+          { label: "Good", num: true, get: (c) => `${c.good}/${c.scored.length}`, sort: (c) => c.good / (c.scored.length || 1) },
+          edgeCol("Last 3", (c) => c.recent, "Average edge over the last three auctions"),
+        ],
+        careers,
+        { sort: "Edge" },
+      ),
+    ),
+    over.length
+      ? section(
+          "Does the auction decide the season?",
+          "Average edge by how the season ended.",
+          cells(
+            ends.map(([label, f]) => {
+              const l = over.filter(f);
+              return l.length ? cell(label, signed0(meanOf(l, (d) => d.edge)), `average rank ${num(meanOf(l, (d) => d.rank), 1)}`) : null;
+            }),
+            cell("Top-half auctions", made(top), "made the playoffs"),
+            cell("Bottom-half auctions", made(low), "made the playoffs"),
+          ),
+          table(
+            [
+              { label: "Champion", get: (d) => d.owner },
+              { label: "Year", num: true, get: (d) => d.year },
+              { label: "Rank", num: true, get: (d) => `${d.rank}/${d.of}`, sort: (d) => -d.rank },
+              edgeCol("Edge", (d) => d.edge),
+              { label: "Best buy", get: (d) => `${d.graded[0].name} $${d.graded[0].bid}`, sort: (d) => d.graded[0].edge },
+            ],
+            kings,
+            { sort: "Year" },
+          ),
+        )
+      : null,
+    section(
+      "What the money buys",
+      "Average season points at each price, then how often the buy beat the usual return. A dot means fewer than five buys.",
+      table(
+        [
+          { label: "Price", get: (t) => t[0], fixed: true },
+          ...POS4.map((p) => ({ label: p, num: true, fixed: true, get: (t) => usual(graded.filter((r) => r.pos === p && tier(t)(r))) })),
+        ],
+        TIERS,
+      ),
+    ),
+    section("Edge by price", "Points a buy above the usual return, by what was paid.", table([who(), ...TIERS.map((t) => edgeCol(t[0], (c) => lift(c, tier(t))))], careers, { sort: "$40+" })),
+    section("Edge by position", "Points a buy above the usual return, by position.", table([who(), ...POS4.map((p) => edgeCol(p, (c) => lift(c, (r) => r.pos === p)))], careers, { sort: "RB" })),
+    section(
+      "Spending styles",
+      "Share of budget by position. Top 2 is the share spent on the two priciest players, $1s is one-dollar players a year, and Left is the average unspent.",
+      table(
+        [
+          who(),
+          { label: "Top 2", num: true, get: (c) => pct0(meanOf(c.mine, (d) => d.top2)), sort: (c) => meanOf(c.mine, (d) => d.top2) },
+          ...POS4.map((p) => ({ label: p, num: true, get: (c) => pct0(splitOf(c.rows)[p]), sort: (c) => splitOf(c.rows)[p] })),
+          { label: "$1s", num: true, get: (c) => num(meanOf(c.mine, (d) => d.dollar), 1), sort: (c) => meanOf(c.mine, (d) => d.dollar) },
+          { label: "Left", num: true, get: (c) => `$${num(meanOf(c.mine, (d) => d.left), 0)}`, sort: (c) => meanOf(c.mine, (d) => d.left) },
+        ],
+        careers,
+        { sort: "Top 2" },
+      ),
+    ),
+    section(
+      "When to buy",
+      "By the order players came up for bid.",
+      table(
+        [
+          { label: "Came up", get: (r) => r.label, fixed: true },
+          { label: "Avg price", num: true, fixed: true, get: (r) => `$${num(r.bid, 0)}` },
+          { ...edgeCol("Edge", (r) => r.edge), fixed: true, get: (r) => signed1(r.edge) },
+          { label: "Hit", num: true, fixed: true, get: (r) => pct0(r.hit) },
+        ],
+        stages,
+      ),
+    ),
+    section(
+      "How the market moved",
+      "Share of the whole league's money by position each year.",
+      table(
+        [
+          { label: "Year", get: (y) => y.year },
+          ...POS4.map((p) => ({ label: p, num: true, get: (y) => pct0(y.split[p]), sort: (y) => y.split[p] })),
+          { label: "Top price", get: (y) => `${y.top.name} $${y.top.bid}`, sort: (y) => y.top.bid },
+        ],
+        yearly,
+        { sort: "Year" },
       ),
     ),
   ];
@@ -2172,6 +2522,7 @@ const SECTIONS = [
   ["insights", "Insights", "M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7"],
 ];
 const RECORD_TABS = [["career", "Career"], ["season", "Season"], ["game", "Game"], ["players", "Players"], ["trades", "Trades"], ["waivers", "Waivers"]];
+const recordTabs = (L) => (L.seasons.some((x) => x.auction) ? [...RECORD_TABS, ["auction", "Auction"]] : RECORD_TABS);
 let leagues = [];
 
 function route() {
@@ -2225,7 +2576,7 @@ function render() {
       view(L, x, link),
     ];
   } else {
-    const tabs = { records: RECORD_TABS, playoffs: PLAYOFF_TABS }[sec] || insightTabs(L);
+    const tabs = { records: recordTabs(L), playoffs: PLAYOFF_TABS }[sec] || insightTabs(L);
     const on = tabs.some((t) => t[0] === item) ? item : tabs[0][0];
     title = SECTIONS.find((q) => q[0] === sec)[1];
     body = [subtabs(tabs, on, (id) => href(L, sec, id)), { records: recordsView, playoffs: playoffView, insights: insightsView }[sec](L, on, link)];

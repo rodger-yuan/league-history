@@ -1087,3 +1087,25 @@
 .b-games .b-win b {
   font-weight: 700;
 }
+
+.cut {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.cells + .table-wrap {
+  margin-top: 10px;
+}
+
+/* Between phones and wide screens the menu needs tighter tabs to fit. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .topbar {
+    gap: 10px;
+  }
+  .topbar a {
+    padding: 0 9px;
+  }
+  .sections svg {
+    display: none;
+  }
+}
