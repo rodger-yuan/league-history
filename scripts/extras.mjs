@@ -595,6 +595,21 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
         }
       }
     }
+    // Where each team's points came from: drafted, traded for or picked up.
+    const kings = s.e.season.complete ? [owner.get(s.e.season.champion), ...(cfg.coChampions?.[year] || [])] : [];
+    const core = new Map();
+    const tally = (into, id, r, w) => {
+      const name = owner.get(id);
+      const how = originOf(si, id, r.pid, w);
+      (into[name] ||= {})[how] = (into[name][how] || 0) + r.pts;
+      if (!kings.includes(name)) return;
+      const c = core.get(`${id}:${r.pid}`) || { name, id, pid: r.pid, by: {}, pts: 0 };
+      c.by[how] = (c.by[how] || 0) + r.pts;
+      c.pts += r.pts;
+      core.set(`${id}:${r.pid}`, c);
+    };
+    out.built = {};
+    if (x) for (const [w, d] of weeks) if (regular.has(w)) for (const r of d.rows) if (r.on && owner.has(r.team) && !noValue(r.pos)) tally(out.built, r.team, r, w);
     out.players = [...agg.values()].map((a) => [a.owner, a.name, a.pos, a.starts, round2(a.pts), round2(a.best), a.bestWeek, a.boom, a.bust]);
 
     // Playoffs: who scored for the teams still alive, and how title teams
@@ -619,15 +634,27 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
               if (r.pts > p.best) [p.best, p.week] = [r.pts, w];
               if (g.depth === 0) p.final = 1;
               perf.set(`${id}:${r.pid}`, p);
-              if (s.e.season.complete && (g.won === id || g.depth > 0)) {
-                const how = originOf(si, id, r.pid, w);
-                (built[name] ||= {})[how] = (built[name][how] || 0) + r.pts;
-              }
+              if (kings.includes(name) && x && !noValue(r.pos)) tally(built, id, r, w);
             }
       }
-      const kings = [owner.get(s.e.season.champion), ...(cfg.coChampions?.[year] || [])];
       out.playoffs.players = [...perf.values()].map((p) => [p.name, p.player, p.pos, p.starts, round2(p.pts), round2(p.best), p.week, p.final]);
       out.playoffs.built = Object.fromEntries(kings.filter((n) => built[n]).map((n) => [n, Object.fromEntries(Object.entries(built[n]).map(([k, v]) => [k, round2(v)]))]));
+    }
+
+    for (const by of Object.values(out.built)) for (const k in by) by[k] = round2(by[k]);
+    // The players who carried each champion: [name, position, how, points, price or week].
+    out.core = {};
+    for (const n of x ? kings : []) {
+      const top = [...core.values()].filter((c) => c.name === n).sort((a, b) => b.pts - a.pts).slice(0, 5);
+      if (!top.length) continue;
+      const auction = s.e.raw.settings?.draftSettings?.type === "AUCTION";
+      out.core[n] = top.map((c) => {
+        const how = Object.entries(c.by).sort((a, b) => b[1] - a[1])[0][0];
+        const pick = x.picks.find((q) => q[2] === c.id && String(q[3]) === c.pid);
+        const added = x.adds.filter((a) => a[1] === c.id && String(a[2]) === c.pid).map((a) => a[0]);
+        const note = how === "Waivers" ? (added.length ? `week ${Math.max(1, Math.min(...added))}` : null) : pick && how !== "Trades" ? (auction ? `$${pick[4]}` : `round ${pick[1]}`) : null;
+        return [info(c.pid).name, info(c.pid).pos, how, round2(c.pts), note];
+      });
     }
 
     if (x) {

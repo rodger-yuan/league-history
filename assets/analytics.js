@@ -529,12 +529,14 @@ function managersBoard(L, link) {
   ];
   return [
     section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""} ${auction ? "Auction" : L.dynasty ? "Rookies" : "Draft"}, Trade and Waiver are edge a season in ${unit}${L.dynasty ? "" : `, ${since(L)} on`}.`, table(cols, list, { sort: "Pct" })),
+    careerCards(L, link),
     former.length ? section("Former managers", null, table(cols, former, { sort: "Pct" })) : null,
   ];
 }
 
 const managerTabs = (L) => [
   ["overview", "Overview"],
+  ["card", "Report card"],
   ["rivals", "Rivals"],
   ["players", "Players"],
   L.dynasty ? ["outlook", "Outlook"] : ["draft", L.seasons.some((x) => x.auction) ? "Auction" : "Draft"],
@@ -570,6 +572,7 @@ function managerOverview(L, m, link) {
   const low = pick(L.lowFrom ? g.filter((r) => r.year >= L.lowFrom) : g, (r) => r.low, "min");
   const one = (label, r, show, line = gameLine) => (r ? record(label, { value: 0, holders: [r] }, () => show(r), () => "", line) : null);
   const run = (label, x) => (x ? record(label, { value: x.n, holders: [x] }, String, () => "", (y) => `${y.from.year} W${y.from.week} to ${y.to.year} W${y.to.week}`) : null);
+  const drought = playoffRuns(L).find((r) => r.m === m)?.dry;
   const finish = (t) => {
     const x = L.seasons.find((q) => q.year === t.year);
     if (!x.complete) return x.sacko === m.name && x.regularDone ? "💩" : "Now";
@@ -582,6 +585,7 @@ function managerOverview(L, m, link) {
       cell("Point diff", signed1(m.pf - m.pa), rankOf(L, m, (x) => x.pf - x.pa), m.pf >= m.pa ? "up" : "down"),
       cell("Expected wins", num(m.xw, 1), `${signed1(m.luck)} luck`),
       cell("Playoffs", `${m.playoffYears.length}/${m.playoffSeasons}`, m.playoffYears.length ? `last ${m.playoffYears.at(-1)}` : "never"),
+      drought ? cell("Longest drought", plural(drought.n, "season"), `no playoffs, ${spanOf(drought)}`) : null,
       cell("Weekly highs", m.highs, rankOf(L, m, (x) => x.highs)),
       cell("Close games", `${cw}-${cl}`, "decided by under 10"),
       cell("Swing", `±${num(m.spread, 1)}`, "typical weekly variation"),
@@ -1138,6 +1142,7 @@ function seasonStandings(L, x, link) {
         { sort: "W-L" },
       ),
     ),
+    seasonCards(L, x, link),
   ];
 }
 
@@ -1299,6 +1304,7 @@ function recordsView(L, tab, link) {
           record("Runner-up finishes", best(M, (m) => m.runnerUps.length), String, who),
           record("Sackos", best(M, (m) => m.sackos.length), String, who),
           record("Playoff appearances", best(M, (m) => m.playoffYears.length), String, who),
+          droughtRecords(L),
         ),
       ),
       section(
@@ -1449,6 +1455,7 @@ function recordsView(L, tab, link) {
   }
   if (tab === "waivers") return waiverView(L, link);
   if (tab === "auction") return auctionRecords(L);
+  if (tab === "cards") return cardRecords(L);
   const trades = judged(allTrades(L)).sort((a, b) => b.swing - a.swing);
   const totals = M.map((m) => {
     const mine = trades.filter((t) => t.sides.some((q) => q.owner === m.name));
@@ -2010,6 +2017,292 @@ function auctionInsights(L, link) {
   ];
 }
 
+// ---------- Report cards ----------
+
+const SUBJECTS = [["draft", "Draft"], ["trade", "Trades"], ["waiver", "Waivers"], ["lineup", "Lineups"]];
+// Letter grades on a curve: the number is standard deviations from average.
+const LETTERS = [[1.6, "A+"], [1.1, "A"], [0.75, "A−"], [0.45, "B+"], [0.15, "B"], [-0.15, "B−"], [-0.45, "C+"], [-0.75, "C"], [-1.1, "C−"], [-1.6, "D"], [-Infinity, "F"]];
+const letterOf = (z) => LETTERS.find(([min]) => z >= min)[1];
+const badge = (z) => (z == null ? "·" : h("span", { class: `grade g-${letterOf(z)[0].toLowerCase()}` }, letterOf(z)));
+const cardNote = (L) =>
+  `Four subjects count equally: ${L.dynasty ? "rookie draft" : L.seasons.some((x) => x.auction) ? "auction or draft" : "draft"} edge, trade edge, waiver edge and lineup setting. Grades are on a curve against every team season since ${since(L)}, so B− is average.${L.dynasty ? " Draft, trades and waivers use market value today, so old grades can move. The startup draft is not graded." : ""}`;
+
+const curve = (list, get) => {
+  const have = list.map(get).filter((v) => v != null);
+  const mid = have.reduce((n, v) => n + v, 0) / (have.length || 1);
+  const sd = Math.sqrt(have.reduce((n, v) => n + (v - mid) ** 2, 0) / (have.length || 1));
+  // One wild trade shouldn't decide a whole card, so no subject counts for more
+  // than two and a half deviations either way.
+  return (v) => (v == null ? null : sd ? Math.max(-2.5, Math.min(2.5, (v - mid) / sd)) : 0);
+};
+const averageOf = (list) => {
+  const have = list.filter((v) => v != null);
+  return have.length ? have.reduce((n, v) => n + v, 0) / have.length : null;
+};
+
+// Every team season's card, and every manager's career card built from them.
+function reportCards(L) {
+  if (L._cards) return L._cards;
+  const trades = judged(allTrades(L));
+  const drafts = draftTeams(L);
+  const rookies = L.dynasty ? rookieRows(L).filter((r) => r.edge != null) : [];
+  const cards = L.seasons
+    .filter((x) => x.regularDone && x.players.length)
+    .flatMap((x) =>
+      x.teams.map((t) => {
+        const owner = t.owner;
+        const mine = rookies.filter((r) => r.owner === owner && r.year === x.year);
+        const w = x.waivers[owner];
+        return {
+          x, t, owner,
+          year: x.year,
+          raw: {
+            draft: L.dynasty ? (mine.length ? addUp(mine, (r) => r.edge) : null) : (drafts.find((d) => d.year === x.year && d.owner === owner)?.edge ?? null),
+            trade: addUp(trades.filter((q) => q.season === x), (q) => { const side = q.sides.find((z) => z.owner === owner); return side ? lead(q, side) : 0; }),
+            waiver: w ? w[L.dynasty ? 5 : 2] : 0,
+            lineup: t.lineup?.opt ? t.lineup.act / t.lineup.opt : null,
+          },
+        };
+      }),
+    );
+  for (const [k] of SUBJECTS) {
+    const z = curve(cards, (c) => c.raw[k]);
+    for (const c of cards) (c.z ||= {})[k] = z(c.raw[k]);
+  }
+  for (const c of cards) c.mean = averageOf(SUBJECTS.map(([k]) => c.z[k]));
+  const all = curve(cards, (c) => c.mean);
+  for (const c of cards) c.z.all = all(c.mean);
+  const careers = L.managers
+    .map((m) => {
+      const own = cards.filter((c) => c.owner === m.name).sort((a, b) => b.z.all - a.z.all);
+      return { m, name: m.name, owner: m.name, cards: own, raw: Object.fromEntries(SUBJECTS.map(([k]) => [k, averageOf(own.map((c) => c.raw[k]))])), avg: Object.fromEntries(SUBJECTS.map(([k]) => [k, averageOf(own.map((c) => c.z[k]))])) };
+    })
+    .filter((c) => c.cards.length >= 2);
+  for (const [k] of SUBJECTS) {
+    const z = curve(careers, (c) => c.avg[k]);
+    for (const c of careers) (c.z ||= {})[k] = z(c.avg[k]);
+  }
+  for (const c of careers) c.mean = averageOf(SUBJECTS.map(([k]) => c.z[k]));
+  const top = curve(careers, (c) => c.mean);
+  for (const c of careers) c.z.all = top(c.mean);
+  return (L._cards = { cards, careers });
+}
+
+const gradeCol = (k, label, title) => ({ label, title, num: true, get: (c) => badge(c.z[k]), sort: (c) => c.z[k] ?? -9 });
+const gradeCols = () => [gradeCol("all", "Overall"), ...SUBJECTS.map(([k, label]) => gradeCol(k, label))];
+const cardFinish = (c) => (c.x.regularDone ? seasonEnd({ x: c.x, owner: c.owner, t: c.t }) : "");
+const finishCol = { label: "Finish", get: cardFinish, sort: (c) => endOrder({ x: c.x, owner: c.owner, t: c.t }) };
+
+function careerCards(L, link) {
+  const list = reportCards(L).careers.filter((c) => c.m.active);
+  if (!list.length) return null;
+  return section(
+    "Report cards",
+    `${cardNote(L)} Career cards average each manager's seasons, then grade managers against each other.`,
+    table([{ label: "Manager", get: (c) => link("managers", `${c.m.slug}/card`, c.name), sort: (c) => c.name }, ...gradeCols()], list, { sort: "Overall" }),
+  );
+}
+
+function seasonCards(L, x, link) {
+  const list = reportCards(L).cards.filter((c) => c.x === x);
+  if (!list.length) return null;
+  return section("Report cards", cardNote(L), table([{ label: "Manager", get: (c) => link("managers", `${slug(c.owner)}/card`, c.owner), sort: (c) => c.owner }, ...gradeCols(), finishCol], list, { sort: "Overall" }));
+}
+
+function managerCard(L, m, link) {
+  const { cards, careers } = reportCards(L);
+  const own = cards.filter((c) => c.owner === m.name);
+  if (!own.length) return [h("p", { class: "note" }, `Report cards start in ${since(L)}.`)];
+  const me = careers.find((c) => c.m === m);
+  const list = careers.filter((c) => c.m.active);
+  const place = (k) => (m.active && me?.z[k] != null ? `${ordinal(1 + list.filter((c) => c.z[k] > me.z[k]).length)} of ${list.length}` : null);
+  const unit = L.dynasty ? "value" : "points";
+  const says = { draft: (v) => `${signed0(v)} ${unit} a year`, trade: (v) => `${signed0(v)} ${unit} a year`, waiver: (v) => `${signed0(v)} ${unit} a year`, lineup: (v) => `${num(v * 100, 1)}% of best points` };
+  const detail = (k) => (me.raw[k] == null ? null : [says[k](me.raw[k]), place(k)].filter(Boolean).join(" · "));
+  return [
+    me
+      ? section(
+          "Career report card",
+          `${cardNote(L)} Career grades compare managers with each other.`,
+          cells(
+            cell("Overall", badge(me.z.all), place("all")),
+            SUBJECTS.map(([k, label]) => (me.z[k] == null ? null : cell(label, badge(me.z[k]), detail(k)))),
+            cell("Best year", String(me.cards[0].year), `${letterOf(me.cards[0].z.all)} overall`),
+            cell("Worst year", String(me.cards.at(-1).year), `${letterOf(me.cards.at(-1).z.all)} overall`),
+          ),
+        )
+      : null,
+    section("Every year", me ? null : cardNote(L), table([{ label: "Year", get: (c) => link("seasons", c.year, c.year), sort: (c) => c.year }, ...gradeCols(), finishCol], own, { sort: "Year" })),
+  ];
+}
+
+function cardRecords(L) {
+  const { cards, careers } = reportCards(L);
+  if (!cards.length) return [h("p", { class: "note" }, "No report cards yet.")];
+  const ranked = [...cards].sort((a, b) => b.z.all - a.z.all);
+  const cols = [{ label: "Manager", get: (c) => c.owner }, { label: "Year", num: true, get: (c) => c.year }, ...gradeCols(), finishCol];
+  const own = (c) => c.owner;
+  const yr = (c) => String(c.year);
+  const over = cards.filter((c) => c.x.complete);
+  const crowned = over.filter((c) => isChamp(c.x, c.owner));
+  const buried = over.filter((c) => c.x.sacko === c.owner);
+  const unit = L.dynasty ? "value" : "pts";
+  const money = (v) => `${signed0(v)} ${unit}`;
+  const share = (v) => `${num(v * 100, 1)}%`;
+  const count = (min) => careers.map((c) => ({ owner: c.name, n: c.cards.filter((q) => q.z.all >= min).length }));
+  const bad = careers.map((c) => ({ owner: c.name, n: c.cards.filter((q) => q.z.all < -1.1).length }));
+  const pair = (list, dir) => best(list, (c) => c.z.all, dir);
+  const some = (f) => (f?.value ? f : null);
+  return [
+    section("Best report cards ever", cardNote(L), table(cols, ranked.slice(0, 10), { limit: 5 })),
+    section("Worst report cards ever", null, table(cols, ranked.slice(-10).reverse(), { limit: 5 })),
+    section(
+      "Top of the class",
+      null,
+      records(
+        record(L.dynasty ? "Best rookie draft" : "Best draft", best(cards, (c) => c.raw.draft ?? NaN), money, own, yr),
+        record("Best year of trading", best(cards, (c) => c.raw.trade), money, own, yr),
+        record("Best year on waivers", best(cards, (c) => c.raw.waiver), money, own, yr),
+        record("Best year of lineups", best(cards, (c) => c.raw.lineup ?? NaN), share, own, yr),
+      ),
+    ),
+    section(
+      "Bottom of the class",
+      null,
+      records(
+        record(L.dynasty ? "Worst rookie draft" : "Worst draft", best(cards, (c) => c.raw.draft ?? NaN, "min"), money, own, yr),
+        record("Worst year of trading", best(cards, (c) => c.raw.trade, "min"), money, own, yr),
+        record("Worst year on waivers", best(cards, (c) => c.raw.waiver, "min"), money, own, yr),
+        record("Worst year of lineups", best(cards, (c) => c.raw.lineup ?? NaN, "min"), share, own, yr),
+      ),
+    ),
+    section(
+      "Did the grade match the season?",
+      null,
+      records(
+        record("Best card, missed the playoffs", pair(over.filter((c) => !c.t.playoff)), letterOf, own, yr),
+        record("Worst card, made the playoffs", pair(over.filter((c) => c.t.playoff), "min"), letterOf, own, yr),
+        record("Best card by a champion", pair(crowned), letterOf, own, yr),
+        record("Worst card by a champion", pair(crowned, "min"), letterOf, own, yr),
+        record("Best card, got the Sacko", pair(buried), letterOf, own, yr),
+      ),
+    ),
+    section(
+      "Careers",
+      "Career grades compare managers with at least two graded seasons.",
+      records(
+        record("Best career card", pair(careers), letterOf, own, (c) => plural(c.cards.length, "season")),
+        record("Worst career card", pair(careers, "min"), letterOf, own, (c) => plural(c.cards.length, "season")),
+        record("Most A seasons", some(best(count(0.75), (c) => c.n)), String, own),
+        record("Most D and F seasons", some(best(bad, (c) => c.n)), String, own),
+      ),
+    ),
+  ];
+}
+
+// ---------- How titles were built ----------
+
+const WAYS = { Startup: "w1", Draft: "w1", Rookies: "w4", Trades: "w2", Waivers: "w3" };
+const waysOf = (L) => (L.dynasty ? ["Startup", "Rookies", "Trades", "Waivers"] : ["Draft", "Trades", "Waivers"]);
+const sumWays = (...list) => {
+  const out = {};
+  for (const by of list) for (const [k, v] of Object.entries(by || {})) out[k] = (out[k] || 0) + v;
+  return out;
+};
+const shareOf = (by, k) => (by[k] || 0) / (addUp(Object.values(by), (v) => v) || 1);
+
+// Whole percentages that always add to 100.
+function wholeShares(by, ways) {
+  const raw = ways.map((k) => shareOf(by, k) * 100);
+  const out = raw.map(Math.floor);
+  let left = 100 - out.reduce((n, v) => n + v, 0);
+  for (const i of raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).map((q) => q[1])) if (left-- > 0) out[i]++;
+  return out;
+}
+function waysBar(by, ways) {
+  const pct = wholeShares(by, ways);
+  return h(
+    "div",
+    { class: "ways", role: "img", "aria-label": ways.map((k, i) => `${k} ${pct[i]}%`).join(", ") },
+    ways.map((k, i) => (pct[i] ? h("span", { class: WAYS[k], style: `flex-grow:${pct[i]}`, title: `${k} ${pct[i]}%` }, pct[i] >= 6 ? `${pct[i]}%` : null) : null)),
+  );
+}
+
+function titleBuilds(L) {
+  const over = L.seasons.filter((x) => x.complete && Object.keys(x.core || {}).length);
+  if (!over.length) return null;
+  const list = over.flatMap((x) => Object.keys(x.core).map((owner) => ({ x, year: x.year, owner, by: sumWays(x.built[owner], x.playoffs.built?.[owner]), post: x.playoffs.built?.[owner], core: x.core[owner] })));
+  const field = sumWays(...over.flatMap((x) => Object.entries(x.built).filter(([n]) => !isChamp(x, n)).map(([, by]) => by)));
+  const champs = sumWays(...list.map((b) => b.by));
+  const ways = waysOf(L).filter((k) => champs[k] || field[k]);
+  const how = (c) => (c[2] === "Trades" ? "trade" : c[2] === "Waivers" ? `waivers${c[4] ? `, ${c[4]}` : ""}` : c[2] === "Rookies" ? `rookie pick${c[4] ? `, ${c[4]}` : ""}` : c[4] || "drafted");
+  return section(
+    "How titles were built",
+    `Where each champion's points came from, playoffs included, ${Math.min(...over.map((x) => x.year))} on. Kickers and defenses don't count. A player dropped and re-added counts as waivers.`,
+    h("p", { class: "ways-key" }, ways.map((k) => h("span", {}, h("i", { class: WAYS[k] }), k))),
+    h("div", { class: "ways-row" }, h("p", {}, h("b", {}, "All champions")), waysBar(champs, ways)),
+    h("div", { class: "ways-row" }, h("p", {}, h("b", {}, "Everyone else")), waysBar(field, ways)),
+    h(
+      "div",
+      { class: "trades builds" },
+      list.map((b) =>
+        h(
+          "div",
+          { class: "build" },
+          h("p", {}, h("b", {}, `🏆 ${b.owner}`), ` ${b.year}`, b.x.co?.length ? h("small", {}, " Co-champion") : null),
+          waysBar(b.by, ways),
+          h("ul", {}, b.core.slice(0, 4).map((c) => h("li", {}, h("span", {}, c[0], h("small", {}, ` ${how(c)}`)), h("b", {}, num(c[3], 0))))),
+        ),
+      ),
+    ),
+    list.some((b) => b.post)
+      ? h("details", { class: "fold" }, h("summary", {}, "Playoff games only"), table([{ label: "Champion", get: (b) => b.owner }, { label: "Year", num: true, get: (b) => b.year }, ...ways.map((k) => ({ label: k, num: true, get: (b) => `${num(shareOf(b.post, k) * 100, 0)}%`, sort: (b) => shareOf(b.post, k) }))], list.filter((b) => b.post), { sort: "Year" }))
+      : null,
+  );
+}
+
+// ---------- Playoff droughts ----------
+
+// Runs of seasons a manager made or missed the playoffs, counting only seasons
+// they were in the league.
+function playoffRuns(L) {
+  if (L._runs) return L._runs;
+  const done = new Set(L.seasons.filter((x) => x.regularDone).map((x) => x.year));
+  return (L._runs = L.managers.map((m) => {
+    const runs = [];
+    for (const t of m.teams.filter((q) => done.has(q.year)).sort((a, b) => a.year - b.year)) {
+      const last = runs.at(-1);
+      if (last?.in === t.playoff) [last.n, last.to] = [last.n + 1, t.year];
+      else runs.push({ m, name: m.name, in: t.playoff, n: 1, from: t.year, to: t.year });
+    }
+    const longest = (made) => runs.filter((r) => r.in === made).sort((a, b) => b.n - a.n || b.to - a.to)[0] || null;
+    const now = runs.at(-1);
+    return { m, name: m.name, runs, dry: longest(false), wet: longest(true), now: now && !now.in ? now : null, streak: now?.in ? now : null };
+  }));
+}
+const spanOf = (r) => (r.from === r.to ? String(r.from) : `${r.from}–${String(r.to).slice(2)}`);
+function droughtTable(L, link) {
+  const list = playoffRuns(L).filter((r) => r.m.active && r.runs.length);
+  if (!list.length) return null;
+  const first = Math.min(...L.seasons.filter((x) => x.regularDone).map((x) => x.year));
+  const run = (label, k, title) => ({ label, title, num: true, get: (r) => (r[k] ? h("span", {}, String(r[k].n), h("small", { class: "cut" }, ` ${spanOf(r[k])}`)) : "·"), sort: (r) => r[k]?.n ?? 0 });
+  return section(
+    "Playoff droughts",
+    `Seasons in a row without a playoff trip, ${first} on.`,
+    table([{ label: "Manager", get: (r) => link("managers", `${r.m.slug}/playoffs`, r.name), sort: (r) => r.name }, run("Longest", "dry"), { label: "Now", num: true, title: "Current drought", get: (r) => r.now?.n ?? "·", sort: (r) => r.now?.n ?? 0 }, run("Best run", "wet", "Most playoff trips in a row")], list, { sort: "Longest" }),
+  );
+}
+function droughtRecords(L) {
+  const list = playoffRuns(L);
+  const who = (r) => r.name;
+  const all = (made) => list.flatMap((r) => r.runs.filter((q) => q.in === made));
+  return [
+    record("Longest playoff drought", best(all(false), (r) => r.n), (v) => plural(v, "season"), who, spanOf),
+    record("Longest drought right now", best(list.filter((r) => r.m.active && r.now).map((r) => r.now), (r) => r.n), (v) => plural(v, "season"), who, (r) => `since ${r.from}`),
+    record("Most playoff trips in a row", best(all(true), (r) => r.n), String, who, spanOf),
+  ];
+}
+
 // ---------- Waivers ----------
 
 const GEM = 30;
@@ -2181,8 +2474,6 @@ function playoffTitles(L) {
       return Math.sign(met.reduce((n, r) => n + Math.sign(r.margin), 0));
     })
     .filter(Boolean);
-  const builds = over.flatMap((x) => Object.entries(x.playoffs.built || {}).map(([owner, by]) => ({ year: x.year, owner, by, all: total(Object.values(by)) })));
-  const ways = (L.dynasty ? ["Startup", "Rookies", "Trades", "Waivers"] : ["Draft", "Trades", "Waivers"]).filter((k) => k !== "Rookies" || builds.some((b) => b.by.Rookies));
   return [
     liveGames(L),
     section("Brackets", "Tap a year for every score. The small number is the seed.", h("div", { class: "trades" }, seasons.map((x) => bracketCard(x, games)))),
@@ -2208,21 +2499,7 @@ function playoffTitles(L) {
           ),
         )
       : null,
-    builds.length
-      ? section(
-          "How titles were built",
-          `Share of the champion's playoff points by how the player was acquired, ${Math.min(...builds.map((b) => b.year))} on.`,
-          table(
-            [
-              { label: "Champion", get: (b) => b.owner },
-              { label: "Year", num: true, get: (b) => b.year },
-              ...ways.map((k) => ({ label: k, num: true, get: (b) => `${num(((b.by[k] || 0) / b.all) * 100, 0)}%`, sort: (b) => (b.by[k] || 0) / b.all })),
-            ],
-            builds,
-            { sort: "Year" },
-          ),
-        )
-      : null,
+    titleBuilds(L),
   ];
 }
 
@@ -2248,6 +2525,7 @@ function playoffManagers(L, link) {
       ),
       never.length ? h("p", { class: "note" }, `Never made it: ${never.join(", ")}.`) : null,
     ),
+    droughtTable(L, link),
   ];
 }
 
@@ -2521,7 +2799,7 @@ const SECTIONS = [
   ["playoffs", "Playoffs", "M4 5h5v6M4 17h5v-6h6M15 5v12M15 11h5"],
   ["insights", "Insights", "M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7"],
 ];
-const RECORD_TABS = [["career", "Career"], ["season", "Season"], ["game", "Game"], ["players", "Players"], ["trades", "Trades"], ["waivers", "Waivers"]];
+const RECORD_TABS = [["career", "Career"], ["season", "Season"], ["cards", "Report cards"], ["game", "Game"], ["players", "Players"], ["trades", "Trades"], ["waivers", "Waivers"]];
 const recordTabs = (L) => (L.seasons.some((x) => x.auction) ? [...RECORD_TABS, ["auction", "Auction"]] : RECORD_TABS);
 let leagues = [];
 
@@ -2555,7 +2833,7 @@ function render() {
     else {
       const tabs = managerTabs(L);
       const on = tabs.some((t) => t[0] === tab) ? tab : "overview";
-      const view = { overview: managerOverview, rivals: managerRivals, players: managerPlayers, draft: managerDraft, outlook: managerOutlook, trades: managerTrades, playoffs: managerPlayoffs }[on];
+      const view = { overview: managerOverview, card: managerCard, rivals: managerRivals, players: managerPlayers, draft: managerDraft, outlook: managerOutlook, trades: managerTrades, playoffs: managerPlayoffs }[on];
       title = m.name;
       body = [
         h("div", { class: "crumbs" }, h("a", { href: href(L, "managers") }, "All managers"), stepper("Manager", L.managers.map((x) => ({ id: x.slug, text: x.name })), m.slug, (id) => href(L, "managers", id, on))),

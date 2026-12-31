@@ -543,6 +543,8 @@ function analyticsSeason(e, cfg, more) {
     lineups: more?.teams ?? {},
     pickups: more?.pickups ?? [],
     waivers: more?.waivers ?? {},
+    built: more?.built ?? {},
+    core: more?.core ?? {},
     playoffs: more?.playoffs ?? { games: [], byes: [] },
     trades: more?.trades ?? [],
     draft: more?.draft ?? [],
