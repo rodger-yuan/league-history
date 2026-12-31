@@ -27,6 +27,8 @@ function h(tag, attrs = {}, ...children) {
   el.append(...children.flat(Infinity).filter((c) => c != null && c !== false));
   return el;
 }
+// The browser's own append and replaceChildren print a missing piece as "null".
+const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
 const svg = (box, inner, cls) => {
   const t = document.createElement("template");
   t.innerHTML = `<svg viewBox="${box}" class="${cls || "ico"}" aria-hidden="true">${inner}</svg>`;
@@ -339,7 +341,8 @@ function draw(arriving) {
     told?.terms ? h("button", { class: "ink", type: "button", onclick: () => readTerms(y) }, icon("terms"), told.options ? "Read the options" : "Read the terms") : null,
     holes,
   );
-  log.replaceChildren(
+  fill(
+    log,
     card,
     h("div", { class: "proof-head" }, h("h2", {}, "The evidence"), items.length ? h("span", {}, String(items.length)) : null),
     h("div", { class: "adds" }, h("button", { class: "key", type: "button", onclick: addFiles }, icon("photo"), "Add photos or videos"), h("button", { class: "key", type: "button", onclick: addLink }, icon("link"), "Add a link")),
@@ -384,7 +387,7 @@ function tile(it, open) {
 function popup(title, cls, ...kids) {
   const box = h("dialog", { class: `pop ${cls}`, "aria-label": title, tabindex: "-1" });
   const close = h("button", { class: "x", type: "button", "aria-label": "Close", onclick: () => box.close() }, icon("close"));
-  box.append(h("div", { class: "pop-head" }, h("h2", {}, title), close), ...kids);
+  fill(box, h("div", { class: "pop-head" }, h("h2", {}, title), close), ...kids);
   let down = null;
   box.addEventListener("pointerdown", (e) => (down = e.target));
   box.addEventListener("click", (e) => e.target === box && down === box && box.close());
