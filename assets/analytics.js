@@ -341,7 +341,7 @@ function matrix(names, get, caption, onPick) {
                 if (!c) return h("td", { class: "none" }, "·");
                 const side = c.heat > 0 ? "var(--hot)" : "var(--cold)";
                 const td = h("td", { style: `background:color-mix(in srgb, ${side} ${Math.round(Math.min(1, Math.abs(c.heat)) * 78)}%, #2a2b33)` }, h("button", { type: "button", "aria-label": c.say }, c.text));
-                td.firstChild.addEventListener("click", () => (out.textContent = c.say));
+                td.firstChild.addEventListener("click", () => ((out.textContent = c.say), onPick?.(a, b)));
                 td.firstChild.addEventListener("pointerenter", () => (out.textContent = c.say));
                 return td;
               }),
@@ -497,6 +497,39 @@ function tradeList(list, focus, byPoints) {
     box.append(more);
   }
   return box;
+}
+
+// A pop-up with every trade in a list, already opened up. With a manager in focus
+// it leads with how they did across them.
+let sheetDialog;
+function tradePopup(L, title, list, focus) {
+  if (!sheetDialog) {
+    sheetDialog = h("dialog", { class: "popup", "aria-labelledby": "popup-title" });
+    // A click on the dimmed backdrop lands on the dialog element itself.
+    sheetDialog.addEventListener("click", (e) => e.target === sheetDialog && sheetDialog.close());
+    addEventListener("hashchange", () => sheetDialog.close());
+    document.body.append(sheetDialog);
+  }
+  const known = list.filter((t) => t.how !== "unknown").sort((a, b) => b.at - a.at);
+  const fair = judged(known);
+  const net = addUp(fair, (t) => lead(t, t.sides.find((q) => q.owner === focus)));
+  const show = L.dynasty ? signed0 : tradeNum(inCash(L));
+  const cards = known.map((t) => tradeCard(t, focus));
+  cards.forEach((c) => (c.open = true));
+  const close = h("button", { type: "button", class: "popup-close", "aria-label": "Close" }, "×");
+  close.addEventListener("click", () => sheetDialog.close());
+  sheetDialog.replaceChildren(
+    h("div", { class: "popup-head" }, h("h2", { id: "popup-title" }, title), close),
+    h(
+      "div",
+      { class: "popup-body" },
+      h("p", { class: "note" }, `${plural(list.length, "trade")}.${fair.length ? ` ${focus} is ${show(net) === "0" ? "even" : show(net)}${L.dynasty ? " in market value" : inCash(L) ? "" : " points"} overall.` : ""}`),
+      known.length ? h("div", { class: "trades" }, cards) : null,
+      unvaluedSection(unvalued(list)),
+    ),
+  );
+  sheetDialog.showModal();
+  sheetDialog.scrollTop = 0;
 }
 
 // ---------- Managers ----------
@@ -1414,11 +1447,18 @@ function seasonDraft(L, x, link) {
   ];
 }
 
-function seasonTrades(L, x) {
+function seasonTrades(L, x, link) {
   const list = x.trades.map((t) => ({ ...t, season: x }));
   const fair = judged(list).sort((a, b) => b.swing - a.swing);
   const rest = list.filter((t) => t.how !== "unknown" && !fair.includes(t));
   return [
+    fair.length
+      ? section(
+          "Trade impact by manager",
+          `${L.dynasty ? "Got and Gave are market value today, and Paper is the difference on the day." : "Got and Gave are what the players were worth from the trade to the end of the season, started or not."} Tap a trade count to see that manager's trades.${rest.length || list.length > fair.length ? " Trades without a value aren't counted." : ""}`,
+          tradeLedger(L, fair, link, x.year),
+        )
+      : null,
     section("Most consequential trades", noteFor(L), tradeList(fair.slice(0, 5))),
     L.dynasty ? section("Best win-now trades", NOW_NOTE, tradeList(winNow(fair, (t) => t.points).slice(0, 5), null, true)) : null,
     fair.length > 5 ? section("The rest", null, tradeList(fair.slice(5))) : null,
@@ -1610,17 +1650,46 @@ function recordsView(L, tab, link) {
 
 // ---------- Trades ----------
 
-function tradesView(L, tab, link) {
-  if (tab === "all") return movesView(L, "trades");
-  if (tab === "web") return compareView(L, "market", link);
-  const M = L.managers;
-  const trades = judged(allTrades(L)).sort((a, b) => b.swing - a.swing);
-  const totals = M.map((m) => {
+// What trading did for each manager. For one season it also splits the total into
+// what came in and what went out, and the trade count opens that manager's trades.
+function tradeLedger(L, trades, link, year) {
+  const cash = inCash(L);
+  const show = L.dynasty ? signed0 : tradeNum(cash);
+  const flat = (n) => `${cash ? "$" : ""}${num(n, L.dynasty || cash ? 0 : 1)}`;
+  const totals = L.managers.map((m) => {
     const mine = trades.filter((t) => t.sides.some((q) => q.owner === m.name));
     const side = (t) => t.sides.find((q) => q.owner === m.name);
     const sum = (f) => mine.reduce((n, t) => n + f(side(t), t), 0);
-    return { m, n: mine.length, net: sum((q, t) => lead(t, q)), won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
+    const net = sum((q, t) => lead(t, q));
+    const got = sum((q) => (L.dynasty ? q.now : q.v));
+    return { m, mine, n: mine.length, net, got, gave: got - net, won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
   }).filter((x) => x.n);
+  const count = (x) => {
+    const b = h("button", { type: "button", class: "peek", "aria-label": `See ${x.m.name}'s ${plural(x.n, "trade")}` }, x.n);
+    b.addEventListener("click", () => tradePopup(L, `${x.m.name}, ${year}`, x.mine, x.m.name));
+    return b;
+  };
+  return table(
+    [
+      { label: "Manager", get: (x) => link("managers", `${x.m.slug}/trades`, x.m.name), sort: (x) => x.m.name },
+      year ? { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => show(x.net), sort: (x) => x.net, cls: (x) => tone(x.net) } : null,
+      { label: "Trades", num: true, get: year ? count : (x) => x.n, sort: (x) => x.n },
+      { label: "Won", num: true, get: (x) => (year ? x.won : `${num((x.won / x.n) * 100, 0)}%`), sort: (x) => (year ? x.won : x.won / x.n) },
+      year ? { label: "Got", num: true, title: "Worth of everyone received", get: (x) => flat(x.got), sort: (x) => x.got } : null,
+      year ? { label: "Gave", num: true, title: "Worth of everyone traded away", get: (x) => flat(x.gave), sort: (x) => x.gave } : null,
+      year ? null : { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => show(x.net), sort: (x) => x.net, cls: (x) => (x.net >= 0 ? "pos-v" : "neg-v") },
+      L.dynasty ? { label: "Paper", num: true, title: "Value on the day of the trade", get: (x) => signed0(x.paper), sort: (x) => x.paper, cls: (x) => tone(x.paper) } : null,
+      L.dynasty ? { label: "Pts", num: true, title: "Points above replacement since", get: (x) => signed0(x.points), sort: (x) => x.points, cls: (x) => tone(x.points) } : null,
+    ].filter(Boolean),
+    totals,
+    { sort: L.dynasty ? "Value" : "Net" },
+  );
+}
+
+function tradesView(L, tab, link) {
+  if (tab === "all") return movesView(L, "trades");
+  if (tab === "web") return compareView(L, "market", link);
+  const trades = judged(allTrades(L)).sort((a, b) => b.swing - a.swing);
   const key = L.dynasty ? h("p", { class: "note" }, `${MARKET_KEY} Values come from DynastyProcess and update weekly.`) : null;
   if (tab === "records")
     return [
@@ -1632,18 +1701,7 @@ function tradesView(L, tab, link) {
     section(
       "Trade ledger",
       L.dynasty ? "Gained or lost across every trade: market value today, value on the day (Paper), and points since." : `${noteFor(L)} ${since(L)} on.`,
-      table(
-        [
-          { label: "Manager", get: (x) => link("managers", `${x.m.slug}/trades`, x.m.name), sort: (x) => x.m.name },
-          { label: "Trades", num: true, get: (x) => x.n },
-          { label: "Won", num: true, get: (x) => `${num((x.won / x.n) * 100, 0)}%`, sort: (x) => x.won / x.n },
-          { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => (L.dynasty ? signed0(x.net) : tradeNum(inCash(L))(x.net)), sort: (x) => x.net, cls: (x) => (x.net >= 0 ? "pos-v" : "neg-v") },
-          L.dynasty ? { label: "Paper", num: true, title: "Value on the day of the trade", get: (x) => signed0(x.paper), sort: (x) => x.paper, cls: (x) => tone(x.paper) } : null,
-          L.dynasty ? { label: "Pts", num: true, title: "Points above replacement since", get: (x) => signed0(x.points), sort: (x) => x.points, cls: (x) => tone(x.points) } : null,
-        ].filter(Boolean),
-        totals,
-        { sort: L.dynasty ? "Value" : "Net" },
-      ),
+      tradeLedger(L, trades, link),
     ),
     key,
   ];
@@ -1778,7 +1836,8 @@ function compareView(L, tab, link) {
           const n = count.get(`${a}|${b}`);
           return a === b || !n ? null : { heat: n / top, text: String(n), say: `${a} and ${b} have made ${plural(n, "trade")}.` };
         },
-        `Trades between each pair, ${since(L)} on. A dot means none.`,
+        `Trades between each pair, ${since(L)} on. Tap a number to see them. A dot means none.`,
+        (a, b) => tradePopup(L, `${a} and ${b}`, allTrades(L).filter((t) => [a, b].every((n) => t.sides.some((q) => q.owner === n))), a),
       ),
     ),
   ];

@@ -1268,3 +1268,75 @@
   gap: 10px;
   padding: 2px 0;
 }
+
+/* A number that opens a pop-up */
+.peek {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Trades in a pop-up */
+.popup {
+  width: min(720px, calc(100vw - 20px));
+  max-width: none;
+  max-height: min(86dvh, 900px);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: #14151d;
+  color: var(--text);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.popup:focus {
+  outline: none;
+}
+.popup::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+html:has(.popup[open]) {
+  overflow: hidden;
+}
+.popup-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: #14151d;
+}
+.popup-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.popup-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.popup-body {
+  padding: 12px 16px 18px;
+}
+@media (max-width: 700px) {
+  table:has(.peek) :is(th, td) {
+    padding-inline: 5px;
+  }
+}
