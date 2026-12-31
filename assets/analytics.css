@@ -1,6 +1,12 @@
 /* Advanced analytics: denser than the Trophy Room, same palette. */
 
 /* The link on the Trophy Room pages. */
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 12px;
+}
 .to-analytics {
   display: inline-flex;
   align-items: center;

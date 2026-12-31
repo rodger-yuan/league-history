@@ -46,7 +46,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r index.html analytics boston san-diego assets data .nojekyll _site/
+          cp -r index.html analytics boston san-diego time-machine assets data .nojekyll _site/
           # Stamp asset URLs with the commit, so browsers never mix old and new files.
           sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" $(find _site -name index.html) _site/assets/app.js _site/assets/analytics.js
 

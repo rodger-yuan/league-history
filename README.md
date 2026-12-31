@@ -63,7 +63,7 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 
 ## Advanced analytics
 
-`analytics/` (plus `boston/analytics/` and `san-diego/analytics/`) is a denser page with one section per topic: Managers (career board, head-to-head, luck, lineups), Seasons, Draft (Auction for Big Tone's), Trades, Waivers, Playoffs and Records. Draft, Trades and Waivers share the same tabs (Leaders, Records, All), and every manager and season has a tab for each. Links from the older layout still open (`MOVED` in `assets/analytics.js`). The build writes `data/analytics.json` and `assets/analytics.js` works out most numbers in the browser. `analyticsAveragesFrom` in the config limits a league's average score and average against to an era. The password screen lives in `assets/gate.js` and is shared with the Trophy Room.
+`analytics/` (plus `boston/analytics/` and `san-diego/analytics/`) is a denser page with one section per topic: Managers (career board, head-to-head, luck, lineups), Seasons, Draft (Auction for Big Tone's), Trades, Waivers, Playoffs and Records. Draft, Trades and Waivers share the same tabs (Leaders, Records, All), and every manager and season has a tab for each. Links from the older layout still open (`MOVED` in `assets/analytics.js`). The build writes `data/analytics.json` and `assets/analytics.js` works out most numbers in the browser. `analyticsAveragesFrom` in the config limits a league's average score and average against to an era.
 
 `scripts/extras.mjs` archives drafts, trades, waiver adds and weekly lineups to `data/archive/<league>/extra/<year>.json` and turns them into the player, draft, trade and dynasty numbers.
 
@@ -78,3 +78,21 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 - **Rebuilt trades**: ESPN often doesn't list who moved in older trades. Those are rebuilt from lineup changes around the trade, and when that is unclear the trade is listed with no players and no value. ESPN has no trade detail before 2018.
 - **Confirmed trades**: trades ESPN listed no players for, taken from the league's trade emails instead, are recorded in `data/archive/espn-806354/extra/confirmed.json` and already applied to the saved season.
 - **ESPN's activity feed** needs a sign-in. Without one the daily refresh keeps the saved copy and rebuilds any newer trades.
+
+## Sacko Time Machine
+
+`time-machine/` (and `boston/time-machine/`) shows what each Big Tone's Sacko had to do, 2016 on. The Sackos come from `data/leagues.json`. Members write up the punishment and add photos, videos and links from the page. It is the only page with a password.
+
+Uploads go to the owner's Google Drive through a small Google Apps Script (`drive-storage/`), which checks the password and passes files on. It only has access to files it made itself. Photos and videos sit in a "Sacko Time Machine" folder, one folder a year. Each file opens for anyone who has its long random link, and the page only hands those out after the password. Removed files go to Drive's trash for 30 days.
+
+To set it up, signed in to the Google account that should hold the files:
+
+1. Open https://script.google.com/create and name the project Sacko Time Machine.
+2. Replace everything in `Code.gs` with [drive-storage/Code.gs](drive-storage/Code.gs), and change `CHANGE ME` to the league password.
+3. In Project Settings, tick "Show appsscript.json manifest file in editor". Back in the editor, replace that file with [drive-storage/appsscript.json](drive-storage/appsscript.json). Save both files.
+4. Choose Deploy, New deployment, type Web app, then Deploy, and allow access when asked.
+5. Put the web app address in `STORE` at the top of `assets/timemachine.js`.
+
+After changing the script, use Deploy, Manage deployments, Edit, New version, so the address stays the same. Never commit the password.
+
+To test without Google, run `node drive-storage/mock.mjs` beside the local site and use the password `test`.
