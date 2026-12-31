@@ -34,6 +34,7 @@ const svg = (box, inner, cls) => {
 };
 const ICON = {
   left: "M15 5l-7 7 7 7",
+  down: "M5 9l7 7 7-7",
   right: "M9 5l7 7-7 7",
   photo: "M4 7h3l2-2h6l2 2h3v12H4zM12 16a3.5 3.5 0 100-7 3.5 3.5 0 000 7z",
   link: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",
@@ -331,7 +332,7 @@ function draw(arriving) {
     h("dl", { class: "card-head" }, [["Name", s.owner], ["Season", y], ["Record", s.detail?.record || "?"]].map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, String(v))))),
     h("h2", {}, called(y) || (fresh ? "Sentence pending" : "Lost to history")),
     told ? (told.story ? h("p", { class: "story" }, told.story) : null) : h("p", { class: "story" }, fresh ? `${s.owner} finished last in ${y}. The punishment is still to come.` : `Nobody has said what ${s.owner} had to do for finishing last in ${y}. If you were there, add your photos and videos below.`),
-    told?.terms ? h("button", { class: "ink", type: "button", onclick: () => readTerms(y) }, icon("terms"), "Read the terms") : null,
+    told?.terms ? h("button", { class: "ink", type: "button", onclick: () => readTerms(y) }, icon("terms"), told.options ? "Read the options" : "Read the terms") : null,
     holes,
   );
   log.replaceChildren(
@@ -398,8 +399,15 @@ function termsText(text) {
   return h("div", { class: "terms-text" }, out);
 }
 function readTerms(y) {
-  const { terms, note } = PUNISHMENTS[y];
-  popup(called(y), "sheet terms", h("p", { class: "terms-for" }, `The terms for ${sackos.get(y).owner}, ${y} Sacko`), termsText(terms), h("p", { class: "terms-note" }, note));
+  const { terms, note, options } = PUNISHMENTS[y];
+  const { owner } = sackos.get(y);
+  const body = options
+    ? h("div", { class: "choices" }, terms.trim().split(/^## /m).slice(1).map((part) => {
+        const cut = part.indexOf("\n");
+        return h("details", {}, h("summary", {}, part.slice(0, cut), icon("down")), termsText(part.slice(cut)));
+      }))
+    : termsText(terms);
+  popup(options ? `The ${y} options` : called(y), "sheet terms", h("p", { class: "terms-for" }, options ? `What ${owner} can pick from. Tap to read.` : `The terms for ${owner}, ${y} Sacko`), body, h("p", { class: "terms-note" }, note));
 }
 let toastTimer;
 function toast(message) {

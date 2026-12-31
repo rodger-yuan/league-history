@@ -398,6 +398,23 @@ textarea { resize: vertical; line-height: 1.45; }
 .terms-text ul { padding-left: 1.2em; }
 .terms-text li { padding: 0 0 7px 2px; }
 .terms-text .sub { margin-left: 1.3em; list-style: circle; }
+.choices summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  font: 800 1.25rem/1.15 var(--display);
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.choices summary::-webkit-details-marker { display: none; }
+.choices summary .ico { transition: rotate 0.2s; }
+.choices [open] > summary .ico { rotate: 180deg; }
+.choices details + details { border-top: 1px dashed rgba(44, 33, 17, 0.35); }
+.choices .terms-text { padding: 2px 0 8px; }
+.choices .terms-text > :first-child { margin-top: 0; }
 .terms-note { padding: 12px 0 4px; border-top: 1px dashed rgba(44, 33, 17, 0.35); font-size: 0.92rem; color: #5b4620; }
 .form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
