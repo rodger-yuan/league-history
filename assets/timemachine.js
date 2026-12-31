@@ -2,8 +2,8 @@
 // Years and Sackos come from data/leagues.json. Punishments, photos, videos and
 // links live in Google Drive, behind the password (see drive-storage/).
 
-// The web app address from Google Apps Script. Empty until it is set up.
-const STORE = "";
+// The web app address from Google Apps Script (see the README).
+const STORE = "https://script.google.com/macros/s/AKfycbz8XYdiII4bgiHPv8PHOAFVYYC9mCKbrGZGp7koSOwR-cN1OkQLAQ3KlfUxOMQGfGgdCw/exec";
 
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const API = LOCAL ? "http://localhost:4191/" : STORE;
