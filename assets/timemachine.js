@@ -177,7 +177,8 @@ const app = document.getElementById("app");
 const who = h("p", { class: "who" });
 const how = h("p", { class: "how" });
 const which = h("p", { class: "which" });
-const readout = h("div", { class: "readout" }, which, who, how);
+const what = h("p", { class: "what" });
+const readout = h("div", { class: "readout" }, which, who, what, how);
 const dial = h("div", { class: "dial" });
 const machine = h(
   "section",
@@ -205,6 +206,7 @@ function showGate(message) {
   machine.classList.add("off");
   year = null;
   which.textContent = "";
+  what.textContent = "";
   setTubes(null);
   document.querySelectorAll("dialog[open]").forEach((d) => d.close());
   who.textContent = "Locked";
@@ -266,6 +268,14 @@ function markDial() {
   }
 }
 
+function label() {
+  const s = sackos.get(year);
+  which.textContent = `${year} Sacko`;
+  who.textContent = s.owner;
+  what.textContent = data.years[year]?.title || "";
+  how.textContent = `${s.detail?.record || ""}${s.number > 1 ? ` · Sacko #${s.number}` : ""}`;
+}
+
 async function travel(y) {
   if (y === year) return;
   const mine = ++trip;
@@ -274,10 +284,7 @@ async function travel(y) {
   history.replaceState(null, "", `#${y}`);
   markDial();
   // The name changes right away and stays up for the whole trip.
-  const s = sackos.get(y);
-  which.textContent = `${y} Sacko`;
-  who.textContent = s.owner;
-  how.textContent = `${s.detail?.record || ""}${s.number > 1 ? ` · Sacko #${s.number}` : ""}`;
+  label();
   if (!still.matches) who.animate([{ opacity: 0.2, scale: 0.8 }, { opacity: 1, scale: 1 }], { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
   const goal = String(y).split("").map(Number);
   if (!still.matches) {
@@ -303,6 +310,7 @@ async function travel(y) {
 // ---------- The card and what members added ----------
 const day = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 function draw(arriving) {
+  label();
   const y = year;
   const s = sackos.get(y);
   const told = data.years[y];
@@ -480,12 +488,20 @@ function writeUp() {
   const y = year;
   const told = data.years[y];
   const name = nameField();
-  const title = h("input", { type: "text", maxlength: 120, value: told?.title || "", placeholder: "Sat the SAT in a prom dress", required: true });
+  // Every punishment is called "The" plus one word. A write-up from before that
+  // rule has its old headline moved into the story, so nothing is lost.
+  const rest = (t) => t.trim().replace(/^the(\s+|$)/i, "");
+  const old = told?.title || "";
+  const named = /^the\s+\S+$/i.test(old);
+  const title = h("input", { type: "text", maxlength: 24, autocapitalize: "words", value: named ? rest(old) : "", placeholder: "Lemonade", required: true });
   const story = h("textarea", { rows: 6, maxlength: 2000, placeholder: "How it went down, who was there, what was said." });
-  story.value = told?.story || "";
-  formPopup(`${sackos.get(y).owner}’s punishment, ${y}`, "Save", [field("What was the punishment?", title), field("The full story (optional)", story), name.el], async (signal, say) => {
+  story.value = [named ? "" : old, told?.story].filter(Boolean).join("\n\n");
+  formPopup(`${sackos.get(y).owner}’s punishment, ${y}`, "Save", [field("Name of the punishment (one word)", h("span", { class: "the" }, "The", title)), field("What did they have to do? (optional)", story), name.el], async (signal, say) => {
+    const called = rest(title.value);
+    if (!called) throw new Error("Give the punishment a name.");
+    if (/\s/.test(called)) throw new Error("Use just one word after “The”.");
     say("Saving…");
-    data.years[y] = await ask("story", { year: y, title: title.value, story: story.value, by: name.get() }, signal);
+    data.years[y] = await ask("story", { year: y, title: `The ${called[0].toUpperCase()}${called.slice(1)}`, story: story.value, by: name.get() }, signal);
     if (y === year) draw();
     markDial();
   });

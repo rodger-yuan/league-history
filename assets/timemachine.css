@@ -159,6 +159,8 @@ main {
   background: radial-gradient(circle, rgba(4, 11, 10, 0.72) 18%, transparent 62%);
 }
 .readout.going { background: radial-gradient(circle, rgba(4, 11, 10, 0.9) 34%, rgba(4, 11, 10, 0.55) 58%, transparent 72%); }
+.what { max-width: 13em; margin: 4px auto 0; font: 700 1.5rem/1.1 var(--display); text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 1px 10px #000; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.what:empty { display: none; }
 .which { font-size: 0.95rem; font-weight: 700; color: var(--brass-light); text-shadow: 0 1px 8px #000; }
 .who { font: 800 clamp(2.5rem, 13vw, 3.7rem) / 0.95 var(--display); text-transform: uppercase; text-shadow: 0 2px 16px #000; }
 .how { margin-top: 6px; font-size: 0.95rem; font-weight: 600; color: #ffd9a8; text-shadow: 0 1px 8px #000; }
@@ -385,6 +387,8 @@ textarea { resize: vertical; line-height: 1.45; }
 @keyframes up { from { translate: 0 60px; opacity: 0; } }
 .form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
+.the { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 800; }
+.the input { flex: 1; min-width: 0; }
 .go { width: 100%; }
 .drop { display: grid; justify-items: center; gap: 2px; padding: 20px; border: 2px dashed #6d8076; border-radius: 14px; cursor: pointer; }
 .drop .ico { width: 30px; height: 30px; color: var(--brass-light); }
