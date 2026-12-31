@@ -418,7 +418,10 @@
 }
 
 /* Manager names are buttons: tinted pill with an arrow. */
-.sheet a.mgr {
+.sheet .mgr {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -430,7 +433,7 @@
   text-decoration: none;
   transition: background 0.15s;
 }
-.sheet a.mgr::after {
+.sheet .mgr::after {
   content: "";
   width: 5px;
   height: 5px;
@@ -438,28 +441,28 @@
   border-width: 2px 2px 0 0;
   transform: rotate(45deg);
 }
-.sheet .gold a.mgr {
+.sheet .gold .mgr {
   color: var(--gold);
 }
-.sheet .down a.mgr {
+.sheet .down .mgr {
   color: var(--bad);
 }
-.sheet td:first-child:has(> a.mgr) {
+.sheet td:first-child:has(> .mgr) {
   padding-block: 5px;
 }
-.sheet tbody tr:has(> td:first-child > a.mgr) {
+.sheet tbody tr:has(> td:first-child > .mgr) {
   cursor: pointer;
 }
-.sheet a.mgr:active,
-.sheet tr:active a.mgr {
+.sheet .mgr:active,
+.sheet tr:active .mgr {
   background: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 @media (hover: hover) {
-  .sheet a.mgr:hover,
-  .sheet tr:hover a.mgr {
+  .sheet .mgr:hover,
+  .sheet tr:hover .mgr {
     background: color-mix(in srgb, var(--accent) 45%, transparent);
   }
-  .sheet tbody tr:has(> td:first-child > a.mgr):hover > td {
+  .sheet tbody tr:has(> td:first-child > .mgr):hover > td {
     background: #1c1d27;
   }
 }
@@ -1269,20 +1272,6 @@
   padding: 2px 0;
 }
 
-/* A number that opens a pop-up */
-.peek {
-  min-width: 32px;
-  min-height: 32px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  color: var(--text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 /* Trades in a pop-up */
 .popup {
   width: min(720px, calc(100vw - 20px));
@@ -1336,7 +1325,13 @@ html:has(.popup[open]) {
   padding: 12px 16px 18px;
 }
 @media (max-width: 700px) {
-  table:has(.peek) :is(th, td) {
+  table:has(button.mgr) :is(th, td) {
     padding-inline: 5px;
+  }
+  .popup-body {
+    padding-inline: 10px;
+  }
+  .popup-body .table-wrap :is(th, td) {
+    padding-inline: 6px;
   }
 }

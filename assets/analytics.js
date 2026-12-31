@@ -240,7 +240,7 @@ function table(cols, list, { sort, desc = true, limit } = {}) {
   draw();
   body.addEventListener("click", (e) => {
     if (e.target.closest("a, button") || String(getSelection())) return;
-    e.target.closest("tr")?.querySelector("td:first-child > a.mgr")?.click();
+    e.target.closest("tr")?.querySelector("td:first-child > .mgr")?.click();
   });
   return [
     h("div", { class: "table-wrap", tabindex: "0", role: "region", "aria-label": "Table" }, h("table", {}, h("thead", {}, h("tr", {}, heads)), body)),
@@ -499,37 +499,83 @@ function tradeList(list, focus, byPoints) {
   return box;
 }
 
-// A pop-up with every trade in a list, already opened up. With a manager in focus
-// it leads with how they did across them.
-let sheetDialog;
-function tradePopup(L, title, list, focus) {
-  if (!sheetDialog) {
-    sheetDialog = h("dialog", { class: "popup", "aria-labelledby": "popup-title" });
+// One pop-up, refilled each time it opens.
+let popup;
+function openPopup(title, ...body) {
+  if (!popup) {
+    popup = h("dialog", { class: "popup", tabindex: "-1", "aria-labelledby": "popup-title" });
     // A click on the dimmed backdrop lands on the dialog element itself.
-    sheetDialog.addEventListener("click", (e) => e.target === sheetDialog && sheetDialog.close());
-    addEventListener("hashchange", () => sheetDialog.close());
-    document.body.append(sheetDialog);
+    popup.addEventListener("click", (e) => e.target === popup && popup.close());
+    addEventListener("hashchange", () => popup.close());
+    document.body.append(popup);
   }
+  const close = h("button", { type: "button", class: "popup-close", "aria-label": "Close" }, "×");
+  close.addEventListener("click", () => popup.close());
+  const box = h("div", { class: "sheet popup-body" }, body);
+  popup.replaceChildren(h("div", { class: "popup-head" }, h("h2", { id: "popup-title" }, title), close), box);
+  popup.showModal();
+  popup.focus(); // not the close button, which would show an outline
+  popup.scrollTop = 0;
+  return box;
+}
+// A manager's name that opens a pop-up instead of their profile.
+function mgrButton(name, say, open) {
+  const b = h("button", { type: "button", class: "mgr", "aria-label": say }, name);
+  b.addEventListener("click", open);
+  return b;
+}
+const profileLink = (L, m, tab, text) => h("a", { class: "see-all", href: href(L, "managers", m.slug, tab) }, text);
+
+// Every trade in a list, already opened up, led by how the focus manager did.
+function tradePopup(L, title, list, focus, foot) {
   const known = list.filter((t) => t.how !== "unknown").sort((a, b) => b.at - a.at);
   const fair = judged(known);
   const net = addUp(fair, (t) => lead(t, t.sides.find((q) => q.owner === focus)));
   const show = L.dynasty ? signed0 : tradeNum(inCash(L));
   const cards = known.map((t) => tradeCard(t, focus));
   cards.forEach((c) => (c.open = true));
-  const close = h("button", { type: "button", class: "popup-close", "aria-label": "Close" }, "×");
-  close.addEventListener("click", () => sheetDialog.close());
-  sheetDialog.replaceChildren(
-    h("div", { class: "popup-head" }, h("h2", { id: "popup-title" }, title), close),
-    h(
-      "div",
-      { class: "popup-body" },
-      h("p", { class: "note" }, `${plural(list.length, "trade")}.${fair.length ? ` ${focus} is ${show(net) === "0" ? "even" : show(net)}${L.dynasty ? " in market value" : inCash(L) ? "" : " points"} overall.` : ""}`),
-      known.length ? h("div", { class: "trades" }, cards) : null,
-      unvaluedSection(unvalued(list)),
-    ),
+  openPopup(
+    title,
+    h("p", { class: "note" }, `${plural(list.length, "trade")}.${fair.length ? ` ${focus} is ${show(net) === "0" ? "even" : show(net)}${L.dynasty ? " in market value" : inCash(L) ? "" : " points"} overall.` : ""}`),
+    known.length ? h("div", { class: "trades" }, cards) : null,
+    unvaluedSection(unvalued(list)),
+    foot,
   );
-  sheetDialog.showModal();
-  sheetDialog.scrollTop = 0;
+}
+
+// Everyone a manager picked up in one season, best first.
+const addRows = (L, data) =>
+  Object.entries(data[L.key] || {}).flatMap(([year, rows]) => rows.map((r) => ({ year: Number(year), owner: r[0], name: r[1], pos: r[2], week: r[3], starts: r[4], v: L.dynasty ? (r[7] ?? null) : r[5], pts: r[5], bid: r[6] })));
+function waiverPopup(L, m, year) {
+  const box = openPopup(`${m.name}’s pickups, ${year}`, h("p", { class: "note" }, "Loading…"));
+  const foot = profileLink(L, m, "waivers", `${m.name}’s waivers, every season`);
+  loadAdds().then(
+    (data) => {
+      const mine = addRows(L, data).filter((r) => r.owner === m.name && r.year === year);
+      const skill = mine.filter(skillPos);
+      const extra = mine.length - skill.length;
+      const show = L.dynasty ? signed0 : pickupValue(L);
+      box.replaceChildren(
+        h("p", { class: "note" }, `${plural(skill.length, "pickup")}, ${show(addUp(skill, (r) => r.v ?? 0))} ${L.dynasty ? "in market value" : inCash(L) ? "of worth" : "points"} in all.${extra ? ` Plus ${extra} kicker and defense ${extra === 1 ? "add" : "adds"}, which have no value.` : ""}`),
+        ...[
+          table(
+            [
+              { label: "Player", get: (r) => h("span", {}, r.name, h("small", { class: "under" }, r.pos)), sort: (r) => r.name },
+              { label: L.dynasty ? "Value" : inCash(L) ? "Worth" : "Points", num: true, get: (r) => (r.v == null ? "·" : show(r.v)), sort: (r) => r.v ?? -1e9, cls: (r) => tone(r.v ?? 0) },
+              L.dynasty ? { label: "Pts", num: true, title: "Points above replacement while started", get: (r) => (r.pts == null ? "·" : signed0(r.pts)), sort: (r) => r.pts ?? -1e9 } : null,
+              { label: "Week", num: true, get: (r) => r.week },
+              mine.some((r) => r.bid) ? { label: "Bid", num: true, title: "Waiver money spent", get: (r) => `$${r.bid}`, sort: (r) => r.bid } : null,
+              { label: "Starts", num: true, get: (r) => r.starts || "·", sort: (r) => r.starts },
+            ].filter(Boolean),
+            mine,
+            { sort: L.dynasty ? "Value" : inCash(L) ? "Worth" : "Points" },
+          ),
+        ].flat().filter(Boolean),
+        foot,
+      );
+    },
+    () => box.replaceChildren(h("p", { class: "note" }, "The waiver adds could not be loaded. Try again in a moment.")),
+  );
 }
 
 // ---------- Managers ----------
@@ -1377,17 +1423,17 @@ function playerRecords(rows, years) {
 
 const seasonPlayers = (L, x) => playerRecords(playerRows({ seasons: [x] }));
 
-function seasonWaivers(L, x, link) {
+function seasonWaivers(L, x) {
   const cash = inCash(L);
   const list = waiverTotals(L, [x]);
   const unit = cash ? "Worth" : "Points";
   return [
     section(
       "Who won the wire",
-      waiverNote(L),
+      `Tap a manager to see their pickups. ${waiverNote(L)}`,
       table(
         [
-          { label: "Manager", get: (r) => link("managers", `${r.m.slug}/waivers`, r.m.name), sort: (r) => r.m.name },
+          { label: "Manager", get: (r) => mgrButton(r.m.name, `See ${r.m.name}'s pickups in ${x.year}`, () => waiverPopup(L, r.m, x.year)), sort: (r) => r.m.name },
           L.dynasty ? edgeCol("Value", (r) => r.gain, "Market value gained") : null,
           (cash ? moneyCol : edgeCol)(unit, (r) => r.pts),
           { label: "Adds", num: true, get: (r) => r.adds },
@@ -1455,8 +1501,8 @@ function seasonTrades(L, x, link) {
     fair.length
       ? section(
           "Trade impact by manager",
-          `${L.dynasty ? "Got and Gave are market value today, and Paper is the difference on the day." : "Got and Gave are what the players were worth from the trade to the end of the season, started or not."} Tap a trade count to see that manager's trades.${rest.length || list.length > fair.length ? " Trades without a value aren't counted." : ""}`,
-          tradeLedger(L, fair, link, x.year),
+          `${L.dynasty ? "Got and Gave are market value today, and Paper is the difference on the day." : "Got and Gave are what the players were worth from the trade to the end of the season, started or not."} Tap a manager to see their trades.${rest.length || list.length > fair.length ? " Trades without a value aren't counted." : ""}`,
+          tradeLedger(L, fair, link, x.year, list),
         )
       : null,
     section("Most consequential trades", noteFor(L), tradeList(fair.slice(0, 5))),
@@ -1651,8 +1697,8 @@ function recordsView(L, tab, link) {
 // ---------- Trades ----------
 
 // What trading did for each manager. For one season it also splits the total into
-// what came in and what went out, and the trade count opens that manager's trades.
-function tradeLedger(L, trades, link, year) {
+// what came in and what went out, and the name opens that manager's trades.
+function tradeLedger(L, trades, link, year, all = trades) {
   const cash = inCash(L);
   const show = L.dynasty ? signed0 : tradeNum(cash);
   const flat = (n) => `${cash ? "$" : ""}${num(n, L.dynasty || cash ? 0 : 1)}`;
@@ -1664,16 +1710,15 @@ function tradeLedger(L, trades, link, year) {
     const got = sum((q) => (L.dynasty ? q.now : q.v));
     return { m, mine, n: mine.length, net, got, gave: got - net, won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
   }).filter((x) => x.n);
-  const count = (x) => {
-    const b = h("button", { type: "button", class: "peek", "aria-label": `See ${x.m.name}'s ${plural(x.n, "trade")}` }, x.n);
-    b.addEventListener("click", () => tradePopup(L, `${x.m.name}, ${year}`, x.mine, x.m.name));
-    return b;
-  };
+  const name = (x) =>
+    year
+      ? mgrButton(x.m.name, `See ${x.m.name}'s ${plural(x.n, "trade")} in ${year}`, () => tradePopup(L, `${x.m.name}’s trades, ${year}`, all.filter((t) => t.sides.some((q) => q.owner === x.m.name)), x.m.name, profileLink(L, x.m, "trades", `${x.m.name}’s trades, every season`)))
+      : link("managers", `${x.m.slug}/trades`, x.m.name);
   return table(
     [
-      { label: "Manager", get: (x) => link("managers", `${x.m.slug}/trades`, x.m.name), sort: (x) => x.m.name },
+      { label: "Manager", get: name, sort: (x) => x.m.name },
       year ? { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => show(x.net), sort: (x) => x.net, cls: (x) => tone(x.net) } : null,
-      { label: "Trades", num: true, get: year ? count : (x) => x.n, sort: (x) => x.n },
+      { label: "Trades", num: true, get: (x) => x.n },
       { label: "Won", num: true, get: (x) => (year ? x.won : `${num((x.won / x.n) * 100, 0)}%`), sort: (x) => (year ? x.won : x.won / x.n) },
       year ? { label: "Got", num: true, title: "Worth of everyone received", get: (x) => flat(x.got), sort: (x) => x.got } : null,
       year ? { label: "Gave", num: true, title: "Worth of everyone traded away", get: (x) => flat(x.gave), sort: (x) => x.gave } : null,
@@ -2909,7 +2954,7 @@ function movesView(L, tab) {
     draw();
   };
   const waivers = (data) => {
-    const all = Object.entries(data[L.key] || {}).flatMap(([year, rows]) => rows.map((r) => ({ year: Number(year), owner: r[0], name: r[1], pos: r[2], week: r[3], starts: r[4], v: L.dynasty ? (r[7] ?? null) : r[5], pts: r[5], bid: r[6] })));
+    const all = addRows(L, data);
     list(all.map((r) => r.name));
     draw = () => {
       const found = all.filter((r) => (!pick.year || r.year === Number(pick.year)) && (!pick.owner || r.owner === pick.owner) && (!pick.player.trim() || hit(r.name)));
