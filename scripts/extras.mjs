@@ -564,6 +564,8 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
   const against = new Map();
   const bySeason = new Map();
   const moves = [];
+  // An ESPN league that has never held an auction.
+  const allSnake = !sleeper && !seasons.some((s) => s.e.raw.settings?.draftSettings?.type === "AUCTION");
   seasons.forEach((s, si) => {
     const { x, owner, regular, weeks, slots, year } = s;
     const out = { players: [], teams: {}, trades: [], draft: [], max: {} };
@@ -740,14 +742,14 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
           const ranked = [...total].filter(([pid]) => posOf.get(pid) === pos).map((e) => e[1]).sort((a, b) => b - a);
           out.base[pos] = ranked[Math.min(ranked.length - 1, spots)] ?? 0;
         }
-        // An auction buy his own manager dropped by the end of week 3 is worth $0 to
-        // him, whatever he paid and wherever the player ended up.
+        // A player his own manager dropped by the end of week 3 is worth nothing to
+        // him, whatever he cost and wherever the player ended up.
         const cut = new Map();
         for (const [w, team, pid] of x.drops || []) if (w <= CUT_WEEK) cut.set(team + ":" + pid, Math.max(1, Math.min(w, cut.get(team + ":" + pid) ?? w)));
         for (const [no, rd, id, pid, bid] of x.picks) {
           if (!owner.has(id)) continue;
           const p = info(pid);
-          out.draft.push([owner.get(id), p.name, p.pos, rd, no, bid, weeks.size ? round2(total.get(String(pid)) || 0) : null, null, ...(out.auction && cut.has(id + ":" + pid) ? [cut.get(id + ":" + pid)] : [])]);
+          out.draft.push([owner.get(id), p.name, p.pos, rd, no, bid, weeks.size ? round2(total.get(String(pid)) || 0) : null, null, ...((out.auction || allSnake) && cut.has(id + ":" + pid) ? [cut.get(id + ":" + pid)] : [])]);
         }
         out.budget = s.e.raw.settings?.draftSettings?.auctionBudget || 200;
       }
@@ -883,12 +885,32 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
     }
   });
 
-  // Snake draft edge: points above what that position usually returned at that pick.
-  const snake = [...bySeason.values()].filter((o) => !o.auction).flatMap((o) => o.draft.filter((p) => p[6] != null));
-  for (const pos of new Set(snake.map((p) => p[2]))) {
-    const same = snake.filter((p) => p[2] === pos);
-    const line = fit(same.map((p) => [Math.log(p[4]), p[6]]));
-    if (line) for (const p of same) p[7] = round2(p[6] - Math.max(0, line(Math.log(p[4]))));
+  // Snake draft edge. In a league that only drafts this way it works like the
+  // auction: worth, in season points above the best player outside the league's
+  // lineups, minus what the pick cost. A pick costs what the position usually
+  // turned out to be worth there, scaled so each year's costs at a position add up
+  // to what its players were worth. Early drops are worth nothing.
+  const snake = [...bySeason.values()].filter((o) => !o.auction).map((o) => ({ o, rows: o.draft.filter((p) => p[6] != null) }));
+  const worthOf = (o, p) => (p[8] == null ? Math.max(0, p[6] - (o.base[p[2]] ?? 0)) : 0);
+  for (const pos of new Set(snake.flatMap(({ rows }) => rows.map((p) => p[2])))) {
+    const years = snake.map(({ o, rows }) => ({ o, rows: rows.filter((p) => p[2] === pos) }));
+    const line = fit(years.flatMap(({ o, rows }) => rows.map((p) => [Math.log(p[4]), allSnake ? worthOf(o, p) : p[6]])));
+    if (!line) continue;
+    const usual = (p) => Math.max(0, line(Math.log(p[4])));
+    for (const { o, rows } of years) {
+      if (!allSnake) {
+        // Drafts from before a league's first auction: points above the usual return.
+        for (const p of rows) p[7] = round2(p[6] - usual(p));
+        continue;
+      }
+      const costs = rows.reduce((n, p) => n + usual(p), 0);
+      const scale = costs ? rows.reduce((n, p) => n + worthOf(o, p), 0) / costs : 0;
+      for (const p of rows) {
+        p[7] = round2(worthOf(o, p) - usual(p) * scale);
+        p[8] ??= null;
+        p[9] = round2(worthOf(o, p));
+      }
+    }
   }
 
   const nemesis = {};
