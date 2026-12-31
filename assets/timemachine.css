@@ -353,6 +353,20 @@ textarea { resize: vertical; line-height: 1.45; }
 .adds { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px; }
 .adds .key { flex: 1 1 auto; }
 
+/* Deleting: a small link, then a tap on the item, then a question. */
+.proof li { position: relative; }
+.zap { position: absolute; inset: 0; width: 100%; padding: 10px; border: 2px solid #e0593f; border-radius: 12px; background: rgba(20, 6, 3, 0.62); display: grid; place-items: center; font-weight: 700; }
+.zap span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px; border-radius: 9px; background: #b3341d; color: #fff; }
+.tidy { margin-top: 44px; text-align: center; font-size: 0.85rem; color: var(--dim); }
+.tidy button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; }
+.sure-row { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; }
+.sure-row small { display: block; margin-top: 4px; color: var(--dim); }
+.sure-row .cap, .sure-row .tile small { display: none; }
+.sure-keys { display: grid; gap: 18px; }
+.danger { min-height: 46px; border: 1.5px solid #e0593f; border-radius: 10px; background: none; color: #ff9d88; font-weight: 700; }
+.danger:hover { background: rgba(224, 89, 63, 0.14); }
+.toast button { min-height: 40px; padding: 0 8px; border: 0; background: none; color: var(--brass-light); font-weight: 800; text-decoration: underline; }
+
 /* ---------- Pop-ups ---------- */
 .pop {
   width: min(520px, 100%);

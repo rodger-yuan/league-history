@@ -203,6 +203,7 @@ let sackos = new Map();
 let members = [];
 let data = { items: [] };
 let year = null;
+let deleting = false; // on after "Delete something", until Done or another year
 let trip = 0;
 // Things taken off the page. They stay in the Google script, just not shown.
 const takenDown = (i) => i.year === 2017 && i.kind === "link" && i.at < 1798748020320 && youtube(i.url);
@@ -291,6 +292,7 @@ async function travel(y) {
   const mine = ++trip;
   const way = year == null || y > year ? 1 : -1;
   year = y;
+  deleting = false;
   history.replaceState(null, "", `#${y}`);
   markDial();
   // The name changes right away and stays up for the whole trip.
@@ -341,7 +343,13 @@ function draw(arriving) {
     card,
     h("div", { class: "proof-head" }, h("h2", {}, "The evidence"), items.length ? h("span", {}, String(items.length)) : null),
     h("div", { class: "adds" }, h("button", { class: "key", type: "button", onclick: addFiles }, icon("photo"), "Add photos or videos"), h("button", { class: "key", type: "button", onclick: addLink }, icon("link"), "Add a link")),
-    items.length ? h("ul", { class: "proof" }, items.map((it, i) => h("li", {}, tile(it, () => view(items, i))))) : h("p", { class: "none" }, "No photos, videos or links yet."),
+    items.length ? h("ul", { class: "proof" }, items.map((it, i) => {
+      const face = tile(it, () => view(items, i));
+      if (!deleting) return h("li", {}, face);
+      face.inert = true;
+      return h("li", {}, face, h("button", { class: "zap", type: "button", "aria-label": `Delete ${labelOf(it)}`, onclick: () => confirmDelete(it) }, h("span", {}, icon("close"), "Delete")));
+    })) : h("p", { class: "none" }, "No photos, videos or links yet."),
+    items.length ? h("p", { class: "tidy" }, deleting ? "Tap what you want to delete." : null, h("button", { type: "button", onclick: () => ((deleting = !deleting), draw()) }, deleting ? "Done" : "Delete something")) : null,
   );
 }
 
@@ -361,9 +369,10 @@ function picture(src, alt, tries = 3) {
   img.addEventListener("load", () => img.classList.remove("broken"));
   return img;
 }
+const labelOf = (it) => it.caption || (it.kind === "link" ? hostOf(it.url) : it.kind === "video" ? "Video" : "Photo");
 function tile(it, open) {
   const yt = it.kind === "link" && youtube(it.url);
-  const label = it.caption || (it.kind === "link" ? hostOf(it.url) : it.kind === "video" ? "Video" : "Photo");
+  const label = labelOf(it);
   const cap = it.caption || it.kind === "link" ? h("span", { class: "cap" }, label) : null;
   if (it.kind === "link" && !yt) return h("a", { class: "tile link", href: it.url, target: "_blank", rel: "noopener noreferrer" }, icon("link"), h("b", {}, label), h("small", {}, hostOf(it.url)));
   const src = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : photoUrl(it.file, 600);
@@ -411,13 +420,49 @@ function readTerms(y) {
     : termsText(terms);
   popup(options ? `The ${y} options` : called(y), "sheet terms", h("p", { class: "terms-for" }, options ? `What ${owner} can pick from. Tap to read.` : `The terms for ${owner}, ${y} Sacko`), body, h("p", { class: "terms-note" }, note));
 }
+function confirmDelete(it) {
+  const what = it.kind === "link" && youtube(it.url) ? "video" : it.kind;
+  const msg = h("p", { class: "msg", role: "alert" });
+  const yes = h("button", { class: "danger", type: "button" }, "Yes, delete it");
+  const keep = h("button", { class: "key", type: "button", onclick: () => box.close() }, "Keep it");
+  const face = tile(it, () => {});
+  face.inert = true;
+  const box = popup("Are you sure?", "sheet sure", h("div", { class: "sure-row" }, face, h("p", {}, `This deletes the ${what} for the whole league.`, h("small", {}, `${it.by ? `Added by ${it.by}, ` : "Added "}${day(it.at)}`))), msg, h("div", { class: "sure-keys" }, keep, yes));
+  yes.addEventListener("click", async () => {
+    yes.disabled = keep.disabled = true;
+    yes.textContent = "Deleting…";
+    try {
+      await ask("remove", { id: it.id });
+    } catch (err) {
+      msg.textContent = err.message;
+      yes.disabled = keep.disabled = false;
+      yes.textContent = "Yes, delete it";
+      return;
+    }
+    data.items = data.items.filter((x) => x.id !== it.id);
+    deleting = false;
+    box.close();
+    draw();
+    markDial();
+    toast("Deleted.", async () => {
+      try {
+        await ask("restore", { id: it.id });
+        data.items = [...data.items, it].sort((a, b) => a.at - b.at);
+        draw();
+        markDial();
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+  });
+}
 let toastTimer;
-function toast(message) {
+function toast(message, undo) {
   document.querySelector(".toast")?.remove();
-  const t = h("div", { class: "toast", role: "status" }, message);
+  const t = h("div", { class: "toast", role: "status" }, message, undo ? h("button", { type: "button", onclick: () => (t.remove(), undo()) }, "Undo") : null);
   document.body.append(t);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.remove(), 4000);
+  toastTimer = setTimeout(() => t.remove(), undo ? 9000 : 4000);
 }
 
 function view(items, i) {
