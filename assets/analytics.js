@@ -357,6 +357,18 @@ function matrix(names, get, caption, onPick) {
 
 const allTrades = (L) => L.seasons.flatMap((x) => x.trades.map((t) => ({ ...t, season: x })));
 const pending = (t) => !t.market && t.sides.some((q) => q.got.some((g) => g[1] === "Pick" && g[2] == null));
+// Seasons where ESPN kept each manager's number of trades but not the trades.
+const countOnly = (L) => L.seasons.filter((x) => !x.trades.length && x.teams.some((t) => t.trades));
+const countOnlyYears = (L) => {
+  const years = countOnly(L).map((x) => x.year);
+  const [a, b] = [Math.min(...years), Math.max(...years)];
+  return a === b ? String(a) : `${a}–${b}`;
+};
+const countOnlyTrades = (L, name) => {
+  const n = addUp(countOnly(L).flatMap((x) => x.teams).filter((t) => !name || t.owner === name), (t) => t.trades || 0);
+  return name ? n : n / 2;
+};
+
 // Trades that can be judged: players known, and every pick already made.
 const judged = (list) => list.filter((t) => t.how !== "unknown" && t.sides.length > 1 && t.sides.every((q) => q.got.length) && !pending(t));
 
@@ -1298,8 +1310,10 @@ function managerTrades(L, m) {
       h("p", { class: "note" }, MARKET_KEY),
     ];
   }
+  const early = countOnlyTrades(L, m.name);
   return [
     cells(
+      cell("Trades", mine.length + early, early ? `${early} from ${countOnlyYears(L)}` : "every season"),
       cell("Net value", tradeNum(inCash(L))(total), `${plural(fair.length, "trade")} judged`, total >= 0 ? "up" : "down"),
       fair.length ? cell("Trades won", `${won} of ${fair.length}`, `${num((won / fair.length) * 100, 0)}%`) : null,
       buddyCell,
@@ -1309,7 +1323,7 @@ function managerTrades(L, m) {
     section("Worst trades", null, tradeList(bad, m.name)),
     open.length ? section("Still open", "Not judged until the picks are used.", tradeList(open, m.name)) : null,
     unvaluedSection(unvalued(mine)),
-    h("p", { class: "note" }, `Trade details start in ${since(L)}.`),
+    h("p", { class: "note" }, `Trade details start in ${since(L)}.${early ? ` For ${countOnlyYears(L)}, ESPN kept only the number of trades.` : ""}`),
   ];
 }
 
@@ -1710,7 +1724,7 @@ function tradeLedger(L, trades, link, year, all = allTrades(L)) {
     const net = sum((q, t) => lead(t, q));
     const got = sum((q) => (L.dynasty ? q.now : q.v));
     const every = all.filter((t) => t.sides.some((q) => q.owner === m.name));
-    return { m, every, n: every.length, valued: mine.length, net, got, gave: got - net, won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
+    return { m, every, n: every.length + (year ? 0 : countOnlyTrades(L, m.name)), valued: mine.length, net, got, gave: got - net, won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
   }).filter((x) => x.n);
   const name = (x) =>
     year
@@ -1724,7 +1738,7 @@ function tradeLedger(L, trades, link, year, all = allTrades(L)) {
       { label: "Won", num: true, get: (x) => (!x.valued ? "·" : year ? x.won : `${num((x.won / x.valued) * 100, 0)}%`), sort: (x) => (!x.valued ? -1 : year ? x.won : x.won / x.valued) },
       year ? { label: "Got", num: true, title: "Worth of everyone received", get: (x) => flat(x.got), sort: (x) => x.got } : null,
       year ? { label: "Gave", num: true, title: "Worth of everyone traded away", get: (x) => flat(x.gave), sort: (x) => x.gave } : null,
-      year ? null : { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => show(x.net), sort: (x) => x.net, cls: (x) => (x.net >= 0 ? "pos-v" : "neg-v") },
+      year ? null : { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => (x.valued ? show(x.net) : "·"), sort: (x) => (x.valued ? x.net : -1e9), cls: (x) => (!x.valued ? "zero" : x.net >= 0 ? "pos-v" : "neg-v") },
       L.dynasty ? { label: "Paper", num: true, title: "Value on the day of the trade", get: (x) => signed0(x.paper), sort: (x) => x.paper, cls: (x) => tone(x.paper) } : null,
       L.dynasty ? { label: "Pts", num: true, title: "Points above replacement since", get: (x) => signed0(x.points), sort: (x) => x.points, cls: (x) => tone(x.points) } : null,
     ].filter(Boolean),
@@ -1747,7 +1761,7 @@ function tradesView(L, tab, link) {
   return [
     section(
       "Trade ledger",
-      L.dynasty ? "Gained or lost across every trade: market value today, value on the day (Paper), and points since." : `${noteFor(L)} ${ONE_WAY} ${since(L)} on.`,
+      L.dynasty ? "Gained or lost across every trade: market value today, value on the day (Paper), and points since." : `${noteFor(L)} ${ONE_WAY}${countOnly(L).length ? ` It includes ${countOnlyYears(L)}, when ESPN kept only the number of trades. The other columns start in ${since(L)}.` : ` ${since(L)} on.`}`,
       tradeLedger(L, trades, link),
     ),
     key,
@@ -2963,11 +2977,12 @@ function movesView(L, tab) {
       };
       more(0);
       clear.hidden = !(pick.year || pick.owner || pick.player);
+      const early = pick.year || pick.player.trim() ? 0 : countOnlyTrades(L, pick.owner);
       out.replaceChildren(
         ...[
           section(
             plural(found.length, "trade"),
-            `Newest first. ${net != null && fair.length ? `${pick.owner} is ${(L.dynasty ? signed0 : tradeNum(inCash(L)))(net)} across them${L.dynasty ? " in market value" : inCash(L) ? "" : " points"}. ` : ""}Tap a trade for both sides.`,
+            `${early ? `Plus ${early} from ${countOnlyYears(L)}, when ESPN kept only the number of trades. ` : ""}Newest first. ${net != null && fair.length ? `${pick.owner} is ${(L.dynasty ? signed0 : tradeNum(inCash(L)))(net)} across them${L.dynasty ? " in market value" : inCash(L) ? "" : " points"}. ` : ""}Tap a trade for both sides.`,
             known.length ? shown : h("p", { class: "note" }, found.length ? "No players on record for these." : "No trades match. Try clearing a filter."),
           ),
           unvaluedSection(unvalued(found)),
