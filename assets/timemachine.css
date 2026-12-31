@@ -372,6 +372,26 @@ textarea { resize: vertical; line-height: 1.45; }
 .x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; flex: none; }
 .sheet { margin: auto auto 0; border-radius: 20px 20px 0 0; animation: up 0.35s var(--out); }
 @keyframes up { from { translate: 0 60px; opacity: 0; } }
+.ink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 0 16px 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: none;
+  font-weight: 700;
+}
+.ink:hover { background: rgba(44, 33, 17, 0.08); }
+.ink:focus-visible { outline-color: var(--ink); }
+.pop.terms, .terms .pop-head { background: var(--card); color: var(--ink); }
+.terms { width: min(620px, 100%); }
+.terms :focus-visible { outline-color: var(--ink); }
+.terms .pop-head h2 { font-size: 1.7rem; }
+.terms-for { padding-bottom: 12px; border-bottom: 1px dashed rgba(44, 33, 17, 0.35); font-weight: 600; color: #6a5328; }
+.terms-text { padding: 14px 0 6px; font-size: 1.05rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
 .go { width: 100%; }

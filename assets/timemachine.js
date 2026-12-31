@@ -3,8 +3,10 @@
 // below. Members add photos, videos and links, which live in Google Drive behind
 // the password (see drive-storage/).
 
-// One word for the name (it shows as "The ___"), then what they had to do.
-// 2021: { name: "Lemonade", story: "Ran a lemonade stand in a panda suit." },
+// One word for the name (it shows as "The ___"), what they had to do, and the
+// exact terms, word for word. Line breaks in the terms are kept.
+// 2021: { name: "Lemonade", story: "Ran a lemonade stand.", terms: `1. Two hours.
+// 2. In a panda suit.` },
 const PUNISHMENTS = {
 };
 
@@ -39,6 +41,7 @@ const ICON = {
   right: "M9 5l7 7-7 7",
   photo: "M4 7h3l2-2h6l2 2h3v12H4zM12 16a3.5 3.5 0 100-7 3.5 3.5 0 000 7z",
   link: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",
+  terms: "M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3",
   close: "M6 6l12 12M18 6L6 18",
   play: "M8 5l11 7-11 7z",
 };
@@ -332,6 +335,7 @@ function draw(arriving) {
     h("dl", { class: "card-head" }, [["Name", s.owner], ["Season", y], ["Record", s.detail?.record || "?"]].map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, String(v))))),
     h("h2", {}, called(y) || (fresh ? "Sentence pending" : "Lost to history")),
     told ? (told.story ? h("p", { class: "story" }, told.story) : null) : h("p", { class: "story" }, fresh ? `${s.owner} finished last in ${y}. The punishment is still to come.` : `Nobody has said what ${s.owner} had to do for finishing last in ${y}. If you were there, add your photos and videos below.`),
+    told?.terms ? h("button", { class: "ink", type: "button", onclick: () => readTerms(y) }, icon("terms"), "Read the terms") : null,
     holes,
   );
   log.replaceChildren(
@@ -381,6 +385,10 @@ function popup(title, cls, ...kids) {
   box.showModal();
   box.focus();
   return box;
+}
+function readTerms(y) {
+  const { terms } = PUNISHMENTS[y];
+  popup(called(y), "sheet terms", h("p", { class: "terms-for" }, `The terms for ${sackos.get(y).owner}, ${y} Sacko`), h("p", { class: "terms-text" }, terms.trim()));
 }
 let toastTimer;
 function toast(message) {
