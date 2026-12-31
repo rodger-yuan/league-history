@@ -1,136 +1,9 @@
 // The Sacko Time Machine: what each year's last-place finisher had to do.
-// Years and Sackos come from data/leagues.json, and the punishments are written
-// below. Members add photos, videos and links, which live in Google Drive behind
-// the password (see drive-storage/).
+// Years and Sackos come from data/leagues.json, and the punishments from
+// punishments.js. Members add photos, videos and links, which live in Google Drive
+// behind the password (see drive-storage/).
 
-// A short name (it shows as "The ___"), what happened, the terms, and a
-// note on anything missing. Pieced together from the league's group chat; swap in
-// the written terms, word for word, as they turn up. First names only.
-const PUNISHMENTS = {
-  2016: {
-    name: "Patriot",
-    story: "Paul wore an Uncle Sam costume out to a bar.",
-    terms: ["The league chooses a costume.", "Paul wears it out to a bar.", "Refuse, and Paul is replaced in the league."],
-    note: "The chat has no rules on how long, which bar, or proof.",
-  },
-  2017: {
-    name: "Pelting",
-    story: "The league threw produce at Josh at Duke on November 3, 2018. The haul included three crates of tomatoes, 42 pounds of bananas and five dozen eggs. Songwen, the champion, bluffed a long bus trip first, and Josh took the pelting without using the one veto.",
-    terms: [
-      "One time only, in a public, central place.",
-      "10 pounds of produce per person.",
-      "Only produce from a list of 10 the league voted on. Josh and Songwen have the final say on what's left out.",
-      "Cantaloupe must be peeled.",
-      "Josh brings a tarp and cleans up.",
-      "No Facebook Live.",
-    ],
-    note: "The final signed-off sheet was a Word file that isn't here yet. Going shirtless, the five-foot distance, goggles and rotten produce were all argued over.",
-  },
-  2018: {
-    name: "Pelting v2",
-    story: "John was meant to throw a party honoring the NC Club, with a 20-minute presentation on its greatness. It was never scheduled, so it defaulted to a vegetable pelting at Peter's house in Boston on October 19, 2019, livestreamed for everyone who couldn't be there.",
-    terms: [
-      "John hosts a party honoring the NC Club, with decorations and VIP treatment for its members.",
-      "John gives a 20-minute presentation, plus 10 minutes of questions, proving the NC Club is a premier part of society. It needs both numbers and stories.",
-      "No phones or recording, and the presentation isn't shared.",
-      "Guests vote on whether John did the job. A simple majority decides.",
-      "Fail, and it's a pelting.",
-      "Changed in July 2019: John can go straight to the pelting if it's in Boston and everyone can vote and throw.",
-    ],
-    note: "At the pelting, Peter banned eggs, goggles were allowed, and produce could be thrown again.",
-  },
-  2019: {
-    name: "Roast",
-    story: "It was meant to be a roast of the Sacko. Eric, the champion, flipped it, so Peter had to roast everyone else. It happened in New York on March 6, 2020, with a video call for anyone away. Jimmy's review: \"Pete shredded all of us.\"",
-    terms: ["Peter roasts every member of the league.", "Five minutes per person.", "At least eight people have to be there.", "The league dresses the Sacko."],
-    note: "The full terms, including a \"2am roast bit\", were in a linked document that isn't here yet.",
-  },
-  2020: {
-    name: "Essence",
-    story: "Essence of Sour Cream and Onion. Paul spent two full hours in a kiddie pool of chips at Peter's in Boston on June 26, 2021, in a squirrel suit, with flour, eggs and regular hosing. The pizza driver told Paul, \"you suck at football.\"",
-    terms: [
-      "The Sacko finds a host.",
-      "The league provides a kiddie pool and as many sour cream and onion chips as it sees fit. Any brand, but the flavor must match.",
-      "Soak for the length of the party or two hours, whichever is less.",
-      "Start with at least five minutes of bathing on display.",
-      "The Sacko may wear no more than a bathing suit.",
-      "The league may throw or dump food and drinks. The Sacko may fight back from inside the pool.",
-      "The Sacko cleans up spills outside the pool to the host's standard.",
-    ],
-    note: "The squirrel suit broke the bathing suit rule. Nobody ever ruled on it.",
-  },
-  2021: {
-    name: "Swimsuit",
-    story: "Rodger had to recreate swimsuit-magazine photos chosen by the league and present them like an art show. Tahoe fell through, so Rodger shot them alone with a tripod and got a thrown-out back for it.",
-    terms: [
-      "Every member chooses two magazine-style swimsuit photos, 26 in all.",
-      "Rodger recreates the poses, outfits and mood in a catalog.",
-      "The catalog is unveiled at a league party, narrated like an art gallery.",
-      "The league chooses Rodger's outfit for the unveiling.",
-      "Rodger decides whether the photos can be shared outside the league.",
-      "Birdseed is thrown west of Chicago, eggs east. Waived for Rodger.",
-      "Rodger doesn't have to buy clothes or props, but wears what the league buys. No full nudity.",
-      "Props and backgrounds can be edited in, but Rodger has to be in every pose.",
-    ],
-    note: "The unveiling was planned for Chicago in November 2022. The chat has no recap of it.",
-  },
-  2022: {
-    name: "Essence v2",
-    story: "Sour cream and onion again, this time in a Bigfoot suit. Josh announced a 5K, then: \"Just kidding we're doing sour cream again.\" Zeke took it in San Diego on July 14, 2023, with chocolate cake, pesto and minced garlic on top. Jimmy: \"We may have to retire this punishment.\"",
-    terms: [
-      "Soak in the pool for the length of the party or two hours.",
-      "Five minutes of bathing on display.",
-      "Goggles allowed.",
-      "A bathing suit, or an outfit chosen by the league.",
-      "The league throws and dumps from 12 feet or closer. Zeke may fight back from the pool.",
-      "Clean up to the host's standard.",
-      "Every half gallon of milk drunk in the pool, 1% or higher, takes off 30 minutes. The minimum is 45 minutes.",
-      "A bathroom break adds five minutes.",
-      "Any drink must be through a straw.",
-      "The league pays.",
-    ],
-  },
-  2023: {
-    name: "Date",
-    story: "Cole took a Fiona from Shrek doll to a birthday dinner in San Francisco on August 16, 2024. Jimmy ordered Fiona \"the greenest thing on the menu\", and the whole restaurant sang happy birthday.",
-    terms: [
-      "The league provides a large stuffed or blow-up animal, doll or mannequin. Nothing sexual.",
-      "Cole takes it out for its birthday at a sit-down restaurant, Applebee's or better.",
-      "Cole chooses the restaurant. The league chooses the day and time.",
-      "Tell the staff it's the date's birthday, and the story of how you met.",
-      "Don't break character or mention fantasy football.",
-      "Order the date an entree. The league may choose it.",
-      "Order a dessert with a candle.",
-      "The league pays for Cole's dinner, but only if Cole stays off the phone.",
-      "The league may eat in the same room, but not at the same table.",
-      "The league chooses the outfit, business casual to formal. No costumes.",
-      "Any drink must be through a straw.",
-    ],
-  },
-  2024: {
-    name: "Gobbler",
-    story: "The Hunt for the Glizzy Gobbler. Jimmy ran from the league in a hot dog suit on October 18, 2025, and paid for every catch in hot dogs, milk or shots. Jimmy: \"Every glizzy i consumed got me closer to my final form.\"",
-    terms: [
-      "The hunt covers 1.5 square miles, in any shape.",
-      "The league chooses the area, where Jimmy is released and where the hunters start.",
-      "It lasts two hours.",
-      "Jimmy wears a hot dog suit.",
-      "Each time Jimmy is caught, Jimmy chooses: eat a hot dog, get dunked in a quart of milk, or take a shot.",
-      "No skim milk.",
-      "No jaywalking, and no hiding indoors above the first floor.",
-    ],
-    note: "The two hours was later cut by an amount nobody wrote down, and what counted as a catch was never settled.",
-  },
-  2025: {
-    name: "Waffle",
-    story: "Another dinner date, this time for Josh at a Waffle House in Alabama on the morning of October 24, 2026. Songwen, the champion, had announced it as \"Doggystyle style dinner date\", and nobody ever wrote down what that meant.",
-    terms: ["The dinner date rules, as in 2023.", "\"Doggystyle style\", as announced by Songwen. Never defined."],
-    note: "The chat doesn't say what changed from the 2023 rules.",
-  },
-  2026: {
-    story: "Matt B went 1-13 and hasn't picked yet. Matt B chooses two punishments, at least one of them the Meatball Moshpit or the Glizzy Gobbler, and Josh, the champion, makes the final call.",
-  },
-};
+import { PUNISHMENTS } from "./punishments.js?v=dev";
 
 // The web app address from Google Apps Script (see the README).
 const STORE = "https://script.google.com/macros/s/AKfycbz8XYdiII4bgiHPv8PHOAFVYYC9mCKbrGZGp7koSOwR-cN1OkQLAQ3KlfUxOMQGfGgdCw/exec";
@@ -509,9 +382,24 @@ function popup(title, cls, ...kids) {
   box.focus();
   return box;
 }
+// Terms are plain text: "## " and lines all in ** are headings, "- " is a bullet.
+function termsText(text) {
+  const bold = (t) => t.split("**").map((x, i) => (i % 2 ? h("strong", {}, x) : x));
+  const out = [];
+  for (const line of text.trim().split("\n")) {
+    const head = /^## (.+)$/.exec(line) || /^\*\*([^*]+)\*\*$/.exec(line);
+    const item = /^( *)- (.+)$/.exec(line);
+    if (head) out.push(h(line[0] === "#" ? "h3" : "h4", {}, head[1]));
+    else if (item) {
+      if (out.at(-1)?.tagName !== "UL") out.push(h("ul"));
+      out.at(-1).append(h("li", { class: item[1] ? "sub" : null }, bold(item[2])));
+    } else if (line.trim()) out.push(h("p", {}, bold(line)));
+  }
+  return h("div", { class: "terms-text" }, out);
+}
 function readTerms(y) {
   const { terms, note } = PUNISHMENTS[y];
-  popup(called(y), "sheet terms", h("p", { class: "terms-for" }, `The terms for ${sackos.get(y).owner}, ${y} Sacko`), h("ol", { class: "terms-list" }, terms.map((t) => h("li", {}, t))), h("p", { class: "terms-note" }, note ? `${note} ` : "", "These terms were pieced together from the group chat."));
+  popup(called(y), "sheet terms", h("p", { class: "terms-for" }, `The terms for ${sackos.get(y).owner}, ${y} Sacko`), termsText(terms), h("p", { class: "terms-note" }, note));
 }
 let toastTimer;
 function toast(message) {

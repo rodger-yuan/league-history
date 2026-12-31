@@ -81,7 +81,7 @@ Each league's `trophy` in `leagues.config.json` sets the trophy's `name` and its
 
 ## Sacko Time Machine
 
-`time-machine/` (and `boston/time-machine/`) shows what each Big Tone's Sacko had to do, 2016 on. The Sackos come from `data/leagues.json`. The punishments are written in `PUNISHMENTS` at the top of `assets/timemachine.js`, a one-word name and a description for each year. Members add photos, videos and links from the page. It is the only page with a password, but the punishments can be read in the public code.
+`time-machine/` (and `boston/time-machine/`) shows what each Big Tone's Sacko had to do, 2016 on. The Sackos come from `data/leagues.json`. The punishments are written in `assets/punishments.js`: a short name, what happened, and the exact terms for each year. Members add photos, videos and links from the page. It is the only page with a password, but the punishments can be read in the public code.
 
 Uploads go to the owner's Google Drive through a small Google Apps Script (`drive-storage/`), which checks the password and passes files on. It only has access to files it made itself. Photos and videos sit in a "Sacko Time Machine" folder, one folder a year. Each file opens for anyone who has its long random link, and the page only hands those out after the password. Removed files go to Drive's trash for 30 days.
 
