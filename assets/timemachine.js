@@ -27,7 +27,7 @@ const PUNISHMENTS = {
     note: "The final signed-off sheet was a Word file that isn't here yet. Going shirtless, the five-foot distance, goggles and rotten produce were all argued over.",
   },
   2018: {
-    name: "Default",
+    name: "Pelting v2",
     story: "John was meant to throw a party honoring the NC Club, with a 20-minute presentation on its greatness. It was never scheduled, so it defaulted to a vegetable pelting at Peter's house in Boston on October 19, 2019, livestreamed for everyone who couldn't be there.",
     terms: [
       "John hosts a party honoring the NC Club, with decorations and VIP treatment for its members.",
