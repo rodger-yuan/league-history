@@ -3,7 +3,7 @@
 // below. Members add photos, videos and links, which live in Google Drive behind
 // the password (see drive-storage/).
 
-// One word for the name (it shows as "The ___"), what happened, the terms, and a
+// A short name (it shows as "The ___"), what happened, the terms, and a
 // note on anything missing. Pieced together from the league's group chat; swap in
 // the written terms, word for word, as they turn up. First names only.
 const PUNISHMENTS = {
@@ -75,7 +75,7 @@ const PUNISHMENTS = {
     note: "The unveiling was planned for Chicago in November 2022. The chat has no recap of it.",
   },
   2022: {
-    name: "Bigfoot",
+    name: "Essence v2",
     story: "Sour cream and onion again, this time in a Bigfoot suit. Josh announced a 5K, then: \"Just kidding we're doing sour cream again.\" Zeke took it in San Diego on July 14, 2023, with chocolate cake, pesto and minced garlic on top. Jimmy: \"We may have to retire this punishment.\"",
     terms: [
       "Soak in the pool for the length of the party or two hours.",
