@@ -483,7 +483,7 @@ const tradeNum = (cash) => (cash ? money : signed1);
 const tradeNote = (L) =>
   `Trade value is what each player was worth from the trade to the end of the season, started or not: points above the best player outside the league's starting lineups${inCash(L) ? ", priced in that year's auction dollars" : ""}. Kickers and defenses count as zero.${inCash(L) && L.seasons.some((x) => !x.auction && x.trades.length) ? " Years without an auction use the average price." : ""} Tap a trade for both sides.`;
 const MARKET_NOTE = "Ranked by dynasty market value today, players and picks included. Tap a trade for value then, value now and points since.";
-const MARKET_KEY = "Then and Now are market values, where a top player is about 10,000. Now stops on the day a team traded or dropped someone. Pts is points above replacement while started; kickers and defenses count as zero.";
+const MARKET_KEY = "Then and Now are market values, where a top player is about 10,000. They come from real dynasty trades, set for 10 teams, full PPR and superflex, with tight ends raised 12% for this league's extra half point a catch. Now stops on the day a team traded or dropped someone. Pts is points above replacement while started; kickers and defenses count as zero.";
 const NOW_NOTE = "Ranked by points above replacement since the trade.";
 const noteFor = (L) => (L.dynasty ? MARKET_NOTE : tradeNote(L));
 const winNow = (list, points) => list.filter((t) => t.market && points(t) >= 25).sort((a, b) => points(b) - points(a));
@@ -1737,7 +1737,7 @@ function tradesView(L, tab, link) {
   if (tab === "all") return movesView(L, "trades");
   if (tab === "web") return compareView(L, "market", link);
   const trades = judged(allTrades(L)).sort((a, b) => b.swing - a.swing);
-  const key = L.dynasty ? h("p", { class: "note" }, `${MARKET_KEY} Values come from DynastyProcess and update weekly.`) : null;
+  const key = L.dynasty ? h("p", { class: "note" }, `${MARKET_KEY} Values come from FantasyCalc and update twice a week. Its prices start in January 2026, so values on the day are estimates for 2025.`) : null;
   if (tab === "records")
     return [
       section("Most consequential trades", `${noteFor(L)} ${since(L)} on.`, tradeList(trades.slice(0, 10))),

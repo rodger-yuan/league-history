@@ -326,9 +326,9 @@ export async function collectExtras(root, cfg, entries, headers) {
   }
   let market = null;
   if (cfg.platform === "sleeper") {
-    const first = Math.min(...[...out.values()].flatMap((x) => x.trades.map((t) => t.at)));
-    const lineup = [...entries.values()].at(-1).raw.league.roster_positions || [];
-    if (Number.isFinite(first)) market = marketOf(await collectMarket(root, cfg.key, first, lineup.includes("SUPER_FLEX")));
+    const { roster_positions: lineup = [], scoring_settings: rules = {}, total_rosters: teams } = [...entries.values()].at(-1).raw.league;
+    const saved = await collectMarket(root, cfg.key, { teams, superflex: lineup.includes("SUPER_FLEX"), ppr: rules.rec ?? 1 });
+    market = { saved, teBonus: rules.bonus_rec_te ?? 0 };
   }
   return { byYear: out, names, market };
 }
@@ -485,7 +485,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
   // Dynasty trades: what each side was worth on the day, what it is worth now,
   // and the points it has scored since. Anything a team later traded or dropped
   // keeps the value it had the day it left.
-  const market = extras.market;
+  const market = extras.market && marketOf(extras.market.saved, { teBonus: extras.market.teBonus, isTe: (pid) => sleeperPlayers?.[pid]?.pos === "TE" });
   const allTrades = seasons.flatMap((s) => s.x?.trades || []);
   const allDrops = seasons.flatMap((s) => s.x?.drops || []);
   const whenPlayerLeft = (team, pid, after) => {
@@ -725,7 +725,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
       out.pickups = [...once.values()].sort((a, b) => b[5] - a[5]).slice(0, 40);
 
       // Trades.
-      if (sleeper && extras.market) out.trades = x.trades.map((t) => dynastyTrade(t, si, year));
+      if (sleeper && market) out.trades = x.trades.map((t) => dynastyTrade(t, si, year));
 
       // Draft: total season points for each pick, whoever he ended up helping.
       if (!sleeper) {
