@@ -427,7 +427,7 @@ function tradeCard(t, focus, byPoints) {
   const [win] = t.sides;
   const sides = focus ? [...t.sides].sort((a, b) => (b.owner === focus) - (a.owner === focus)) : t.sides;
   const asset = (g) =>
-    h("li", {}, h("span", { class: "pos" }, g[1]), h("span", { class: "a-name" }, g[0], g[4] ? h("i", {}, " (flipped)") : null), h("b", { class: Math.abs(g[2] ?? 0) < 0.05 ? "zero" : g[2] > 0 ? "pos-v" : "neg-v" }, g[2] == null ? "—" : signed1(g[2])));
+    h("li", {}, h("span", { class: "pos" }, g[1]), h("span", { class: "a-name" }, g[0]), h("b", { class: Math.abs(g[2] ?? 0) < 0.05 ? "zero" : g[2] > 0 ? "pos-v" : "neg-v" }, g[2] == null ? "—" : t.cash ? `$${num(g[2], 0)}` : signed1(g[2])));
   const won = t.season?.complete && isChamp(t.season, win.owner) && t.swing > 0;
   return h(
     "details",
@@ -441,9 +441,9 @@ function tradeCard(t, focus, byPoints) {
         { class: "t-sum" },
         sides.map((q, i) => [i ? h("i", {}, " ⇄ ") : null, h("b", {}, q.owner), " got ", q.got.slice(0, 2).map((g) => g[0]).join(", ") || q.also?.join(", ") || "?", q.got.length > 2 ? ` +${q.got.length - 2}` : ""]),
       ),
-      h("span", { class: `t-net ${pending(t) ? "" : (focus ? sides[0].net : t.swing) >= 0 ? "pos-v" : "neg-v"}` }, pending(t) ? "Open" : signed1(focus ? sides[0].net : t.swing)),
+      h("span", { class: `t-net ${pending(t) ? "" : (focus ? sides[0].net : t.swing) >= 0 ? "pos-v" : "neg-v"}` }, pending(t) ? "Open" : tradeNum(t.cash)(focus ? sides[0].net : t.swing)),
     ),
-    h("div", { class: "t-sides" }, sides.map((q) => h("div", {}, h("h4", {}, `${q.owner} received`, h("b", {}, signed1(q.v))), h("ul", {}, q.got.map(asset), (q.also || []).map((a) => h("li", {}, h("span", { class: "pos" }, "$"), h("span", { class: "a-name" }, a), h("b", { class: "zero" }, "—"))))))),
+    h("div", { class: "t-sides" }, sides.map((q) => h("div", {}, h("h4", {}, `${q.owner} received`, h("b", {}, t.cash ? `$${num(q.v, 0)}` : signed1(q.v))), h("ul", {}, q.got.map(asset), (q.also || []).map((a) => h("li", {}, h("span", { class: "pos" }, "$"), h("span", { class: "a-name" }, a), h("b", { class: "zero" }, "—"))))))),
     h(
       "p",
       { class: "note" },
@@ -478,11 +478,14 @@ const unvaluedSection = (list) =>
       )
     : null;
 const signed1 = (n) => `${n > 0.05 ? "+" : n < -0.05 ? "−" : ""}${num(Math.abs(n), 1)}`;
-const TRADE_NOTE = "Trade value is points above replacement in the weeks the new team started the player. Kickers and defenses count as zero. Tap a trade for both sides.";
+const inCash = (L) => !L.dynasty && L.seasons.some((x) => x.auction);
+const tradeNum = (cash) => (cash ? money : signed1);
+const tradeNote = (L) =>
+  `Trade value is what each player was worth from the trade to the end of the season, started or not: points above the best player outside the league's starting lineups${inCash(L) ? ", priced in that year's auction dollars" : ""}. Kickers and defenses count as zero.${inCash(L) && L.seasons.some((x) => !x.auction && x.trades.length) ? " Years without an auction use the average price." : ""} Tap a trade for both sides.`;
 const MARKET_NOTE = "Ranked by dynasty market value today, players and picks included. Tap a trade for value then, value now and points since.";
 const MARKET_KEY = "Then and Now are market values, where a top player is about 10,000. Now stops on the day a team traded or dropped someone. Pts is points above replacement while started; kickers and defenses count as zero.";
 const NOW_NOTE = "Ranked by points above replacement since the trade.";
-const noteFor = (L) => (L.dynasty ? MARKET_NOTE : TRADE_NOTE);
+const noteFor = (L) => (L.dynasty ? MARKET_NOTE : tradeNote(L));
 const winNow = (list, points) => list.filter((t) => t.market && points(t) >= 25).sort((a, b) => points(b) - points(a));
 function tradeList(list, focus, byPoints) {
   if (!list.length) return h("p", { class: "note" }, "None on record.");
@@ -521,14 +524,14 @@ function managersBoard(L, link) {
     { label: "Avg", num: true, title: "Average score", get: (m) => num(m.avg, 1), sort: (m) => m.avg },
     { label: "Luck", num: true, title: "Wins above expected", get: (m) => signed1(m.luck), sort: (m) => m.luck, cls: (m) => (m.luck >= 0 ? "pos-v" : "neg-v") },
     (auction ? moneyCol : edgeCol)(auction ? "Auction" : L.dynasty ? "Rookies" : "Draft", (m) => edges.get(m.name).draft, `${auction ? "Auction" : L.dynasty ? "Rookie draft" : "Draft"} edge a season, in ${auction ? "dollars" : unit}`),
-    edgeCol("Trade", (m) => edges.get(m.name).trade, `Trade edge a season, in ${unit}`),
+    (auction ? moneyCol : edgeCol)("Trade", (m) => edges.get(m.name).trade, `Trade edge a season, in ${auction ? "dollars" : unit}`),
     edgeCol("Waiver", (m) => edges.get(m.name).waiver, `Waiver edge a season, in ${unit}`),
     { label: "Playoffs", num: true, get: (m) => `${m.playoffYears.length}/${m.playoffSeasons}`, sort: (m) => m.playoffYears.length },
     { label: "Lineup", num: true, title: "Share of the best possible points", get: (m) => (m.opt ? `${num((m.act / m.opt) * 100, 1)}%` : "·"), sort: (m) => (m.opt ? m.act / m.opt : 0) },
     { label: "Trades", num: true, get: (m) => m.trades ?? "·", sort: (m) => m.trades ?? 0 },
   ];
   return [
-    section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""} ${auction ? "Auction is edge a season in dollars. Trade and Waiver" : `${L.dynasty ? "Rookies" : "Draft"}, Trade and Waiver`} are edge a season in ${unit}${L.dynasty ? "" : `, ${since(L)} on`}.`, table(cols, list, { sort: "Pct" })),
+    section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""} ${auction ? "Auction and Trade are edge a season in dollars. Waiver is" : `${L.dynasty ? "Rookies" : "Draft"}, Trade and Waiver are`} edge a season in ${unit}${L.dynasty ? "" : `, ${since(L)} on`}.`, table(cols, list, { sort: "Pct" })),
     former.length ? section("Former managers", null, table(cols, former, { sort: "Pct" })) : null,
   ];
 }
@@ -1101,12 +1104,12 @@ function managerTrades(L, m) {
   }
   return [
     cells(
-      cell("Net value", signed1(total), `${plural(fair.length, "trade")} judged`, total >= 0 ? "up" : "down"),
+      cell("Net value", tradeNum(inCash(L))(total), `${plural(fair.length, "trade")} judged`, total >= 0 ? "up" : "down"),
       fair.length ? cell("Trades won", `${won} of ${fair.length}`, `${num((won / fair.length) * 100, 0)}%`) : null,
       buddyCell,
       open.length ? cell("Still open", open.length, "waiting on future picks") : null,
     ),
-    section("Best trades", TRADE_NOTE, tradeList(good, m.name)),
+    section("Best trades", tradeNote(L), tradeList(good, m.name)),
     section("Worst trades", null, tradeList(bad, m.name)),
     open.length ? section("Still open", "Not judged until the picks are used.", tradeList(open, m.name)) : null,
     unvaluedSection(unvalued(mine)),
@@ -1482,7 +1485,7 @@ function recordsView(L, tab, link) {
           { label: "Manager", get: (x) => link("managers", `${x.m.slug}/trades`, x.m.name), sort: (x) => x.m.name },
           { label: "Trades", num: true, get: (x) => x.n },
           { label: "Won", num: true, get: (x) => `${num((x.won / x.n) * 100, 0)}%`, sort: (x) => x.won / x.n },
-          { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => (L.dynasty ? signed0(x.net) : signed1(x.net)), sort: (x) => x.net, cls: (x) => (x.net >= 0 ? "pos-v" : "neg-v") },
+          { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => (L.dynasty ? signed0(x.net) : tradeNum(inCash(L))(x.net)), sort: (x) => x.net, cls: (x) => (x.net >= 0 ? "pos-v" : "neg-v") },
           L.dynasty ? { label: "Paper", num: true, title: "Value on the day of the trade", get: (x) => signed0(x.paper), sort: (x) => x.paper, cls: (x) => tone(x.paper) } : null,
           L.dynasty ? { label: "Pts", num: true, title: "Points above replacement since", get: (x) => signed0(x.points), sort: (x) => x.points, cls: (x) => tone(x.points) } : null,
         ].filter(Boolean),
@@ -1781,7 +1784,7 @@ function auctionCareers(L) {
 }
 
 // Career edges for the managers board, all as averages a season so long and
-// short careers compare. Dynasty is measured in market value, auctions in dollars, the rest in points.
+// short careers compare. Dynasty is measured in market value, auctions and their league's trades in dollars, the rest in points.
 function careerEdges(L) {
   if (L._edges) return L._edges;
   const trades = judged(allTrades(L));

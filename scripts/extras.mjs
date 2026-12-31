@@ -460,15 +460,21 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
     return { value, starts };
   };
 
-  // A player flipped to a third team before ever starting counts at what he
-  // did for the team that kept him: that is what the flip was worth.
-  const tradeWorth = (si, t, team, pid, depth = 0) => {
-    const v = worth(si, Math.max(1, t.week), team, pid);
-    if (v.starts || depth > 4) return v;
-    const next = seasons[si].x.trades.find((n) => n !== t && n.at > t.at && n.week <= t.week + 2 && n.items.some((i) => i[0] === team && String(i[2]) === String(pid)));
-    if (!next) return v;
-    const to = next.items.find((i) => i[0] === team && String(i[2]) === String(pid))[1];
-    return { ...tradeWorth(si, next, to, pid, depth + 1), flipped: true };
+  // What a player acquired in an ESPN league was worth from that week to the end of
+  // the season, started or not: points above what the best player outside the
+  // league's lineups averaged. Leagues with an auction turn that into dollars at
+  // the year's price for a point at his position.
+  const restOfSeason = (si, week, pid) => {
+    const { weeks, year } = seasons[si];
+    const { base, rate } = bySeason.get(year);
+    const { pos } = info(pid);
+    let value = 0;
+    for (const [w, d] of weeks) {
+      if (w < week) continue;
+      value += (d.rows.find((r) => r.pid === String(pid))?.pts ?? 0) - (base?.[pos] ?? 0) / weeks.size;
+    }
+    value = Math.max(0, value);
+    return { value: rate ? Math.round(value * (rate[pos] ?? 0)) : value, starts: 0 };
   };
 
   // Dynasty trades: what each side was worth on the day, what it is worth now,
@@ -702,52 +708,6 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
 
       // Trades.
       if (sleeper && extras.market) out.trades = x.trades.map((t) => dynastyTrade(t, si, year));
-      else for (const t of x.trades) {
-        const sides = new Map();
-        const side = (id) => {
-          if (!sides.has(id)) sides.set(id, { owner: owner.get(id) || "?", got: [], v: 0, gave: 0 });
-          return sides.get(id);
-        };
-        for (const id of t.teams || []) side(id);
-        for (const [from, to, pid] of t.items) {
-          const p = info(pid);
-          const v = noValue(p.pos) ? { value: 0, starts: 0 } : tradeWorth(si, t, to, pid);
-          side(to).got.push([p.name, p.pos, round2(v.value), v.starts, ...(v.flipped ? [1] : [])]);
-          side(to).v += v.value;
-          if (from != null) side(from).gave += v.value;
-        }
-        // Draft slots swapped before an ESPN draft, judged by who was taken there.
-        for (const [from, to, overall] of t.slots || []) {
-          const made = x.picks.find((p) => p[0] === overall);
-          const p = info(made?.[3]);
-          const v = !made || noValue(p.pos) ? { value: 0, starts: 0 } : worth(si, 1, to, made[3]);
-          side(to).got.push([made ? `Pick ${overall}: ${p.name}` : `Pick ${overall}`, "Pick", round2(v.value), v.starts]);
-          side(to).v += v.value;
-          side(from).gave += v.value;
-        }
-        for (const [from, to, text] of t.also || []) {
-          side(from);
-          (side(to).also ||= []).push(text);
-        }
-        for (const [from, to, season, rd, orig] of t.picks || []) {
-          const di = seasons.findIndex((q) => q.year === season);
-          const whose = orig !== from && owner.get(orig) ? ` (${owner.get(orig)}'s)` : "";
-          const label = `${season} round ${rd}${whose}`;
-          const made = di >= 0 ? seasons[di].x?.picks.find((p) => p[1] === rd && p[5] === orig) : null;
-          if (!made) {
-            side(to).got.push([label, "Pick", null, 0]);
-            continue;
-          }
-          const p = info(made[3]);
-          const v = noValue(p.pos) ? { value: 0, starts: 0 } : worth(di, 1, made[2], made[3]);
-          side(to).got.push([`${label}: ${p.name}`, "Pick", round2(v.value), v.starts, ...(made[2] === to ? [] : [1])]);
-          side(to).v += v.value;
-          side(from).gave += v.value;
-        }
-        const arr = [...sides.values()].map((q) => ({ owner: q.owner, got: q.got.sort((a, b) => (b[2] ?? 0) - (a[2] ?? 0)), v: round2(q.v), net: round2(q.v - q.gave), ...(q.also ? { also: q.also } : {}) }));
-        arr.sort((a, b) => b.net - a.net);
-        out.trades.push({ year, week: t.week, at: t.at, how: t.how, sides: arr, swing: round2(arr.length > 1 ? arr[0].net : 0) });
-      }
 
       // Draft: total season points for each pick, whoever he ended up helping.
       if (!sleeper) {
@@ -785,8 +745,10 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
   // shared out by points above the best player outside the league's lineups. Edge
   // is that worth minus what was paid. Early drops are worth $0, and the money
   // spent on them is shared out with the rest.
+  const priced = {};
   for (const o of bySeason.values()) {
     if (!o.auction) continue;
+    o.prices = {};
     const graded = o.draft.filter((p) => p[6] != null);
     for (const pos of new Set(graded.map((p) => p[2]))) {
       const same = graded.filter((p) => p[2] === pos);
@@ -794,9 +756,73 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
       const above = (p) => Math.max(0, p[6] - (o.base[pos] ?? 0));
       const money = same.reduce((n, p) => n + p[5], 0) - kept.length;
       const value = kept.reduce((n, p) => n + above(p), 0);
+      if (value) {
+        o.prices[pos] = money / value;
+        const sum = (priced[pos] ||= [0, 0]);
+        sum[0] += money;
+        sum[1] += value;
+      }
       for (const p of same) p[7] = (p[8] == null ? Math.round(1 + (value ? (money * above(p)) / value : 0)) : 0) - p[5];
     }
   }
+
+  // The price of a point above replacement, by position. Years without an auction
+  // use the average across the league's auctions, so every trade is in dollars.
+  const cash = !sleeper && Object.keys(priced).length > 0;
+  if (cash) for (const o of bySeason.values()) o.rate = Object.fromEntries(Object.entries(priced).map(([pos, v]) => [pos, o.prices?.[pos] ?? v[0] / v[1]]));
+
+  // Trades in the ESPN leagues, judged once every season's prices are known.
+  const after = (si, week, team, pid) => (sleeper ? worth(si, week, team, pid) : restOfSeason(si, week, pid));
+  seasons.forEach(({ x, owner, year }, si) => {
+    if (!x || (sleeper && market)) return;
+    const out = bySeason.get(year);
+    for (const t of x.trades) {
+      const sides = new Map();
+      const side = (id) => {
+        if (!sides.has(id)) sides.set(id, { owner: owner.get(id) || "?", got: [], v: 0, gave: 0 });
+        return sides.get(id);
+      };
+      for (const id of t.teams || []) side(id);
+      for (const [from, to, pid] of t.items) {
+        const p = info(pid);
+        const v = noValue(p.pos) ? { value: 0, starts: 0 } : after(si, Math.max(1, t.week), to, pid);
+        side(to).got.push([p.name, p.pos, round2(v.value), v.starts]);
+        side(to).v += v.value;
+        if (from != null) side(from).gave += v.value;
+      }
+      // Draft slots swapped before an ESPN draft, judged by who was taken there.
+      for (const [from, to, overall] of t.slots || []) {
+        const made = x.picks.find((p) => p[0] === overall);
+        const p = info(made?.[3]);
+        const v = !made || noValue(p.pos) ? { value: 0, starts: 0 } : after(si, 1, to, made[3]);
+        side(to).got.push([made ? `Pick ${overall}: ${p.name}` : `Pick ${overall}`, "Pick", round2(v.value), v.starts]);
+        side(to).v += v.value;
+        side(from).gave += v.value;
+      }
+      for (const [from, to, text] of t.also || []) {
+        side(from);
+        (side(to).also ||= []).push(text);
+      }
+      for (const [from, to, season, rd, orig] of t.picks || []) {
+        const di = seasons.findIndex((q) => q.year === season);
+        const whose = orig !== from && owner.get(orig) ? ` (${owner.get(orig)}'s)` : "";
+        const label = `${season} round ${rd}${whose}`;
+        const made = di >= 0 ? seasons[di].x?.picks.find((p) => p[1] === rd && p[5] === orig) : null;
+        if (!made) {
+          side(to).got.push([label, "Pick", null, 0]);
+          continue;
+        }
+        const p = info(made[3]);
+        const v = noValue(p.pos) ? { value: 0, starts: 0 } : after(di, 1, made[2], made[3]);
+        side(to).got.push([`${label}: ${p.name}`, "Pick", round2(v.value), v.starts, ...(made[2] === to ? [] : [1])]);
+        side(to).v += v.value;
+        side(from).gave += v.value;
+      }
+      const arr = [...sides.values()].map((q) => ({ owner: q.owner, got: q.got.sort((a, b) => (b[2] ?? 0) - (a[2] ?? 0)), v: round2(q.v), net: round2(q.v - q.gave), ...(q.also ? { also: q.also } : {}) }));
+      arr.sort((a, b) => b.net - a.net);
+      out.trades.push({ year, week: t.week, at: t.at, how: t.how, sides: arr, swing: round2(arr.length > 1 ? arr[0].net : 0), ...(cash ? { cash } : {}) });
+    }
+  });
 
   // Snake draft edge: points above what that position usually returned at that pick.
   const snake = [...bySeason.values()].filter((o) => !o.auction).flatMap((o) => o.draft.filter((p) => p[6] != null));
