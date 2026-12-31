@@ -176,7 +176,8 @@ function porthole() {
 const app = document.getElementById("app");
 const who = h("p", { class: "who" });
 const how = h("p", { class: "how" });
-const readout = h("div", { class: "readout" }, who, how);
+const which = h("p", { class: "which" });
+const readout = h("div", { class: "readout" }, which, who, how);
 const dial = h("div", { class: "dial" });
 const machine = h(
   "section",
@@ -203,6 +204,7 @@ const known = (y) => Boolean(data.years[y] || itemsOf(y).length);
 function showGate(message) {
   machine.classList.add("off");
   year = null;
+  which.textContent = "";
   setTubes(null);
   document.querySelectorAll("dialog[open]").forEach((d) => d.close());
   who.textContent = "Locked";
@@ -247,7 +249,7 @@ let strip;
 function buildDial() {
   const years = [...sackos.keys()].sort();
   const step = (n, name, label) => h("button", { class: "key round", type: "button", "aria-label": label, onclick: () => travel(years[(years.indexOf(year) + n + years.length) % years.length]) }, icon(name));
-  strip = h("div", { class: "strip", role: "group", "aria-label": "Choose a year" }, years.map((y) => h("button", { type: "button", "data-year": y, onclick: () => travel(y) }, h("i", { class: "lamp" }), String(y))));
+  strip = h("div", { class: "strip", role: "group", "aria-label": "Choose a year" }, years.map((y) => h("button", { type: "button", "data-year": y, onclick: () => travel(y) }, h("i", { class: "lamp" }), h("b", {}, String(y)), h("span", {}, sackos.get(y).owner))));
   dial.replaceChildren(step(-1, "left", "Previous year"), strip, step(1, "right", "Next year"));
   markDial();
 }
@@ -271,9 +273,15 @@ async function travel(y) {
   year = y;
   history.replaceState(null, "", `#${y}`);
   markDial();
+  // The name changes right away and stays up for the whole trip.
+  const s = sackos.get(y);
+  which.textContent = `${y} Sacko`;
+  who.textContent = s.owner;
+  how.textContent = `${s.detail?.record || ""}${s.number > 1 ? ` · Sacko #${s.number}` : ""}`;
+  if (!still.matches) who.animate([{ opacity: 0.2, scale: 0.8 }, { opacity: 1, scale: 1 }], { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
   const goal = String(y).split("").map(Number);
   if (!still.matches) {
-    readout.classList.add("gone");
+    readout.classList.add("going");
     log.classList.add("gone");
     warpTo(1, way, ((y * 7) % 10) / 10);
     // The tubes spin, then settle one at a time from the left.
@@ -287,11 +295,8 @@ async function travel(y) {
     warpTo(0);
   } else warpTo(0, way, ((y * 7) % 10) / 10);
   setTubes(y);
-  const s = sackos.get(y);
-  who.textContent = s.owner;
-  how.replaceChildren(`${s.detail?.record || ""} · Sacko${s.number > 1 ? ` #${s.number}` : ""}`);
   draw(true);
-  readout.classList.remove("gone");
+  readout.classList.remove("going");
   log.classList.remove("gone");
 }
 
@@ -308,7 +313,7 @@ function draw(arriving) {
   const card = h(
     "article",
     { class: arriving ? "card feed" : "card" },
-    h("p", { class: "card-head" }, h("span", {}, `Punishment record ${y}`), h("span", {}, `${s.owner}, ${s.detail?.record || ""}`)),
+    h("dl", { class: "card-head" }, [["Name", s.owner], ["Season", y], ["Record", s.detail?.record || "?"]].map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, String(v))))),
     h("h2", {}, told?.title || (told ? `${s.owner}’s punishment` : fresh ? "Sentence pending" : "Lost to history")),
     told ? (told.story ? h("p", { class: "story" }, told.story) : null) : h("p", { class: "story" }, fresh ? `${s.owner} finished last in ${y}. Once the punishment is settled, write it down here.` : `Nobody has said what ${s.owner} had to do for finishing last in ${y}. If you were there, set the record straight.`),
     h("div", { class: "card-foot" }, h("button", { class: "ink", type: "button", onclick: writeUp }, icon("pen"), told ? "Edit" : "Write it down"), told?.by ? h("small", {}, `${told.by}, ${day(told.at)}`) : null),
