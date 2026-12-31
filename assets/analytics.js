@@ -1501,7 +1501,7 @@ function seasonTrades(L, x, link) {
     fair.length
       ? section(
           "Trade impact by manager",
-          `${L.dynasty ? "Got and Gave are market value today, and Paper is the difference on the day." : "Got and Gave are what the players were worth from the trade to the end of the season, started or not."} Tap a manager to see their trades.${rest.length || list.length > fair.length ? " Trades without a value aren't counted." : ""}`,
+          `${L.dynasty ? "Got and Gave are market value today, and Paper is the difference on the day." : "Got and Gave are what the players were worth from the trade to the end of the season, started or not."} Tap a manager to see their trades.${rest.length || list.length > fair.length ? ` ${ONE_WAY}` : ""}`,
           tradeLedger(L, fair, link, x.year, list),
         )
       : null,
@@ -1698,7 +1698,8 @@ function recordsView(L, tab, link) {
 
 // What trading did for each manager. For one season it also splits the total into
 // what came in and what went out, and the name opens that manager's trades.
-function tradeLedger(L, trades, link, year, all = trades) {
+const ONE_WAY = "Trades counts every deal. One-way deals and trades with unknown players have no value, so they don't affect the other columns.";
+function tradeLedger(L, trades, link, year, all = allTrades(L)) {
   const cash = inCash(L);
   const show = L.dynasty ? signed0 : tradeNum(cash);
   const flat = (n) => `${cash ? "$" : ""}${num(n, L.dynasty || cash ? 0 : 1)}`;
@@ -1708,18 +1709,19 @@ function tradeLedger(L, trades, link, year, all = trades) {
     const sum = (f) => mine.reduce((n, t) => n + f(side(t), t), 0);
     const net = sum((q, t) => lead(t, q));
     const got = sum((q) => (L.dynasty ? q.now : q.v));
-    return { m, mine, n: mine.length, net, got, gave: got - net, won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
+    const every = all.filter((t) => t.sides.some((q) => q.owner === m.name));
+    return { m, every, n: every.length, valued: mine.length, net, got, gave: got - net, won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
   }).filter((x) => x.n);
   const name = (x) =>
     year
-      ? mgrButton(x.m.name, `See ${x.m.name}'s ${plural(x.n, "trade")} in ${year}`, () => tradePopup(L, `${x.m.name}’s trades, ${year}`, all.filter((t) => t.sides.some((q) => q.owner === x.m.name)), x.m.name, profileLink(L, x.m, "trades", `${x.m.name}’s trades, every season`)))
+      ? mgrButton(x.m.name, `See ${x.m.name}'s ${plural(x.n, "trade")} in ${year}`, () => tradePopup(L, `${x.m.name}’s trades, ${year}`, x.every, x.m.name, profileLink(L, x.m, "trades", `${x.m.name}’s trades, every season`)))
       : link("managers", `${x.m.slug}/trades`, x.m.name);
   return table(
     [
       { label: "Manager", get: name, sort: (x) => x.m.name },
       year ? { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => show(x.net), sort: (x) => x.net, cls: (x) => tone(x.net) } : null,
       { label: "Trades", num: true, get: (x) => x.n },
-      { label: "Won", num: true, get: (x) => (year ? x.won : `${num((x.won / x.n) * 100, 0)}%`), sort: (x) => (year ? x.won : x.won / x.n) },
+      { label: "Won", num: true, get: (x) => (!x.valued ? "·" : year ? x.won : `${num((x.won / x.valued) * 100, 0)}%`), sort: (x) => (!x.valued ? -1 : year ? x.won : x.won / x.valued) },
       year ? { label: "Got", num: true, title: "Worth of everyone received", get: (x) => flat(x.got), sort: (x) => x.got } : null,
       year ? { label: "Gave", num: true, title: "Worth of everyone traded away", get: (x) => flat(x.gave), sort: (x) => x.gave } : null,
       year ? null : { label: L.dynasty ? "Value" : "Net", num: true, get: (x) => show(x.net), sort: (x) => x.net, cls: (x) => (x.net >= 0 ? "pos-v" : "neg-v") },
@@ -1745,7 +1747,7 @@ function tradesView(L, tab, link) {
   return [
     section(
       "Trade ledger",
-      L.dynasty ? "Gained or lost across every trade: market value today, value on the day (Paper), and points since." : `${noteFor(L)} ${since(L)} on.`,
+      L.dynasty ? "Gained or lost across every trade: market value today, value on the day (Paper), and points since." : `${noteFor(L)} ${ONE_WAY} ${since(L)} on.`,
       tradeLedger(L, trades, link),
     ),
     key,
