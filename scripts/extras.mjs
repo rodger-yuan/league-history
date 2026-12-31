@@ -22,6 +22,7 @@ const SLEEPER = "https://api.sleeper.app/v1";
 const ESPN_POS = { 1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST" };
 // Auction buys at or under this price, dropped by this week, are not graded.
 const CUT_WEEK = 3;
+const GEM_DOLLARS = 15;
 const round2 = (n) => Math.round(n * 100) / 100;
 const readJson = async (f) => JSON.parse(await readFile(f, "utf8").catch(() => "null"));
 const save = async (f, d) => {
@@ -203,8 +204,11 @@ async function fetchEspnExtra(cfg, year, headers, have) {
   const trades = feed
     .map((t) => {
       const items = (t.messages || []).filter((m) => m.messageTypeId === 244).map((m) => [m.from, m.to, m.targetId]);
-      // The first week either side actually has the players it received.
-      const week = Object.keys(weeks).map(Number).find((w) => items.some(([, to, pid]) => weeks[w].some((r) => r[0] === to && r[1] === pid)));
+      // The first week a player shows up with his new team right after a week
+      // with the old one. He may have been on the new team before that.
+      const has = (w, team, pid) => weeks[w]?.some((r) => r[0] === team && r[1] === pid);
+      const all = Object.keys(weeks).map(Number);
+      const week = all.find((w) => items.some(([from, to, pid]) => has(w, to, pid) && has(w - 1, from, pid))) ?? all.find((w) => items.some(([, to, pid]) => has(w, to, pid)));
       return { week: week ?? 1, at: t.date, how: "listed", items };
     })
     .filter((t) => t.items.length)
@@ -558,6 +562,7 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
 
   const against = new Map();
   const bySeason = new Map();
+  const moves = [];
   seasons.forEach((s, si) => {
     const { x, owner, regular, weeks, slots, year } = s;
     const out = { players: [], teams: {}, trades: [], draft: [], max: {} };
@@ -673,6 +678,10 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
       for (const [w, id, pid, bid, at] of [...x.adds].sort((a, b) => a[0] - b[0] || (a[4] ?? 0) - (b[4] ?? 0))) {
         if (!owner.has(id)) continue;
         const p = info(pid);
+        // Every add on record: [owner, player, position, week, starts, value, bid,
+        // market value gained (Dynasty)]. Kickers and defenses have no value.
+        const entry = [owner.get(id), p.name, p.pos, Math.max(1, w), 0, null, bid || 0];
+        (out.adds ||= []).push(entry);
         if (skip(p.pos)) continue;
         const t = team(id);
         t.spent += bid;
@@ -686,11 +695,17 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
         const more = worth(si, Math.max(1, w), id, pid, c.seen);
         c.value += more.value;
         c.starts += more.starts;
+        entry[4] = more.starts;
+        entry[5] = round2(more.value);
+        moves.push({ entry, w, id, pid, year });
         const l = (ledger[owner.get(id)] ||= [0, 0, 0, 0, 0, 0]);
         l[0]++;
         l[2] += more.value;
         if (purse) l[4] += bid / purse;
-        if (market && at) l[5] += market.player(whenPlayerLeft(id, pid, at)?.at ?? Date.now(), pid) - market.player(at, pid);
+        if (market && at) {
+          entry[7] = round2(market.player(whenPlayerLeft(id, pid, at)?.at ?? Date.now(), pid) - market.player(at, pid));
+          l[5] += entry[7];
+        }
       }
       for (const [k, c] of counted) {
         const l = ledger[owner.get(Number(k.split(":")[0]))];
@@ -770,6 +785,47 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
   // use the average across the league's auctions, so every trade is in dollars.
   const cash = !sleeper && Object.keys(priced).length > 0;
   if (cash) for (const o of bySeason.values()) o.rate = Object.fromEntries(Object.entries(priced).map(([pos, v]) => [pos, o.prices?.[pos] ?? v[0] / v[1]]));
+
+  // Waiver pickups in a league with an auction, in dollars like its trades: what a
+  // player did, started or not, from the pickup until his manager dropped him.
+  // One traded away counts to the end of the season, because the trade is charged
+  // for him from then on. Picked up twice, no week counts twice.
+  if (cash) seasons.forEach(({ x, weeks, year }) => {
+    if (!x || !weeks.size) return;
+    const out = bySeason.get(year);
+    const pickups = new Map();
+    const counted = new Set();
+    for (const l of Object.values(out.waivers || {})) l[2] = l[3] = 0;
+    for (const { entry, w, id, pid } of moves.filter((m) => m.year === year)) {
+      const k = `${id}:${pid}`;
+      const pos = entry[2];
+      let held = false;
+      let sold = false;
+      let value = 0;
+      entry[4] = 0;
+      for (const [n, d] of weeks) {
+        if (n < w) continue;
+        const mine = d.on.get(k);
+        if (!sold && d.teams.has(id) && !mine) {
+          if (!held && n <= w + 1) continue; // arrives next week
+          sold = held && x.trades.some((t) => t.week >= w && t.week <= n && t.items.some((i) => i[0] === id && String(i[2]) === String(pid)));
+          if (!sold) break;
+        }
+        if (mine) held = true;
+        if (!held || counted.has(`${k}:${n}`)) continue;
+        counted.add(`${k}:${n}`);
+        value += (d.rows.find((r) => r.pid === String(pid))?.pts ?? 0) - (out.base[pos] ?? 0) / weeks.size;
+        if (mine?.on) entry[4]++;
+      }
+      entry[5] = Math.round(Math.max(0, value) * (out.rate[pos] ?? 0));
+      const l = out.waivers[entry[0]];
+      l[2] += entry[5];
+      if (entry[5] >= GEM_DOLLARS) l[3]++;
+      // One line a player and manager, his best stint.
+      if ((entry[5] || entry[4]) && !(pickups.get(k)?.[5] >= entry[5])) pickups.set(k, entry.slice(0, 6));
+    }
+    out.pickups = [...pickups.values()].sort((a, b) => b[5] - a[5]).slice(0, 40);
+  });
 
   // Trades in the ESPN leagues, judged once every season's prices are known.
   const after = (si, week, team, pid) => (sleeper ? worth(si, week, team, pid) : restOfSeason(si, week, pid));

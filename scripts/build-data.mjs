@@ -490,6 +490,7 @@ function sleeperTeamDetail(raw, id, { teams, weeks, players, drop, playoffStart 
 }
 
 const analytics = [];
+const moves = {};
 function analyticsSeason(e, cfg, more) {
   const s = e.season;
   const raw = e.raw;
@@ -923,6 +924,7 @@ for (const cfg of config.leagues) {
     // Drafts, trades and weekly lineups, for the analytics page.
     const extras = await collectExtras(root, cfg, new Map([...entries].filter(([y]) => y >= (cfg.firstSeason ?? 0))), cfg.platform === "espn" ? await espnHeaders() : {});
     const more = deriveExtras(cfg, counted, extras, cfg.platform === "sleeper" ? await loadSleeperDb() : null);
+    moves[cfg.key] = Object.fromEntries([...more.bySeason].filter(([, o]) => o.adds?.length).map(([year, o]) => [year, o.adds]));
     analytics.push({
       key: cfg.key,
       name,
@@ -945,6 +947,14 @@ const analyticsBody = JSON.stringify({ leagues: analytics });
 if ((await readFile(ANALYTICS_OUT, "utf8").catch(() => "")) !== analyticsBody) {
   await writeFile(ANALYTICS_OUT, analyticsBody);
   console.log(`Wrote ${ANALYTICS_OUT}`);
+}
+
+// Every waiver add, loaded only when someone opens the Moves page.
+const MOVES_OUT = resolve(root, "data/moves.json");
+const movesBody = JSON.stringify(moves);
+if ((await readFile(MOVES_OUT, "utf8").catch(() => "")) !== movesBody) {
+  await writeFile(MOVES_OUT, movesBody);
+  console.log(`Wrote ${MOVES_OUT}`);
 }
 
 const body = JSON.stringify({ leagues: out }, null, 1);

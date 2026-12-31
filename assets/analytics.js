@@ -509,6 +509,49 @@ const rankOf = (L, m, by, dir = "max") => {
   return dir === "max" ? `${ordinal(r)} of ${list.length}` : `${r > 1 ? `${ordinal(r)} ` : ""}lowest of ${list.length}`;
 };
 
+// Every manager's draft, trade and waiver edge in each season.
+function seasonEdges(L) {
+  if (L._seasonEdges) return L._seasonEdges;
+  const drafts = draftTeams(L);
+  const rookies = L.dynasty ? rookieRows(L).filter((r) => r.edge != null) : [];
+  const trades = judged(allTrades(L));
+  return (L._seasonEdges = L.seasons.map((x) => {
+    const deals = trades.filter((t) => t.year === x.year);
+    const row = (owner, v) => ({ owner, year: x.year, v });
+    const each = (rows, f) => [...new Set(rows.map((r) => r.owner))].map((o) => row(o, addUp(rows.filter((r) => r.owner === o), f)));
+    return {
+      x,
+      draft: L.dynasty ? each(rookies.filter((r) => r.year === x.year), (r) => r.edge) : drafts.filter((d) => d.year === x.year && d.edge != null).map((d) => row(d.owner, d.edge)),
+      trade: each(deals.flatMap((t) => t.sides.map((q) => ({ owner: q.owner, v: lead(t, q) }))), (q) => q.v),
+      waiver: Object.entries(x.waivers || {}).map(([o, v]) => row(o, L.dynasty ? v[5] : v[2])),
+    };
+  }));
+}
+function seasonBest(L) {
+  const all = seasonEdges(L).filter((e) => e.draft.length || e.trade.length || e.waiver.length);
+  if (!all.length) return null;
+  const cash = inCash(L);
+  const show = (x, k) => (k === "draft" ? x.auction : cash) ? money : L.dynasty ? signed0 : signed1;
+  // Big Tone's snake drafts are graded in points, so they can't be the record.
+  const pool = (k) => all.filter((e) => k !== "draft" || !cash || e.x.auction).flatMap((e) => e[k]);
+  const top = (e, k) => {
+    const win = best(e[k], (r) => (r.v > 0 ? r.v : NaN));
+    if (!win) return null;
+    return { v: win.value, el: h("span", {}, win.holders.map((r) => r.owner).join(", "), h("small", { class: "under" }, show(e.x, k)(win.value))) };
+  };
+  const col = (label, k) => ({ label, get: (e) => top(e, k)?.el ?? "·", sort: (e) => e[k].length ? best(e[k], (r) => r.v).holders[0].owner : "" });
+  const unit = L.dynasty ? "market value gained" : cash ? "dollars" : "points";
+  const rec1 = (label, k) => record(label, best(pool(k), (r) => r.v), show({ auction: cash }, k), (r) => r.owner, (r) => String(r.year));
+  return [
+    section(
+      "Best of each season",
+      `The top drafter, trader and waiver manager every year, by edge in ${unit}.${cash && all.some((e) => !e.x.auction) ? " Drafts before the auction are in points." : ""}${L.dynasty ? " Drafting is rookie picks only." : ""} ${since(L)} on.`,
+      table([{ label: "Year", num: true, get: (e) => e.x.year }, col("Drafter", "draft"), col("Trader", "trade"), col("Waivers", "waiver")], all, { sort: "Year" }),
+    ),
+    section("Best single season", null, records(rec1("Best drafter", "draft"), rec1("Best trader", "trade"), rec1("Best on waivers", "waiver"))),
+  ];
+}
+
 function managersBoard(L, link) {
   const list = L.managers.filter((m) => m.active);
   const former = L.managers.filter((m) => !m.active);
@@ -525,13 +568,13 @@ function managersBoard(L, link) {
     { label: "Luck", num: true, title: "Wins above expected", get: (m) => signed1(m.luck), sort: (m) => m.luck, cls: (m) => (m.luck >= 0 ? "pos-v" : "neg-v") },
     (auction ? moneyCol : edgeCol)(auction ? "Auction" : L.dynasty ? "Rookies" : "Draft", (m) => edges.get(m.name).draft, `${auction ? "Auction" : L.dynasty ? "Rookie draft" : "Draft"} edge a season, in ${auction ? "dollars" : unit}`),
     (auction ? moneyCol : edgeCol)("Trade", (m) => edges.get(m.name).trade, `Trade edge a season, in ${auction ? "dollars" : unit}`),
-    edgeCol("Waiver", (m) => edges.get(m.name).waiver, `Waiver edge a season, in ${unit}`),
+    (auction ? moneyCol : edgeCol)("Waiver", (m) => edges.get(m.name).waiver, `Waiver edge a season, in ${auction ? "dollars" : unit}`),
     { label: "Playoffs", num: true, get: (m) => `${m.playoffYears.length}/${m.playoffSeasons}`, sort: (m) => m.playoffYears.length },
     { label: "Lineup", num: true, title: "Share of the best possible points", get: (m) => (m.opt ? `${num((m.act / m.opt) * 100, 1)}%` : "·"), sort: (m) => (m.opt ? m.act / m.opt : 0) },
     { label: "Trades", num: true, get: (m) => m.trades ?? "·", sort: (m) => m.trades ?? 0 },
   ];
   return [
-    section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""} ${auction ? "Auction and Trade are edge a season in dollars. Waiver is" : `${L.dynasty ? "Rookies" : "Draft"}, Trade and Waiver are`} edge a season in ${unit}${L.dynasty ? "" : `, ${since(L)} on`}.`, table(cols, list, { sort: "Pct" })),
+    section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""} ${auction ? "Auction" : L.dynasty ? "Rookies" : "Draft"}, Trade and Waiver are edge a season in ${auction ? "dollars" : unit}${L.dynasty ? "" : `, ${since(L)} on`}.`, table(cols, list, { sort: "Pct" })),
     former.length ? section("Former managers", null, table(cols, former, { sort: "Pct" })) : null,
   ];
 }
@@ -724,14 +767,14 @@ function managerPlayers(L, m) {
     pickups.length
       ? section(
           "Best waiver pickups",
-          "Points above replacement while started. No kickers or defenses.",
+          pickupNote(L),
           table(
             [
               { label: "Player", get: (r) => r.name },
               { label: "Pos", get: (r) => r.pos },
               { label: "Added", num: true, get: (r) => `${r.year} W${r.week}`, sort: (r) => r.year * 100 + r.week },
               { label: "Starts", num: true, get: (r) => r.starts },
-              { label: "Value", num: true, get: (r) => signed1(r.v), sort: (r) => r.v },
+              { label: "Value", num: true, get: (r) => pickupValue(L)(r.v), sort: (r) => r.v },
             ],
             pickups.slice(0, 10),
             { sort: "Value", limit: 5 },
@@ -1231,14 +1274,14 @@ function seasonPlayers(L, x) {
     x.pickups.length
       ? section(
           "Best waiver pickups",
-          "Points above replacement while started. No kickers or defenses.",
+          pickupNote(L),
           table(
             [
               { label: "Player", get: (p) => p[1] },
               { label: "By", get: (p) => p[0] },
               { label: "Week", num: true, get: (p) => p[3] },
               { label: "Starts", num: true, get: (p) => p[4] },
-              { label: "Value", num: true, get: (p) => signed1(p[5]), sort: (p) => p[5] },
+              { label: "Value", num: true, get: (p) => pickupValue(L)(p[5]), sort: (p) => p[5] },
             ],
             x.pickups.slice(0, 10),
             { sort: "Value", limit: 5 },
@@ -1362,6 +1405,7 @@ function recordsView(L, tab, link) {
     const line = (t) => `${t.year}, ${rec(t.w, t.l, t.t)}`;
     const xw = (t) => `${t.year}, ${t.w} wins, ${num(t.xw, 1)} expected`;
     return [
+      ...(seasonBest(L) || []),
       section(
         "Team seasons",
         lowNote,
@@ -1784,7 +1828,7 @@ function auctionCareers(L) {
 }
 
 // Career edges for the managers board, all as averages a season so long and
-// short careers compare. Dynasty is measured in market value, auctions and their league's trades in dollars, the rest in points.
+// short careers compare. Dynasty is measured in market value, leagues with an auction in dollars, the rest in points.
 function careerEdges(L) {
   if (L._edges) return L._edges;
   const trades = judged(allTrades(L));
@@ -2144,15 +2188,22 @@ function waiverTotals(L, seasons = L.seasons) {
     })
     .filter((x) => x.adds);
 }
+const gemOf = (L) => (inCash(L) ? 15 : GEM);
+const CASH_PICKUPS = "Value is what each player was worth from the pickup until his manager dropped him, started or not, priced in that year's auction dollars like trades. Anyone traded away counts to the end of the season.";
+const pickupNote = (L) => (inCash(L) ? `${CASH_PICKUPS} No kickers or defenses.` : "Points above replacement while started. No kickers or defenses.");
+const pickupValue = (L) => (inCash(L) ? (n) => `$${num(n, 0)}` : signed1);
 const waiverNote = (L) =>
-  `Points are above replacement in the weeks the player started, until he left the team. A gem is a pickup worth ${GEM} or more. No kickers or defenses.${L.dynasty ? " Value is market value gained between the pickup and today, or the day he left." : ""}`;
+  `${inCash(L) ? CASH_PICKUPS : "Points are above replacement in the weeks the player started, until he left the team."} A gem is a pickup worth ${inCash(L) ? "$" : ""}${gemOf(L)} or more. No kickers or defenses.${L.dynasty ? " Value is market value gained between the pickup and today, or the day he left." : ""}`;
 
 function waiverView(L, link) {
   const list = waiverTotals(L);
   if (!list.length) return [h("p", { class: "note" }, "No waiver detail on record.")];
+  const cash = inCash(L);
+  const col = cash ? moneyCol : edgeCol;
+  const unit = cash ? "Worth" : "Points";
   const runs = list.flatMap((x) => x.yearly.map((y) => ({ owner: x.m.name, year: y.year, adds: y.v[0], pts: y.v[2], gain: y.v[5] }))).sort((a, b) => b.pts - a.pts);
   const adds = L.seasons.flatMap((x) => x.pickups.map((p) => ({ p, y: x.year }))).sort((a, b) => b.p[5] - a.p[5]);
-  const runTable = (l) => table([{ label: "Manager", get: (r) => r.owner }, { label: "Year", num: true, get: (r) => r.year }, { label: "Adds", num: true, get: (r) => r.adds }, edgeCol("Points", (r) => r.pts)], l);
+  const runTable = (l) => table([{ label: "Manager", get: (r) => r.owner }, { label: "Year", num: true, get: (r) => r.year }, { label: "Adds", num: true, get: (r) => r.adds }, col(unit, (r) => r.pts)], l);
   return [
     section(
       "Waiver ledger",
@@ -2161,31 +2212,31 @@ function waiverView(L, link) {
         [
           { label: "Manager", get: (x) => link("managers", `${x.m.slug}/players`, x.m.name), sort: (x) => x.m.name },
           L.dynasty ? edgeCol("Value", (x) => x.gain, "Market value gained") : null,
-          edgeCol("Points", (x) => x.pts, "Points above replacement"),
-          edgeCol("A year", (x) => x.pts / x.n, "Points a season"),
+          col(unit, (x) => x.pts, cash ? "Total worth of every pickup" : "Points above replacement"),
+          col("A year", (x) => x.pts / x.n, cash ? "Dollars a season" : "Points a season"),
           { label: "Adds", num: true, get: (x) => x.adds },
-          { label: "Gems", num: true, title: `Pickups worth ${GEM} or more`, get: (x) => x.gems },
+          { label: "Gems", num: true, title: `Pickups worth ${cash ? "$" : ""}${gemOf(L)} or more`, get: (x) => x.gems },
           { label: "Used", num: true, title: "Share of pickups who ever started", get: (x) => `${num((x.used / x.adds) * 100, 0)}%`, sort: (x) => x.used / x.adds },
           L.dynasty ? null : { label: "Budget", num: true, title: "Average share of the season's bidding money spent on these pickups", get: (x) => `${num((x.purse / x.n) * 100, 0)}%`, sort: (x) => x.purse / x.n },
         ].filter(Boolean),
         list,
-        { sort: L.dynasty ? "Value" : "Points" },
+        { sort: L.dynasty ? "Value" : unit },
       ),
     ),
     section(
       "All-time best waiver adds",
-      "Points above replacement while started.",
+      cash ? null : "Points above replacement while started.",
       table(
         [
           { label: "Player", get: (r) => r.p[1] },
-          { label: "Points", num: true, get: (r) => signed1(r.p[5]), sort: (r) => r.p[5] },
+          { label: unit, num: true, get: (r) => pickupValue(L)(r.p[5]), sort: (r) => r.p[5] },
           { label: "Pos", get: (r) => r.p[2] },
           { label: "By", get: (r) => r.p[0] },
           { label: "Added", num: true, get: (r) => `${r.y} W${r.p[3]}`, sort: (r) => r.y * 100 + r.p[3] },
           { label: "Starts", num: true, get: (r) => r.p[4] },
         ],
         adds.slice(0, 25),
-        { sort: "Points", limit: 10 },
+        { sort: unit, limit: 10 },
       ),
     ),
     section("Best waiver seasons", null, runTable(runs.slice(0, 5))),
@@ -2616,6 +2667,112 @@ function managerPlayoffs(L, m) {
 }
 const playoffView = (L, tab, link) => ({ titles: playoffTitles, ledger: playoffManagers, records: playoffRecords, matchups: playoffMatchups, players: playoffPlayers })[tab](L, link);
 
+// ---------- Moves: every trade and waiver add ----------
+
+const MOVE_TABS = [["trades", "Trades"], ["waivers", "Waiver adds"]];
+let everyAdd;
+const loadAdds = () => (everyAdd ||= fetch(new URL("../data/moves.json", import.meta.url), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).catch((err) => ((everyAdd = null), Promise.reject(err))));
+const chosen = {};
+const plain = (t) => t.normalize("NFD").replace(/[^a-z0-9 ]/gi, "").toLowerCase();
+
+function movesView(L, tab) {
+  // The choices carry over between the two tabs.
+  const pick = (chosen[L.key] ||= { year: "", owner: "", player: "" });
+  const out = h("div", { class: "moves" });
+  const names = h("datalist", { id: "move-players" });
+  const choice = (label, key, options) => {
+    const sel = h("select", { "aria-label": label }, h("option", { value: "" }, label), options.map((o) => h("option", { value: o, selected: String(o) === pick[key] }, o)));
+    sel.addEventListener("change", () => ((pick[key] = sel.value), draw()));
+    return sel;
+  };
+  const years = L.seasons.filter((x) => (tab === "trades" ? x.trades.length : Object.keys(x.waivers || {}).length || x.pickups.length)).map((x) => x.year);
+  if (pick.year && !years.includes(Number(pick.year))) pick.year = "";
+  const search = h("input", { type: "search", placeholder: "Any player", "aria-label": "Player", list: "move-players", autocomplete: "off", value: pick.player });
+  search.addEventListener("input", () => ((pick.player = search.value), draw()));
+  const clear = h("button", { type: "button", class: "clear" }, "Clear");
+  const season = choice("All seasons", "year", years);
+  const boss = choice("All managers", "owner", L.managers.map((m) => m.name).sort());
+  clear.addEventListener("click", () => {
+    Object.assign(pick, { year: "", owner: "", player: "" });
+    season.value = boss.value = search.value = "";
+    draw();
+  });
+  const list = (all) => names.replaceChildren(...[...new Set(all)].sort().map((n) => h("option", { value: n })));
+  const hit = (name) => plain(name).includes(plain(pick.player).trim());
+  let draw = () => {};
+  const trades = () => {
+    const all = allTrades(L).sort((a, b) => b.at - a.at);
+    const assets = (t) => t.sides.flatMap((q) => q.got.map((g) => g[0]));
+    list(all.flatMap((t) => t.sides.flatMap((q) => q.got.filter((g) => g[1] !== "Pick").map((g) => g[0]))));
+    draw = () => {
+      const found = all.filter((t) => (!pick.year || t.year === Number(pick.year)) && (!pick.owner || t.sides.some((q) => q.owner === pick.owner)) && (!pick.player.trim() || assets(t).some(hit)));
+      const known = found.filter((t) => t.how !== "unknown");
+      const fair = judged(found);
+      const net = pick.owner ? addUp(fair, (t) => lead(t, t.sides.find((q) => q.owner === pick.owner))) : null;
+      const shown = h("div", { class: "trades" });
+      const more = (from) => {
+        shown.append(...known.slice(from, from + 25).map((t) => tradeCard(t, pick.owner || undefined)));
+        if (known.length > from + 25) {
+          const b = h("button", { class: "more", type: "button" }, `Show more (${known.length - from - 25} left)`);
+          b.addEventListener("click", () => (b.remove(), more(from + 25)));
+          shown.append(b);
+        }
+      };
+      more(0);
+      clear.hidden = !(pick.year || pick.owner || pick.player);
+      out.replaceChildren(
+        ...[
+          section(
+            plural(found.length, "trade"),
+            `Newest first. ${net != null && fair.length ? `${pick.owner} is ${(L.dynasty ? signed0 : tradeNum(inCash(L)))(net)} across them${L.dynasty ? " in market value" : inCash(L) ? "" : " points"}. ` : ""}Tap a trade for both sides.`,
+            known.length ? shown : h("p", { class: "note" }, found.length ? "No players on record for these." : "No trades match. Try clearing a filter."),
+          ),
+          unvaluedSection(unvalued(found)),
+        ].filter(Boolean),
+      );
+    };
+    draw();
+  };
+  const waivers = (data) => {
+    const all = Object.entries(data[L.key] || {}).flatMap(([year, rows]) => rows.map((r) => ({ year: Number(year), owner: r[0], name: r[1], pos: r[2], week: r[3], starts: r[4], v: L.dynasty ? (r[7] ?? null) : r[5], pts: r[5], bid: r[6] })));
+    list(all.map((r) => r.name));
+    draw = () => {
+      const found = all.filter((r) => (!pick.year || r.year === Number(pick.year)) && (!pick.owner || r.owner === pick.owner) && (!pick.player.trim() || hit(r.name)));
+      const show = L.dynasty ? signed0 : pickupValue(L);
+      const worth = addUp(found, (r) => r.v ?? 0);
+      const unit = L.dynasty ? "in market value" : inCash(L) ? "of worth" : "points above replacement";
+      clear.hidden = !(pick.year || pick.owner || pick.player);
+      out.replaceChildren(
+        section(
+          `${num(found.length, 0)} waiver add${found.length === 1 ? "" : "s"}`,
+          `Newest first. ${found.length ? `${show(worth)} ${unit} in all. ` : ""}Tap a heading to sort. Kickers and defenses have no value.`,
+          found.length
+            ? table(
+                [
+                  { label: "Player", get: (r) => h("span", {}, r.name, h("small", { class: "under" }, r.pos)), sort: (r) => r.name },
+                  { label: "Value", num: true, get: (r) => (r.v == null ? "·" : show(r.v)), sort: (r) => r.v ?? -1e9, cls: (r) => tone(r.v ?? 0) },
+                  pick.owner ? null : { label: "By", get: (r) => r.owner },
+                  { label: "Added", num: true, get: (r) => `${r.year} W${r.week}`, sort: (r) => r.year * 100 + r.week },
+                  found.some((r) => r.bid) ? { label: "Bid", num: true, title: "Waiver money spent", get: (r) => `$${r.bid}`, sort: (r) => r.bid } : null,
+                  { label: "Starts", num: true, get: (r) => r.starts || "·", sort: (r) => r.starts },
+                ].filter(Boolean),
+                found,
+                { sort: "Added", limit: 25 },
+              )
+            : h("p", { class: "note" }, "No waiver adds match. Try clearing a filter."),
+        ),
+      );
+    };
+    draw();
+  };
+  if (tab === "trades") trades();
+  else {
+    out.append(h("p", { class: "note" }, "Loading every waiver add…"));
+    loadAdds().then(waivers, () => out.replaceChildren(h("p", { class: "note" }, "The waiver adds could not be loaded. Try again in a moment.")));
+  }
+  return [h("div", { class: "filters" }, season, boss, search, clear, names), out];
+}
+
 // ---------- Page ----------
 
 const root = document.getElementById("analytics");
@@ -2625,6 +2782,7 @@ const SECTIONS = [
   ["managers", "Managers", "M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M14.8 4.2a3.5 3.5 0 0 1 0 6.6"],
   ["seasons", "Seasons", "M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7"],
   ["records", "Records", "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"],
+  ["moves", "Moves", "M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"],
   ["playoffs", "Playoffs", "M4 5h5v6M4 17h5v-6h6M15 5v12M15 11h5"],
   ["insights", "Insights", "M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7"],
 ];
@@ -2683,10 +2841,10 @@ function render() {
       view(L, x, link),
     ];
   } else {
-    const tabs = { records: recordTabs(L), playoffs: PLAYOFF_TABS }[sec] || insightTabs(L);
+    const tabs = { records: recordTabs(L), playoffs: PLAYOFF_TABS, moves: MOVE_TABS }[sec] || insightTabs(L);
     const on = tabs.some((t) => t[0] === item) ? item : tabs[0][0];
     title = SECTIONS.find((q) => q[0] === sec)[1];
-    body = [subtabs(tabs, on, (id) => href(L, sec, id)), { records: recordsView, playoffs: playoffView, insights: insightsView }[sec](L, on, link)];
+    body = [subtabs(tabs, on, (id) => href(L, sec, id)), { records: recordsView, playoffs: playoffView, insights: insightsView, moves: movesView }[sec](L, on, link)];
   }
   document.title = `${title} · ${SHORT[L.key] || L.name} · Advanced analytics`;
   const glyph = (d) => s("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, s("path", { d }));
