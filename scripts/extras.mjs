@@ -21,8 +21,7 @@ const ESPN = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl";
 const SLEEPER = "https://api.sleeper.app/v1";
 const ESPN_POS = { 1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST" };
 // Auction buys at or under this price, dropped by this week, are not graded.
-const CUT_PRICE = 4;
-const CUT_WEEK = 2;
+const CUT_WEEK = 3;
 const round2 = (n) => Math.round(n * 100) / 100;
 const readJson = async (f) => JSON.parse(await readFile(f, "utf8").catch(() => "null"));
 const save = async (f, d) => {
@@ -765,14 +764,14 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
           const ranked = [...total].filter(([pid]) => posOf.get(pid) === pos).map((e) => e[1]).sort((a, b) => b - a);
           out.base[pos] = ranked[Math.min(ranked.length - 1, spots)] ?? 0;
         }
-        // A cheap auction buy dropped by the end of week 2 is not a bargain or a
-        // bust, wherever he ended up, so it gets no edge.
+        // An auction buy his own manager dropped by the end of week 3 is worth $0 to
+        // him, whatever he paid and wherever the player ended up.
         const cut = new Map();
-        for (const [w, , pid] of x.drops || []) if (w <= CUT_WEEK) cut.set(pid, Math.max(1, Math.min(w, cut.get(pid) ?? w)));
+        for (const [w, team, pid] of x.drops || []) if (w <= CUT_WEEK) cut.set(team + ":" + pid, Math.max(1, Math.min(w, cut.get(team + ":" + pid) ?? w)));
         for (const [no, rd, id, pid, bid] of x.picks) {
           if (!owner.has(id)) continue;
           const p = info(pid);
-          out.draft.push([owner.get(id), p.name, p.pos, rd, no, bid, weeks.size ? round2(total.get(String(pid)) || 0) : null, null, ...(out.auction && bid <= CUT_PRICE && cut.has(pid) ? [cut.get(pid)] : [])]);
+          out.draft.push([owner.get(id), p.name, p.pos, rd, no, bid, weeks.size ? round2(total.get(String(pid)) || 0) : null, null, ...(out.auction && cut.has(id + ":" + pid) ? [cut.get(id + ":" + pid)] : [])]);
         }
         out.budget = s.e.raw.settings?.draftSettings?.auctionBudget || 200;
       }
@@ -784,16 +783,18 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
   // Auction edge: price each auction again knowing how the season went. Every
   // player bought is worth $1, and the rest of the money spent at his position is
   // shared out by points above the best player outside the league's lineups. Edge
-  // is that worth minus what was paid.
+  // is that worth minus what was paid. Early drops are worth $0, and the money
+  // spent on them is shared out with the rest.
   for (const o of bySeason.values()) {
     if (!o.auction) continue;
-    const graded = o.draft.filter((p) => p[6] != null && p[8] == null);
+    const graded = o.draft.filter((p) => p[6] != null);
     for (const pos of new Set(graded.map((p) => p[2]))) {
       const same = graded.filter((p) => p[2] === pos);
+      const kept = same.filter((p) => p[8] == null);
       const above = (p) => Math.max(0, p[6] - (o.base[pos] ?? 0));
-      const money = same.reduce((n, p) => n + p[5], 0) - same.length;
-      const value = same.reduce((n, p) => n + above(p), 0);
-      for (const p of same) p[7] = Math.round(1 + (value ? (money * above(p)) / value : 0)) - p[5];
+      const money = same.reduce((n, p) => n + p[5], 0) - kept.length;
+      const value = kept.reduce((n, p) => n + above(p), 0);
+      for (const p of same) p[7] = (p[8] == null ? Math.round(1 + (value ? (money * above(p)) / value : 0)) : 0) - p[5];
     }
   }
 

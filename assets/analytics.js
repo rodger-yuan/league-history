@@ -1254,7 +1254,7 @@ function seasonDraft(L, x, link) {
     judgedRows.length ? section("Biggest busts", null, edgeTable(byEdge(rows, 1).slice(0, 10), true)) : null,
     section(
       x.auction ? "Every purchase" : "Every pick",
-      rows.some((r) => r.cut) ? "“Cut” marks a cheap buy dropped in the first two weeks, so not graded." : null,
+      rows.some((r) => r.cut) ? "“Cut” marks a player his buyer dropped in the first three weeks, so worth $0." : null,
       table(
         [
           { label: "Player", get: (r) => (r.cut ? h("span", {}, r.name, h("small", { class: "cut" }, " Cut")) : r.name), sort: (r) => r.name },
@@ -1695,7 +1695,7 @@ function windowView(L, link) {
 
 // ---------- Auctions ----------
 
-const CUT_NOTE = "Buys of $4 or less who were dropped in the first two weeks don't count, and neither do kickers or defenses.";
+const CUT_NOTE = "Anyone his buyer dropped in the first three weeks is worth $0. Kickers and defenses don't count.";
 const TIERS = [["$1–4", 0, 4], ["$5–19", 5, 19], ["$20–39", 20, 39], ["$40+", 40, 999]];
 const skillPos = (r) => !["K", "D/ST"].includes(r.pos);
 const pct0 = (n) => `${num(n * 100, 0)}%`;
