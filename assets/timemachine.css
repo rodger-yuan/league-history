@@ -350,7 +350,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .tile.link .ico { margin-bottom: auto; width: 26px; height: 26px; color: var(--brass-light); }
 .tile.link b { line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .tile.link small { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
-.adds { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.adds { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px; }
 .adds .key { flex: 1 1 auto; }
 
 /* ---------- Pop-ups ---------- */

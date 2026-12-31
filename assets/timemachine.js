@@ -338,8 +338,8 @@ function draw(arriving) {
   log.replaceChildren(
     card,
     h("div", { class: "proof-head" }, h("h2", {}, "The evidence"), items.length ? h("span", {}, String(items.length)) : null),
-    items.length ? h("ul", { class: "proof" }, items.map((it, i) => h("li", {}, tile(it, () => view(items, i))))) : h("p", { class: "none" }, "No photos, videos or links yet."),
     h("div", { class: "adds" }, h("button", { class: "key", type: "button", onclick: addFiles }, icon("photo"), "Add photos or videos"), h("button", { class: "key", type: "button", onclick: addLink }, icon("link"), "Add a link")),
+    items.length ? h("ul", { class: "proof" }, items.map((it, i) => h("li", {}, tile(it, () => view(items, i))))) : h("p", { class: "none" }, "No photos, videos or links yet."),
   );
 }
 
