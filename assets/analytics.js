@@ -579,14 +579,19 @@ function managersBoard(L, link) {
   ];
 }
 
+// What a league calls its draft.
+const draftName = (L) => (L.seasons.some((x) => x.auction) ? "Auction" : "Draft");
 const managerTabs = (L) => [
   ["overview", "Overview"],
   ["rivals", "Rivals"],
+  L.dynasty ? ["outlook", "Outlook"] : null,
   ["players", "Players"],
-  L.dynasty ? ["outlook", "Outlook"] : ["draft", L.seasons.some((x) => x.auction) ? "Auction" : "Draft"],
-  ["playoffs", "Playoffs"],
+  ["draft", draftName(L)],
   ["trades", "Trades"],
-];
+  ["waivers", "Waivers"],
+  ["playoffs", "Playoffs"],
+].filter(Boolean);
+
 
 function managerHead(L, m) {
   return h(
@@ -730,7 +735,6 @@ function managerPlayers(L, m) {
   const mine = careerPlayers(rows, (r) => `${r.name}|${r.pos}`);
   const loved = [...mine].sort((a, b) => b.starts - a.starts);
   const years = [...new Set(rows.map((r) => r.year))];
-  const pickups = L.seasons.flatMap((x) => x.pickups.filter((p) => p[0] === m.name).map((p) => ({ year: x.year, name: p[1], pos: p[2], week: p[3], starts: p[4], v: p[5] }))).sort((a, b) => b.v - a.v);
   const holder = h("div");
   const chips = years.map((y) => h("button", { type: "button", class: "chip" }, y));
   const show = (y) => {
@@ -764,6 +768,27 @@ function managerPlayers(L, m) {
       ),
     ),
     section("Season rosters", null, h("div", { class: "chips" }, chips), holder),
+  ];
+}
+
+function managerWaivers(L, m) {
+  const all = waiverTotals(L);
+  const mine = all.find((x) => x.m === m);
+  if (!mine) return [h("p", { class: "note" }, `No waiver adds on record. They start in ${since(L)}.`)];
+  const pickups = L.seasons.flatMap((x) => x.pickups.filter((p) => p[0] === m.name).map((p) => ({ year: x.year, name: p[1], pos: p[2], week: p[3], starts: p[4], v: p[5] }))).sort((a, b) => b.v - a.v);
+  const cash = inCash(L);
+  const worth = (x) => (L.dynasty ? x.gain : x.pts) / x.n;
+  const show = L.dynasty ? signed0 : cash ? money : signed1;
+  const list = all.filter((x) => x.m.active);
+  const place = m.active ? 1 + list.filter((x) => worth(x) > worth(mine)).length : null;
+  const top = best(mine.yearly, (y) => (L.dynasty ? y.v[5] : y.v[2]));
+  return [
+    cells(
+      cell("Waiver edge", show(worth(mine)), `a year${place ? ` · ${ordinal(place)} of ${list.length}` : ""}`, worth(mine) >= 0 ? "up" : "down"),
+      top ? cell("Best season", show(top.value), String(top.holders[0].year)) : null,
+      cell("Adds", num(mine.adds, 0), `${num((mine.used / mine.adds) * 100, 0)}% ever started`),
+      cell("Gems", mine.gems, `worth ${cash ? "$" : ""}${gemOf(L)} or more`),
+    ),
     pickups.length
       ? section(
           "Best waiver pickups",
@@ -781,6 +806,22 @@ function managerPlayers(L, m) {
           ),
         )
       : null,
+    section(
+      "Season by season",
+      null,
+      table(
+        [
+          { label: "Year", get: (y) => y.year },
+          (cash ? moneyCol : edgeCol)(L.dynasty ? "Value" : cash ? "Worth" : "Points", (y) => (L.dynasty ? y.v[5] : y.v[2])),
+          { label: "Adds", num: true, get: (y) => y.v[0] },
+          { label: "Gems", num: true, get: (y) => y.v[3] },
+          { label: "Used", num: true, title: "Share of pickups who ever started", get: (y) => (y.v[0] ? `${num((y.v[1] / y.v[0]) * 100, 0)}%` : "·"), sort: (y) => (y.v[0] ? y.v[1] / y.v[0] : 0) },
+        ],
+        mine.yearly,
+        { sort: "Year" },
+      ),
+    ),
+    seeAll(L, "waivers", { owner: m.name }, `Every waiver add by ${m.name}`),
   ];
 }
 
@@ -842,14 +883,29 @@ function draftSkill(L) {
 const edgeCol = (label, get, title) => ({ label, title, num: true, get: (x) => (get(x) == null ? "·" : signed0(get(x))), sort: (x) => get(x) ?? -1e9, cls: (x) => (get(x) == null ? "zero" : tone(get(x), 0.5)) });
 const moneyCol = (label, get, title) => ({ ...edgeCol(label, get, title), get: (x) => (get(x) == null ? "·" : money(get(x))) });
 
-function draftingView(L, link) {
-  if (L.dynasty) return rookieView(L, link);
+// Each kind of draft fills the same tabs: who drafts best, the records, and either
+// every rookie pick or what works in an auction.
+const draftTabs = (L) => [["leaders", "Leaders"], L.dynasty ? null : ["records", "Records"], L.dynasty ? ["all", "Every pick"] : null, inCash(L) ? ["works", "What works"] : null].filter(Boolean);
+function draftView(L, tab, link) {
+  if (L.dynasty) return rookieView(L, link, tab);
+  if (inCash(L)) return tab === "records" ? auctionRecords(L) : auctionInsights(L, link, tab);
+  return draftingView(L, link, tab);
+}
+
+function draftingView(L, link, tab) {
   const { rows, list } = draftSkill(L);
   if (!list.length) return [h("p", { class: "note" }, "No scored drafts yet.")];
   const who = () => ({ label: "Manager", get: (x) => link("managers", `${x.m.slug}/draft`, x.m.name), sort: (x) => x.m.name });
   const drafts = list.flatMap((x) => x.drafts).sort((a, b) => b.edge - a.edge);
   const years = [...new Set(rows.map((r) => r.year))];
   const draftTable = (l) => table([{ label: "Manager", get: (d) => d.owner }, { label: "Year", num: true, get: (d) => d.year }, edgeCol("Edge", (d) => d.edge)], l);
+  if (tab === "records")
+    return [
+      section("Best drafts", SNAKE_NOTE, draftTable(drafts.slice(0, 5))),
+      section("Worst drafts", null, draftTable(drafts.slice(-5).reverse())),
+      section("Best picks ever", null, edgeTable(rows.slice(0, 10), true)),
+      section("Biggest busts ever", null, edgeTable(byEdge(rows, 1).slice(0, 10), true)),
+    ];
   return [
     section(
       "Who drafts best",
@@ -868,10 +924,6 @@ function draftingView(L, link) {
     ),
     section("By round", "Points a pick against the league average. Early is rounds 1–4, middle 5–9, late 10 on.", table([who(), ...STAGES.map(([k]) => edgeCol(k, (x) => x.by[k]))], list, { sort: "Early" })),
     section("By position", "Points a pick against the league average at each position.", table([who(), ...["QB", "RB", "WR", "TE"].map((k) => edgeCol(k, (x) => x.by[k]))], list, { sort: "RB" })),
-    section("Best drafts", null, draftTable(drafts.slice(0, 5))),
-    section("Worst drafts", null, draftTable(drafts.slice(-5).reverse())),
-    section("Best picks ever", null, edgeTable(rows.slice(0, 10), true)),
-    section("Biggest busts ever", null, edgeTable(byEdge(rows, 1).slice(0, 10), true)),
   ];
 }
 
@@ -903,7 +955,7 @@ const rookiePicks = (rows, who) =>
     rows,
     { sort: "Edge", limit: 10 },
   );
-function rookieView(L, link) {
+function rookieView(L, link, tab) {
   const rows = rookieRows(L).filter((r) => r.edge != null);
   if (!rows.length) return [h("p", { class: "note" }, "No rookie drafts yet.")];
   const years = [...new Set(rows.map((r) => r.year))];
@@ -912,6 +964,7 @@ function rookieView(L, link) {
     .map((m) => ({ m, mine: rows.filter((r) => r.owner === m.name) }))
     .filter((x) => x.mine.length)
     .map((x) => ({ ...x, paid: sum(x.mine, "paid"), now: sum(x.mine, "now"), edge: sum(x.mine, "edge") }));
+  if (tab === "all") return [section("Every rookie pick", "Tap a heading to sort. Pts is points as a starter for the team that drafted him.", rookiePicks(rows, true))];
   const early = years.length === 1 ? `Based on one rookie draft so far (${years[0]}), so it's an early read. The startup draft isn't included. ` : "";
   return [
     section(
@@ -919,7 +972,7 @@ function rookieView(L, link) {
       `${early}${ROOKIE_NOTE}`,
       table(
         [
-          { label: "Manager", get: (x) => link("managers", `${x.m.slug}/outlook`, x.m.name), sort: (x) => x.m.name },
+          { label: "Manager", get: (x) => link("managers", `${x.m.slug}/draft`, x.m.name), sort: (x) => x.m.name },
           { label: "Picks", num: true, get: (x) => x.mine.length },
           { label: "Paid", num: true, get: (x) => num(x.paid, 0), sort: (x) => x.paid },
           { label: "Now", num: true, get: (x) => num(x.now, 0), sort: (x) => x.now },
@@ -929,7 +982,6 @@ function rookieView(L, link) {
         { sort: "Edge" },
       ),
     ),
-    section("Every rookie pick", "Tap a heading to sort. Pts is points as a starter for the team that drafted him.", rookiePicks(rows, true)),
   ];
 }
 
@@ -937,7 +989,26 @@ function splitOf(rows) {
   const total = rows.reduce((n, r) => n + r.bid, 0) || 1;
   return Object.fromEntries(POS.map((p) => [p, rows.filter((r) => r.pos === p).reduce((n, r) => n + r.bid, 0) / total]));
 }
+function managerRookies(L, m) {
+  const rows = rookieRows(L).filter((r) => r.owner === m.name);
+  if (!rows.length) return [h("p", { class: "note" }, "No rookie picks yet.")];
+  const graded = rows.filter((r) => r.edge != null);
+  const top = best(graded, (r) => r.edge)?.holders[0];
+  const edge = addUp(graded, (r) => r.edge);
+  return [
+    graded.length
+      ? cells(
+          cell("Rookie edge", signed0(edge), "market value, every draft", edge >= 0 ? "up" : "down"),
+          cell("Paid", num(addUp(graded, (r) => r.paid), 0), "what the slots were worth"),
+          cell("Now", num(addUp(graded, (r) => r.now), 0), "what the players are worth"),
+          cell("Best pick", top.name, `${slotOf(top)} in ${top.year}`),
+        )
+      : null,
+    section("Rookie draft picks", ROOKIE_NOTE, rookiePicks(rows)),
+  ];
+}
 function managerDraft(L, m) {
+  if (L.dynasty) return managerRookies(L, m);
   const all = draftRows(L, m.name);
   const auction = all.filter((r) => r.auction);
   const isAuction = L.seasons.some((x) => x.auction);
@@ -1062,7 +1133,6 @@ function managerOutlook(L, m) {
   const firsts = (x) => x.picks.filter((p) => p[1] === 1).length;
   const years = [...new Set(d.picks.map((p) => p[0]))];
   const rounds = Math.max(...all.flatMap((x) => x.picks.map((p) => p[1])));
-  const rookies = rookieRows(L).filter((r) => r.owner === m.name);
   return [
     cells(
       cell("Starter age", num(d.starterAge, 1), `${rank((x) => x.starterAge, "min")}`),
@@ -1113,7 +1183,6 @@ function managerOutlook(L, m) {
         )
       : null,
     section("Age by position", null, cells(["QB", "RB", "WR", "TE"].map((p) => (d.byPos[p] ? cell(p, num(d.byPos[p], 1), `${rank((x) => x.byPos[p] ?? 99, "min")}`) : null)))),
-    rookies.length ? section("Rookie draft picks", ROOKIE_NOTE, rookiePicks(rookies)) : null,
     section("Longest held", null, records(d.longest.map((p) => record(p[1], { value: p[2], holders: [p] }, (v) => plural(v, "week"), (x) => x[0])))),
   ];
 }
@@ -1167,7 +1236,7 @@ function managerTrades(L, m) {
 
 // ---------- Seasons ----------
 
-const SEASON_TABS = (x) => [["standings", "Standings"], ["games", "Games"], x.players.length ? ["players", "Players"] : null, x.draft.length ? ["draft", x.auction ? "Auction" : "Draft"] : null, x.trades.length ? ["trades", "Trades"] : null].filter(Boolean);
+const SEASON_TABS = (x) => [["standings", "Standings"], ["games", "Games"], x.players.length ? ["players", "Players"] : null, x.draft.length ? ["draft", x.auction ? "Auction" : "Draft"] : null, x.trades.length ? ["trades", "Trades"] : null, x.pickups.length ? ["waivers", "Waivers"] : null].filter(Boolean);
 
 function seasonStandings(L, x, link) {
   const traders = x.teams.some((t) => t.trades) ? best(x.teams, (t) => t.trades ?? NaN) : null;
@@ -1273,13 +1342,33 @@ function playerRecords(rows, years) {
   ];
 }
 
-function seasonPlayers(L, x) {
+const seasonPlayers = (L, x) => playerRecords(playerRows({ seasons: [x] }));
+
+function seasonWaivers(L, x, link) {
+  const cash = inCash(L);
+  const list = waiverTotals(L, [x]);
+  const unit = cash ? "Worth" : "Points";
   return [
-    ...playerRecords(playerRows({ seasons: [x] })),
+    section(
+      "Who won the wire",
+      waiverNote(L),
+      table(
+        [
+          { label: "Manager", get: (r) => link("managers", `${r.m.slug}/waivers`, r.m.name), sort: (r) => r.m.name },
+          L.dynasty ? edgeCol("Value", (r) => r.gain, "Market value gained") : null,
+          (cash ? moneyCol : edgeCol)(unit, (r) => r.pts),
+          { label: "Adds", num: true, get: (r) => r.adds },
+          { label: "Gems", num: true, get: (r) => r.gems },
+          { label: "Used", num: true, title: "Share of pickups who ever started", get: (r) => `${num((r.used / r.adds) * 100, 0)}%`, sort: (r) => r.used / r.adds },
+        ].filter(Boolean),
+        list,
+        { sort: L.dynasty ? "Value" : unit },
+      ),
+    ),
     x.pickups.length
       ? section(
           "Best waiver pickups",
-          pickupNote(L),
+          L.dynasty ? pickupNote(L) : null,
           table(
             [
               { label: "Player", get: (p) => p[1] },
@@ -1293,6 +1382,7 @@ function seasonPlayers(L, x) {
           ),
         )
       : null,
+    seeAll(L, "waivers", { year: x.year }, `Every waiver add in ${x.year}`),
   ];
 }
 
@@ -1515,8 +1605,15 @@ function recordsView(L, tab, link) {
       ...playerRecords(rows, true),
     ];
   }
-  if (tab === "waivers") return waiverView(L, link);
-  if (tab === "auction") return auctionRecords(L);
+  return { draft: draftView, trades: tradesView, waivers: waiversView }[tab](L, "records", link);
+}
+
+// ---------- Trades ----------
+
+function tradesView(L, tab, link) {
+  if (tab === "all") return movesView(L, "trades");
+  if (tab === "web") return compareView(L, "market", link);
+  const M = L.managers;
   const trades = judged(allTrades(L)).sort((a, b) => b.swing - a.swing);
   const totals = M.map((m) => {
     const mine = trades.filter((t) => t.sides.some((q) => q.owner === m.name));
@@ -1524,12 +1621,17 @@ function recordsView(L, tab, link) {
     const sum = (f) => mine.reduce((n, t) => n + f(side(t), t), 0);
     return { m, n: mine.length, net: sum((q, t) => lead(t, q)), won: mine.filter((t) => lead(t, side(t)) > 0).length, paper: sum((q) => q.netThen ?? 0), points: sum((q) => q.net) };
   }).filter((x) => x.n);
+  const key = L.dynasty ? h("p", { class: "note" }, `${MARKET_KEY} Values come from DynastyProcess and update weekly.`) : null;
+  if (tab === "records")
+    return [
+      section("Most consequential trades", `${noteFor(L)} ${since(L)} on.`, tradeList(trades.slice(0, 10))),
+      L.dynasty ? section("Best win-now trades", NOW_NOTE, tradeList(winNow(trades, (t) => t.points).slice(0, 10), null, true)) : null,
+      key,
+    ];
   return [
-    section("Most consequential trades", `${noteFor(L)} ${since(L)} on.`, tradeList(trades.slice(0, 10))),
-    L.dynasty ? section("Best win-now trades", NOW_NOTE, tradeList(winNow(trades, (t) => t.points).slice(0, 10), null, true)) : null,
     section(
       "Trade ledger",
-      L.dynasty ? "Gained or lost across every trade: market value today, value on the day (Paper), and points since." : null,
+      L.dynasty ? "Gained or lost across every trade: market value today, value on the day (Paper), and points since." : `${noteFor(L)} ${since(L)} on.`,
       table(
         [
           { label: "Manager", get: (x) => link("managers", `${x.m.slug}/trades`, x.m.name), sort: (x) => x.m.name },
@@ -1543,14 +1645,13 @@ function recordsView(L, tab, link) {
         { sort: L.dynasty ? "Value" : "Net" },
       ),
     ),
-    unvaluedSection(unvalued(allTrades(L))),
-    L.dynasty ? h("p", { class: "note" }, `${MARKET_KEY} Values come from DynastyProcess and update weekly.`) : null,
+    key,
   ];
 }
 
-// ---------- Insights ----------
+// ---------- Comparing managers ----------
 
-const insightTabs = (L) => [["luck", "What if"], ["rivalries", "Rivalries"], ["skill", "Coaching"], L.seasons.some((x) => x.auction) ? null : ["drafting", "Drafting"], L.dynasty ? ["window", "Windows"] : null, L.seasons.some((x) => x.auction) ? ["auction", "Auction"] : null, ["market", "Trade web"]].filter(Boolean);
+const BOARD_TABS = (L) => [["board", "Career board"], ["rivalries", "Head-to-head"], ["luck", "Luck"], ["skill", "Lineups"], L.dynasty ? ["window", "Windows"] : null].filter(Boolean);
 
 // Each manager's record had they played another manager's schedule.
 function scheduleSwap(x) {
@@ -1578,7 +1679,8 @@ function scheduleSwap(x) {
   };
 }
 
-function insightsView(L, tab, link) {
+function compareView(L, tab, link) {
+  if (tab === "board") return managersBoard(L, link);
   const active = L.managers.filter((m) => m.active);
   const names = active.map((m) => m.name);
   if (tab === "luck") {
@@ -1659,9 +1761,7 @@ function insightsView(L, tab, link) {
         ),
       ),
     ];
-  if (tab === "drafting") return draftingView(L, link);
   if (tab === "window") return windowView(L, link);
-  if (tab === "auction") return auctionInsights(L, link);
   const count = new Map();
   for (const t of allTrades(L)) {
     const o = [...new Set(t.sides.map((q) => q.owner))].filter((n) => n !== "?");
@@ -1952,7 +2052,7 @@ function auctionRecords(L) {
   ];
 }
 
-function auctionInsights(L, link) {
+function auctionInsights(L, link, tab) {
   const teams = auctionTeams(L);
   const careers = auctionCareers(L).filter((c) => c.m.active);
   const rows = teams.flatMap((d) => d.rows);
@@ -1981,7 +2081,7 @@ function auctionInsights(L, link) {
     return { year, split: splitOf(l), top: best(l, (r) => r.bid).holders[0] };
   });
   const usual = (l) => (l.length >= 5 ? `${num(meanOf(l, (r) => r.pts), 0)} · ${pct0(hitOf(l))}` : "·");
-  return [
+  const [leaders, decides, buys, byPrice, byPos, styles, timing, market] = [
     section(
       "Who runs the best auction",
       `${edgeNote(true)} Hit is the share of buys worth their price. Good is auctions that came out ahead. From ${from}.`,
@@ -2077,6 +2177,7 @@ function auctionInsights(L, link) {
       ),
     ),
   ];
+  return tab === "works" ? [decides, buys, timing, market] : [leaders, byPrice, byPos, styles];
 }
 
 // ---------- How titles were built ----------
@@ -2202,7 +2303,8 @@ const pickupValue = (L) => (inCash(L) ? (n) => `$${num(n, 0)}` : signed1);
 const waiverNote = (L) =>
   `${L.dynasty ? "Points are above replacement in the weeks the player started, until he left the team." : pickupRule(L)} A gem is a pickup worth ${inCash(L) ? "$" : ""}${gemOf(L)} or more. No kickers or defenses.${L.dynasty ? " Value is market value gained between the pickup and today, or the day he left." : ""}`;
 
-function waiverView(L, link) {
+function waiversView(L, tab, link) {
+  if (tab === "all") return movesView(L, "waivers");
   const list = waiverTotals(L);
   if (!list.length) return [h("p", { class: "note" }, "No waiver detail on record.")];
   const cash = inCash(L);
@@ -2211,13 +2313,13 @@ function waiverView(L, link) {
   const runs = list.flatMap((x) => x.yearly.map((y) => ({ owner: x.m.name, year: y.year, adds: y.v[0], pts: y.v[2], gain: y.v[5] }))).sort((a, b) => b.pts - a.pts);
   const adds = L.seasons.flatMap((x) => x.pickups.map((p) => ({ p, y: x.year }))).sort((a, b) => b.p[5] - a.p[5]);
   const runTable = (l) => table([{ label: "Manager", get: (r) => r.owner }, { label: "Year", num: true, get: (r) => r.year }, { label: "Adds", num: true, get: (r) => r.adds }, col(unit, (r) => r.pts)], l);
-  return [
+  const [ledger, ...records] = [
     section(
       "Waiver ledger",
       `${waiverNote(L)} ${since(L)} on.`,
       table(
         [
-          { label: "Manager", get: (x) => link("managers", `${x.m.slug}/players`, x.m.name), sort: (x) => x.m.name },
+          { label: "Manager", get: (x) => link("managers", `${x.m.slug}/waivers`, x.m.name), sort: (x) => x.m.name },
           L.dynasty ? edgeCol("Value", (x) => x.gain, "Market value gained") : null,
           col(unit, (x) => x.pts, cash ? "Total worth of every pickup" : "Points above replacement"),
           col("A year", (x) => x.pts / x.n, cash ? "Dollars a season" : "Points a season"),
@@ -2232,7 +2334,7 @@ function waiverView(L, link) {
     ),
     section(
       "All-time best waiver adds",
-      L.dynasty ? "Points above replacement while started." : null,
+      pickupNote(L),
       table(
         [
           { label: "Player", get: (r) => r.p[1] },
@@ -2249,11 +2351,12 @@ function waiverView(L, link) {
     section("Best waiver seasons", null, runTable(runs.slice(0, 5))),
     section("Worst waiver seasons", null, runTable(runs.slice(-5).reverse())),
   ];
+  return tab === "records" ? records : [ledger];
 }
 
 // ---------- Playoffs ----------
 
-const PLAYOFF_TABS = [["titles", "Titles"], ["ledger", "Managers"], ["records", "Records"], ["matchups", "Matchups"], ["players", "Players"]];
+const PLAYOFF_TABS = [["titles", "Titles"], ["ledger", "Leaders"], ["records", "Records"], ["matchups", "Matchups"], ["players", "Players"]];
 const roundName = (g) => (g.sacko ? (g.depth ? "Sacko semifinal" : "Sacko final") : ["Final", "Semifinal", "Quarterfinal"][g.depth] || "Early round");
 const total = (v) => v.reduce((n, x) => n + x, 0);
 const pts = (n) => num(n, Number.isInteger(n) ? 0 : 1);
@@ -2674,16 +2777,22 @@ function managerPlayoffs(L, m) {
 }
 const playoffView = (L, tab, link) => ({ titles: playoffTitles, ledger: playoffManagers, records: playoffRecords, matchups: playoffMatchups, players: playoffPlayers })[tab](L, link);
 
-// ---------- Moves: every trade and waiver add ----------
+// ---------- Every trade and every waiver add, with filters ----------
 
-const MOVE_TABS = [["trades", "Trades"], ["waivers", "Waiver adds"]];
 let everyAdd;
 const loadAdds = () => (everyAdd ||= fetch(new URL("../data/moves.json", import.meta.url), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).catch((err) => ((everyAdd = null), Promise.reject(err))));
 const chosen = {};
 const plain = (t) => t.normalize("NFD").replace(/[^a-z0-9 ]/gi, "").toLowerCase();
 
+// A link to the full list with the filters already set.
+function seeAll(L, kind, pick, text) {
+  const a = h("a", { class: "see-all", href: href(L, kind, "all") }, text);
+  a.addEventListener("click", () => (chosen[L.key] = { year: "", owner: "", player: "", ...Object.fromEntries(Object.entries(pick).map(([k, v]) => [k, String(v)])) }));
+  return a;
+}
+
 function movesView(L, tab) {
-  // The choices carry over between the two tabs.
+  // The choices carry over between trades and waivers.
   const pick = (chosen[L.key] ||= { year: "", owner: "", player: "" });
   const out = h("div", { class: "moves" });
   const names = h("datalist", { id: "move-players" });
@@ -2788,17 +2897,36 @@ const SHORT = { dynasty: "Dynasty", "beat-boys": "Redraft", "espn-806354": "Big 
 const SECTIONS = [
   ["managers", "Managers", "M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M14.8 4.2a3.5 3.5 0 0 1 0 6.6"],
   ["seasons", "Seasons", "M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7"],
-  ["records", "Records", "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"],
-  ["moves", "Moves", "M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"],
+  ["draft", "Draft", "M6 5h12v15H6zM9.5 3h5v4h-5zM9 11h6M9 15h4"],
+  ["trades", "Trades", "M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"],
+  ["waivers", "Waivers", "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 8v8M8 12h8"],
   ["playoffs", "Playoffs", "M4 5h5v6M4 17h5v-6h6M15 5v12M15 11h5"],
-  ["insights", "Insights", "M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7"],
+  ["records", "Records", "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"],
 ];
-const RECORD_TABS = [["career", "Career"], ["season", "Season"], ["game", "Game"], ["players", "Players"], ["trades", "Trades"], ["waivers", "Waivers"]];
-const recordTabs = (L) => (L.seasons.some((x) => x.auction) ? [...RECORD_TABS, ["auction", "Auction"]] : RECORD_TABS);
+const recordTabs = (L) => [["career", "Career"], ["season", "Season"], ["game", "Game"], ["players", "Players"], L.dynasty ? null : ["draft", draftName(L)], ["trades", "Trades"], ["waivers", "Waivers"]].filter(Boolean);
+const TRADE_TABS = [["leaders", "Leaders"], ["records", "Records"], ["all", "All trades"], ["web", "Partners"]];
+const WAIVER_TABS = [["leaders", "Leaders"], ["records", "Records"], ["all", "All adds"]];
+// Where pages lived before the menu was organized by topic, so old links still open.
+const MOVED = {
+  "insights/luck": "managers/luck",
+  "insights/rivalries": "managers/rivalries",
+  "insights/skill": "managers/skill",
+  "insights/window": "managers/window",
+  "insights/drafting": "draft",
+  "insights/auction": "draft",
+  "insights/market": "trades/web",
+  insights: "managers/luck",
+  "moves/trades": "trades/all",
+  "moves/waivers": "waivers/all",
+  moves: "trades/all",
+  "records/auction": "records/draft",
+};
 let leagues = [];
 
 function route() {
-  const [key, sec, item, tab] = decodeURIComponent(location.hash.slice(1)).split("/");
+  let [key, sec, item, tab] = decodeURIComponent(location.hash.slice(1)).split("/");
+  const to = MOVED[[sec, item].filter(Boolean).join("/")];
+  if (to) [sec, item, tab] = to.split("/");
   return { L: leagues.find((l) => l.key === key) || leagues[0], sec: SECTIONS.some((x) => x[0] === sec) ? sec : "managers", item, tab };
 }
 const href = (L, ...rest) => `#${[L.key, ...rest.filter((x) => x != null && x !== "")].join("/")}`;
@@ -2821,13 +2949,19 @@ function render() {
   const link = (x, id, text) => h("a", { href: href(L, x, id), class: x === "managers" ? "mgr" : null }, text);
   let body;
   let title;
+  let keep = ""; // the open tab, kept when switching leagues
   if (sec === "managers") {
     const m = L.managers.find((x) => x.slug === item);
-    if (!m) [title, body] = ["Managers", managersBoard(L, link)];
-    else {
+    if (!m) {
+      const tabs = BOARD_TABS(L);
+      const on = tabs.some((t) => t[0] === item) ? item : "board";
+      keep = on;
+      title = "Managers";
+      body = [subtabs(tabs, on, (id) => href(L, sec, id)), compareView(L, on, link)];
+    } else {
       const tabs = managerTabs(L);
       const on = tabs.some((t) => t[0] === tab) ? tab : "overview";
-      const view = { overview: managerOverview, rivals: managerRivals, players: managerPlayers, draft: managerDraft, outlook: managerOutlook, trades: managerTrades, playoffs: managerPlayoffs }[on];
+      const view = { overview: managerOverview, rivals: managerRivals, players: managerPlayers, draft: managerDraft, outlook: managerOutlook, trades: managerTrades, waivers: managerWaivers, playoffs: managerPlayoffs }[on];
       title = m.name;
       body = [
         h("div", { class: "crumbs" }, h("a", { href: href(L, "managers") }, "All managers"), stepper("Manager", L.managers.map((x) => ({ id: x.slug, text: x.name })), m.slug, (id) => href(L, "managers", id, on))),
@@ -2840,7 +2974,8 @@ function render() {
     const x = L.seasons.find((q) => String(q.year) === item) || L.seasons.find((q) => q.regularDone) || L.seasons[0];
     const tabs = SEASON_TABS(x);
     const on = tabs.some((t) => t[0] === tab) ? tab : "standings";
-    const view = { standings: seasonStandings, games: seasonGames, players: seasonPlayers, draft: seasonDraft, trades: seasonTrades }[on];
+    const view = { standings: seasonStandings, games: seasonGames, players: seasonPlayers, draft: seasonDraft, trades: seasonTrades, waivers: seasonWaivers }[on];
+    keep = `${x.year}/${on}`;
     title = String(x.year);
     body = [
       h("div", { class: "crumbs" }, h("h2", {}, `${x.year} season`, x.complete ? null : h("span", { class: "tag" }, "In progress")), stepper("Season", L.seasons.map((q) => ({ id: String(q.year), text: String(q.year) })), String(x.year), (id) => href(L, "seasons", id, on))),
@@ -2848,10 +2983,11 @@ function render() {
       view(L, x, link),
     ];
   } else {
-    const tabs = { records: recordTabs(L), playoffs: PLAYOFF_TABS, moves: MOVE_TABS }[sec] || insightTabs(L);
+    const tabs = { records: recordTabs(L), playoffs: PLAYOFF_TABS, draft: draftTabs(L), trades: TRADE_TABS, waivers: WAIVER_TABS }[sec];
     const on = tabs.some((t) => t[0] === item) ? item : tabs[0][0];
-    title = SECTIONS.find((q) => q[0] === sec)[1];
-    body = [subtabs(tabs, on, (id) => href(L, sec, id)), { records: recordsView, playoffs: playoffView, insights: insightsView, moves: movesView }[sec](L, on, link)];
+    keep = on;
+    title = sec === "draft" ? draftName(L) : SECTIONS.find((q) => q[0] === sec)[1];
+    body = [subtabs(tabs, on, (id) => href(L, sec, id)), { records: recordsView, playoffs: playoffView, draft: draftView, trades: tradesView, waivers: waiversView }[sec](L, on, link)];
   }
   document.title = `${title} · ${SHORT[L.key] || L.name} · Advanced analytics`;
   const glyph = (d) => s("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, s("path", { d }));
@@ -2861,9 +2997,9 @@ function render() {
       "div",
       { class: "topbar" },
       leagues.length > 1
-        ? h("nav", { class: "leagues", "aria-label": "Leagues" }, leagues.map((l) => h("a", { href: `#${l.key}/${sec}`, "aria-current": l === L ? "page" : null }, SHORT[l.key] || l.name)))
+        ? h("nav", { class: "leagues", "aria-label": "Leagues" }, leagues.map((l) => h("a", { href: href(l, sec, keep), "aria-current": l === L ? "page" : null }, SHORT[l.key] || l.name)))
         : h("p", { class: "one-league" }, L.name),
-      h("nav", { class: "sections", "aria-label": "Sections" }, SECTIONS.map(([id, text, d]) => h("a", { href: href(L, id), "aria-current": id === sec ? "page" : null }, glyph(d), h("span", {}, text)))),
+      h("nav", { class: "sections", "aria-label": "Sections" }, SECTIONS.map(([id, text, d]) => h("a", { href: href(L, id), "aria-current": id === sec ? "page" : null }, glyph(d), h("span", {}, id === "draft" ? draftName(L) : text)))),
     ),
     h("article", { class: "sheet" }, body),
   );
@@ -2893,7 +3029,8 @@ async function boot() {
   addEventListener("hashchange", () => {
     const next = route();
     // Switching a tab inside the same page keeps your place; anything else starts at the top.
-    const same = next.L === last.L && next.sec === last.sec && (next.sec === "managers" || next.sec === "seasons" ? next.item === last.item : true);
+    const page = ({ L, sec, item }) => (sec === "seasons" ? item : sec === "managers" ? L.managers.find((m) => m.slug === item)?.slug : null);
+    const same = next.L === last.L && next.sec === last.sec && page(next) === page(last);
     render();
     const bar = root.offsetTop;
     if (!same || scrollY > bar) scrollTo({ top: Math.min(scrollY, bar), behavior: "instant" });
