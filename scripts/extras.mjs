@@ -23,6 +23,7 @@ const ESPN_POS = { 1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST" };
 // Auction buys at or under this price, dropped by this week, are not graded.
 const CUT_WEEK = 3;
 const GEM_DOLLARS = 15;
+const GEM_POINTS = 50;
 const round2 = (n) => Math.round(n * 100) / 100;
 const readJson = async (f) => JSON.parse(await readFile(f, "utf8").catch(() => "null"));
 const save = async (f, d) => {
@@ -786,11 +787,11 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
   const cash = !sleeper && Object.keys(priced).length > 0;
   if (cash) for (const o of bySeason.values()) o.rate = Object.fromEntries(Object.entries(priced).map(([pos, v]) => [pos, o.prices?.[pos] ?? v[0] / v[1]]));
 
-  // Waiver pickups in a league with an auction, in dollars like its trades: what a
+  // Waiver pickups in the ESPN leagues, in the same unit as their trades: what a
   // player did, started or not, from the pickup until his manager dropped him.
   // One traded away counts to the end of the season, because the trade is charged
   // for him from then on. Picked up twice, no week counts twice.
-  if (cash) seasons.forEach(({ x, weeks, year }) => {
+  if (!sleeper) seasons.forEach(({ x, weeks, year }) => {
     if (!x || !weeks.size) return;
     const out = bySeason.get(year);
     const pickups = new Map();
@@ -817,13 +818,15 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
         value += (d.rows.find((r) => r.pid === String(pid))?.pts ?? 0) - (out.base[pos] ?? 0) / weeks.size;
         if (mine?.on) entry[4]++;
       }
-      entry[5] = Math.round(Math.max(0, value) * (out.rate[pos] ?? 0));
+      value = Math.max(0, value);
+      entry[5] = cash ? Math.round(value * (out.rate[pos] ?? 0)) : round2(value);
       const l = out.waivers[entry[0]];
       l[2] += entry[5];
-      if (entry[5] >= GEM_DOLLARS) l[3]++;
+      if (entry[5] >= (cash ? GEM_DOLLARS : GEM_POINTS)) l[3]++;
       // One line a player and manager, his best stint.
       if ((entry[5] || entry[4]) && !(pickups.get(k)?.[5] >= entry[5])) pickups.set(k, entry.slice(0, 6));
     }
+    for (const l of Object.values(out.waivers || {})) l[2] = round2(l[2]);
     out.pickups = [...pickups.values()].sort((a, b) => b[5] - a[5]).slice(0, 40);
   });
 

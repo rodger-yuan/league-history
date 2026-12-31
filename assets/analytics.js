@@ -2188,12 +2188,13 @@ function waiverTotals(L, seasons = L.seasons) {
     })
     .filter((x) => x.adds);
 }
-const gemOf = (L) => (inCash(L) ? 15 : GEM);
-const CASH_PICKUPS = "Value is what each player was worth from the pickup until his manager dropped him, started or not, priced in that year's auction dollars like trades. Anyone traded away counts to the end of the season.";
-const pickupNote = (L) => (inCash(L) ? `${CASH_PICKUPS} No kickers or defenses.` : "Points above replacement while started. No kickers or defenses.");
+const gemOf = (L) => (inCash(L) ? 15 : L.dynasty ? GEM : 50);
+const pickupRule = (L) =>
+  `Value is what each player was worth from the pickup until his manager dropped him, started or not: points above the best player outside the league's starting lineups${inCash(L) ? ", priced in that year's auction dollars" : ""}. Anyone traded away counts to the end of the season.`;
+const pickupNote = (L) => (L.dynasty ? "Points above replacement while started. No kickers or defenses." : `${pickupRule(L)} No kickers or defenses.`);
 const pickupValue = (L) => (inCash(L) ? (n) => `$${num(n, 0)}` : signed1);
 const waiverNote = (L) =>
-  `${inCash(L) ? CASH_PICKUPS : "Points are above replacement in the weeks the player started, until he left the team."} A gem is a pickup worth ${inCash(L) ? "$" : ""}${gemOf(L)} or more. No kickers or defenses.${L.dynasty ? " Value is market value gained between the pickup and today, or the day he left." : ""}`;
+  `${L.dynasty ? "Points are above replacement in the weeks the player started, until he left the team." : pickupRule(L)} A gem is a pickup worth ${inCash(L) ? "$" : ""}${gemOf(L)} or more. No kickers or defenses.${L.dynasty ? " Value is market value gained between the pickup and today, or the day he left." : ""}`;
 
 function waiverView(L, link) {
   const list = waiverTotals(L);
@@ -2225,7 +2226,7 @@ function waiverView(L, link) {
     ),
     section(
       "All-time best waiver adds",
-      cash ? null : "Points above replacement while started.",
+      L.dynasty ? "Points above replacement while started." : null,
       table(
         [
           { label: "Player", get: (r) => r.p[1] },
