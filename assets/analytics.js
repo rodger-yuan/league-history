@@ -529,14 +529,12 @@ function managersBoard(L, link) {
   ];
   return [
     section("Career board", `Tap a manager for their full profile, or a heading to sort.${L.averagesFrom ? ` Averages count the PPR era, ${L.averagesFrom} on.` : ""} ${auction ? "Auction" : L.dynasty ? "Rookies" : "Draft"}, Trade and Waiver are edge a season in ${unit}${L.dynasty ? "" : `, ${since(L)} on`}.`, table(cols, list, { sort: "Pct" })),
-    careerCards(L, link),
     former.length ? section("Former managers", null, table(cols, former, { sort: "Pct" })) : null,
   ];
 }
 
 const managerTabs = (L) => [
   ["overview", "Overview"],
-  ["card", "Report card"],
   ["rivals", "Rivals"],
   ["players", "Players"],
   L.dynasty ? ["outlook", "Outlook"] : ["draft", L.seasons.some((x) => x.auction) ? "Auction" : "Draft"],
@@ -1142,7 +1140,6 @@ function seasonStandings(L, x, link) {
         { sort: "W-L" },
       ),
     ),
-    seasonCards(L, x, link),
   ];
 }
 
@@ -1455,7 +1452,6 @@ function recordsView(L, tab, link) {
   }
   if (tab === "waivers") return waiverView(L, link);
   if (tab === "auction") return auctionRecords(L);
-  if (tab === "cards") return cardRecords(L);
   const trades = judged(allTrades(L)).sort((a, b) => b.swing - a.swing);
   const totals = M.map((m) => {
     const mine = trades.filter((t) => t.sides.some((q) => q.owner === m.name));
@@ -2012,189 +2008,6 @@ function auctionInsights(L, link) {
         ],
         yearly,
         { sort: "Year" },
-      ),
-    ),
-  ];
-}
-
-// ---------- Report cards ----------
-
-const SUBJECTS = [["draft", "Draft"], ["trade", "Trades"], ["waiver", "Waivers"], ["lineup", "Lineups"]];
-// Letter grades on a curve: the number is standard deviations from average.
-const LETTERS = [[1.6, "A+"], [1.1, "A"], [0.75, "A−"], [0.45, "B+"], [0.15, "B"], [-0.15, "B−"], [-0.45, "C+"], [-0.75, "C"], [-1.1, "C−"], [-1.6, "D"], [-Infinity, "F"]];
-const letterOf = (z) => LETTERS.find(([min]) => z >= min)[1];
-const badge = (z) => (z == null ? "·" : h("span", { class: `grade g-${letterOf(z)[0].toLowerCase()}` }, letterOf(z)));
-const cardNote = (L) =>
-  `Four subjects count equally: ${L.dynasty ? "rookie draft" : L.seasons.some((x) => x.auction) ? "auction or draft" : "draft"} edge, trade edge, waiver edge and lineup setting. Grades are on a curve against every team season since ${since(L)}, so B− is average.${L.dynasty ? " Draft, trades and waivers use market value today, so old grades can move. The startup draft is not graded." : ""}`;
-
-const curve = (list, get) => {
-  const have = list.map(get).filter((v) => v != null);
-  const mid = have.reduce((n, v) => n + v, 0) / (have.length || 1);
-  const sd = Math.sqrt(have.reduce((n, v) => n + (v - mid) ** 2, 0) / (have.length || 1));
-  // One wild trade shouldn't decide a whole card, so no subject counts for more
-  // than two and a half deviations either way.
-  return (v) => (v == null ? null : sd ? Math.max(-2.5, Math.min(2.5, (v - mid) / sd)) : 0);
-};
-const averageOf = (list) => {
-  const have = list.filter((v) => v != null);
-  return have.length ? have.reduce((n, v) => n + v, 0) / have.length : null;
-};
-
-// Every team season's card, and every manager's career card built from them.
-function reportCards(L) {
-  if (L._cards) return L._cards;
-  const trades = judged(allTrades(L));
-  const drafts = draftTeams(L);
-  const rookies = L.dynasty ? rookieRows(L).filter((r) => r.edge != null) : [];
-  const cards = L.seasons
-    .filter((x) => x.regularDone && x.players.length)
-    .flatMap((x) =>
-      x.teams.map((t) => {
-        const owner = t.owner;
-        const mine = rookies.filter((r) => r.owner === owner && r.year === x.year);
-        const w = x.waivers[owner];
-        return {
-          x, t, owner,
-          year: x.year,
-          raw: {
-            draft: L.dynasty ? (mine.length ? addUp(mine, (r) => r.edge) : null) : (drafts.find((d) => d.year === x.year && d.owner === owner)?.edge ?? null),
-            trade: addUp(trades.filter((q) => q.season === x), (q) => { const side = q.sides.find((z) => z.owner === owner); return side ? lead(q, side) : 0; }),
-            waiver: w ? w[L.dynasty ? 5 : 2] : 0,
-            lineup: t.lineup?.opt ? t.lineup.act / t.lineup.opt : null,
-          },
-        };
-      }),
-    );
-  for (const [k] of SUBJECTS) {
-    const z = curve(cards, (c) => c.raw[k]);
-    for (const c of cards) (c.z ||= {})[k] = z(c.raw[k]);
-  }
-  for (const c of cards) c.mean = averageOf(SUBJECTS.map(([k]) => c.z[k]));
-  const all = curve(cards, (c) => c.mean);
-  for (const c of cards) c.z.all = all(c.mean);
-  const careers = L.managers
-    .map((m) => {
-      const own = cards.filter((c) => c.owner === m.name).sort((a, b) => b.z.all - a.z.all);
-      return { m, name: m.name, owner: m.name, cards: own, raw: Object.fromEntries(SUBJECTS.map(([k]) => [k, averageOf(own.map((c) => c.raw[k]))])), avg: Object.fromEntries(SUBJECTS.map(([k]) => [k, averageOf(own.map((c) => c.z[k]))])) };
-    })
-    .filter((c) => c.cards.length >= 2);
-  for (const [k] of SUBJECTS) {
-    const z = curve(careers, (c) => c.avg[k]);
-    for (const c of careers) (c.z ||= {})[k] = z(c.avg[k]);
-  }
-  for (const c of careers) c.mean = averageOf(SUBJECTS.map(([k]) => c.z[k]));
-  const top = curve(careers, (c) => c.mean);
-  for (const c of careers) c.z.all = top(c.mean);
-  return (L._cards = { cards, careers });
-}
-
-const gradeCol = (k, label, title) => ({ label, title, num: true, get: (c) => badge(c.z[k]), sort: (c) => c.z[k] ?? -9 });
-const gradeCols = () => [gradeCol("all", "Overall"), ...SUBJECTS.map(([k, label]) => gradeCol(k, label))];
-const cardFinish = (c) => (c.x.regularDone ? seasonEnd({ x: c.x, owner: c.owner, t: c.t }) : "");
-const finishCol = { label: "Finish", get: cardFinish, sort: (c) => endOrder({ x: c.x, owner: c.owner, t: c.t }) };
-
-function careerCards(L, link) {
-  const list = reportCards(L).careers.filter((c) => c.m.active);
-  if (!list.length) return null;
-  return section(
-    "Report cards",
-    `${cardNote(L)} Career cards average each manager's seasons, then grade managers against each other.`,
-    table([{ label: "Manager", get: (c) => link("managers", `${c.m.slug}/card`, c.name), sort: (c) => c.name }, ...gradeCols()], list, { sort: "Overall" }),
-  );
-}
-
-function seasonCards(L, x, link) {
-  const list = reportCards(L).cards.filter((c) => c.x === x);
-  if (!list.length) return null;
-  return section("Report cards", cardNote(L), table([{ label: "Manager", get: (c) => link("managers", `${slug(c.owner)}/card`, c.owner), sort: (c) => c.owner }, ...gradeCols(), finishCol], list, { sort: "Overall" }));
-}
-
-function managerCard(L, m, link) {
-  const { cards, careers } = reportCards(L);
-  const own = cards.filter((c) => c.owner === m.name);
-  if (!own.length) return [h("p", { class: "note" }, `Report cards start in ${since(L)}.`)];
-  const me = careers.find((c) => c.m === m);
-  const list = careers.filter((c) => c.m.active);
-  const place = (k) => (m.active && me?.z[k] != null ? `${ordinal(1 + list.filter((c) => c.z[k] > me.z[k]).length)} of ${list.length}` : null);
-  const unit = L.dynasty ? "value" : "points";
-  const says = { draft: (v) => `${signed0(v)} ${unit} a year`, trade: (v) => `${signed0(v)} ${unit} a year`, waiver: (v) => `${signed0(v)} ${unit} a year`, lineup: (v) => `${num(v * 100, 1)}% of best points` };
-  const detail = (k) => (me.raw[k] == null ? null : [says[k](me.raw[k]), place(k)].filter(Boolean).join(" · "));
-  return [
-    me
-      ? section(
-          "Career report card",
-          `${cardNote(L)} Career grades compare managers with each other.`,
-          cells(
-            cell("Overall", badge(me.z.all), place("all")),
-            SUBJECTS.map(([k, label]) => (me.z[k] == null ? null : cell(label, badge(me.z[k]), detail(k)))),
-            cell("Best year", String(me.cards[0].year), `${letterOf(me.cards[0].z.all)} overall`),
-            cell("Worst year", String(me.cards.at(-1).year), `${letterOf(me.cards.at(-1).z.all)} overall`),
-          ),
-        )
-      : null,
-    section("Every year", me ? null : cardNote(L), table([{ label: "Year", get: (c) => link("seasons", c.year, c.year), sort: (c) => c.year }, ...gradeCols(), finishCol], own, { sort: "Year" })),
-  ];
-}
-
-function cardRecords(L) {
-  const { cards, careers } = reportCards(L);
-  if (!cards.length) return [h("p", { class: "note" }, "No report cards yet.")];
-  const ranked = [...cards].sort((a, b) => b.z.all - a.z.all);
-  const cols = [{ label: "Manager", get: (c) => c.owner }, { label: "Year", num: true, get: (c) => c.year }, ...gradeCols(), finishCol];
-  const own = (c) => c.owner;
-  const yr = (c) => String(c.year);
-  const over = cards.filter((c) => c.x.complete);
-  const crowned = over.filter((c) => isChamp(c.x, c.owner));
-  const buried = over.filter((c) => c.x.sacko === c.owner);
-  const unit = L.dynasty ? "value" : "pts";
-  const money = (v) => `${signed0(v)} ${unit}`;
-  const share = (v) => `${num(v * 100, 1)}%`;
-  const count = (min) => careers.map((c) => ({ owner: c.name, n: c.cards.filter((q) => q.z.all >= min).length }));
-  const bad = careers.map((c) => ({ owner: c.name, n: c.cards.filter((q) => q.z.all < -1.1).length }));
-  const pair = (list, dir) => best(list, (c) => c.z.all, dir);
-  const some = (f) => (f?.value ? f : null);
-  return [
-    section("Best report cards ever", cardNote(L), table(cols, ranked.slice(0, 10), { limit: 5 })),
-    section("Worst report cards ever", null, table(cols, ranked.slice(-10).reverse(), { limit: 5 })),
-    section(
-      "Top of the class",
-      null,
-      records(
-        record(L.dynasty ? "Best rookie draft" : "Best draft", best(cards, (c) => c.raw.draft ?? NaN), money, own, yr),
-        record("Best year of trading", best(cards, (c) => c.raw.trade), money, own, yr),
-        record("Best year on waivers", best(cards, (c) => c.raw.waiver), money, own, yr),
-        record("Best year of lineups", best(cards, (c) => c.raw.lineup ?? NaN), share, own, yr),
-      ),
-    ),
-    section(
-      "Bottom of the class",
-      null,
-      records(
-        record(L.dynasty ? "Worst rookie draft" : "Worst draft", best(cards, (c) => c.raw.draft ?? NaN, "min"), money, own, yr),
-        record("Worst year of trading", best(cards, (c) => c.raw.trade, "min"), money, own, yr),
-        record("Worst year on waivers", best(cards, (c) => c.raw.waiver, "min"), money, own, yr),
-        record("Worst year of lineups", best(cards, (c) => c.raw.lineup ?? NaN, "min"), share, own, yr),
-      ),
-    ),
-    section(
-      "Did the grade match the season?",
-      null,
-      records(
-        record("Best card, missed the playoffs", pair(over.filter((c) => !c.t.playoff)), letterOf, own, yr),
-        record("Worst card, made the playoffs", pair(over.filter((c) => c.t.playoff), "min"), letterOf, own, yr),
-        record("Best card by a champion", pair(crowned), letterOf, own, yr),
-        record("Worst card by a champion", pair(crowned, "min"), letterOf, own, yr),
-        record("Best card, got the Sacko", pair(buried), letterOf, own, yr),
-      ),
-    ),
-    section(
-      "Careers",
-      "Career grades compare managers with at least two graded seasons.",
-      records(
-        record("Best career card", pair(careers), letterOf, own, (c) => plural(c.cards.length, "season")),
-        record("Worst career card", pair(careers, "min"), letterOf, own, (c) => plural(c.cards.length, "season")),
-        record("Most A seasons", some(best(count(0.75), (c) => c.n)), String, own),
-        record("Most D and F seasons", some(best(bad, (c) => c.n)), String, own),
       ),
     ),
   ];
@@ -2799,7 +2612,7 @@ const SECTIONS = [
   ["playoffs", "Playoffs", "M4 5h5v6M4 17h5v-6h6M15 5v12M15 11h5"],
   ["insights", "Insights", "M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7"],
 ];
-const RECORD_TABS = [["career", "Career"], ["season", "Season"], ["cards", "Report cards"], ["game", "Game"], ["players", "Players"], ["trades", "Trades"], ["waivers", "Waivers"]];
+const RECORD_TABS = [["career", "Career"], ["season", "Season"], ["game", "Game"], ["players", "Players"], ["trades", "Trades"], ["waivers", "Waivers"]];
 const recordTabs = (L) => (L.seasons.some((x) => x.auction) ? [...RECORD_TABS, ["auction", "Auction"]] : RECORD_TABS);
 let leagues = [];
 
@@ -2833,7 +2646,7 @@ function render() {
     else {
       const tabs = managerTabs(L);
       const on = tabs.some((t) => t[0] === tab) ? tab : "overview";
-      const view = { overview: managerOverview, card: managerCard, rivals: managerRivals, players: managerPlayers, draft: managerDraft, outlook: managerOutlook, trades: managerTrades, playoffs: managerPlayoffs }[on];
+      const view = { overview: managerOverview, rivals: managerRivals, players: managerPlayers, draft: managerDraft, outlook: managerOutlook, trades: managerTrades, playoffs: managerPlayoffs }[on];
       title = m.name;
       body = [
         h("div", { class: "crumbs" }, h("a", { href: href(L, "managers") }, "All managers"), stepper("Manager", L.managers.map((x) => ({ id: x.slug, text: x.name })), m.slug, (id) => href(L, "managers", id, on))),

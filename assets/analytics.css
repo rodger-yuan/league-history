@@ -1110,30 +1110,6 @@
   }
 }
 
-/* Report cards */
-.grade {
-  display: inline-block;
-  min-width: 30px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--text);
-  font-weight: 700;
-  text-align: center;
-}
-.g-a {
-  background: rgba(111, 227, 161, 0.16);
-  color: var(--good);
-}
-.g-c {
-  color: var(--muted);
-}
-.g-d,
-.g-f {
-  background: rgba(255, 154, 165, 0.15);
-  color: var(--bad);
-}
-
 /* How titles were built */
 .w1 {
   background: #3987e5;
