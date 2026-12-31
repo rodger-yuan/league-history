@@ -204,7 +204,9 @@ let members = [];
 let data = { items: [] };
 let year = null;
 let trip = 0;
-const itemsOf = (y) => data.items.filter((i) => i.year === y);
+// Things taken off the page. They stay in the Google script, just not shown.
+const takenDown = (i) => i.year === 2017 && i.kind === "link" && i.at < 1798748020320 && youtube(i.url);
+const itemsOf = (y) => data.items.filter((i) => i.year === y && !takenDown(i));
 const known = (y) => Boolean(PUNISHMENTS[y] || itemsOf(y).length);
 const called = (y) => (PUNISHMENTS[y]?.name ? `The ${PUNISHMENTS[y].name}` : "");
 
