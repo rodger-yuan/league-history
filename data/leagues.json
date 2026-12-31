@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-31T02:59:00.006Z",
+ "generatedAt": "2026-12-31T03:15:14.533Z",
  "leagues": [
   {
    "key": "dynasty",
@@ -491,7 +491,7 @@
    },
    "notes": "Regular-season games only. Kicker and defense points are removed from point totals, since those roster spots were cut in 2026.",
    "status": "ok",
-   "updatedAt": "2026-12-31T02:58:46.647Z"
+   "updatedAt": "2026-12-31T03:14:56.887Z"
   },
   {
    "key": "beat-boys",
