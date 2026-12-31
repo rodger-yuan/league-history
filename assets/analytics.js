@@ -1873,6 +1873,12 @@ function compareView(L, tab, link) {
     for (const a of o) for (const b of o) if (a !== b) count.set(`${a}|${b}`, (count.get(`${a}|${b}`) || 0) + 1);
   }
   const top = Math.max(1, ...count.values());
+  // What each manager has gained or lost with each partner.
+  const net = new Map();
+  for (const t of judged(allTrades(L))) for (const q of t.sides) for (const o of t.sides) if (o !== q) net.set(`${q.owner}|${o.owner}`, (net.get(`${q.owner}|${o.owner}`) || 0) + lead(t, q));
+  const most = Math.max(1, ...names.flatMap((a) => names.map((b) => Math.abs(net.get(`${a}|${b}`) || 0))));
+  const show = L.dynasty ? signed0 : tradeNum(inCash(L));
+  const open = (a, b) => tradePopup(L, `${a} and ${b}`, allTrades(L).filter((t) => [a, b].every((n) => t.sides.some((q) => q.owner === n))), a);
   return [
     section(
       "Who trades with whom",
@@ -1884,7 +1890,22 @@ function compareView(L, tab, link) {
           return a === b || !n ? null : { heat: n / top, text: String(n), say: `${a} and ${b} have made ${plural(n, "trade")}.` };
         },
         `Trades between each pair, ${since(L)} on. Tap a number to see them. A dot means none.`,
-        (a, b) => tradePopup(L, `${a} and ${b}`, allTrades(L).filter((t) => [a, b].every((n) => t.sides.some((q) => q.owner === n))), a),
+        open,
+      ),
+    ),
+    section(
+      "Who comes out ahead",
+      null,
+      matrix(
+        names,
+        (a, b) => {
+          const n = a === b ? null : net.get(`${a}|${b}`);
+          if (n == null) return null;
+          const even = /^[$]?0(\.0)?$/.test(show(n));
+          return { heat: even ? 0 : n / most, text: L.dynasty && Math.abs(n) >= 1000 ? `${n > 0 ? "+" : "−"}${num(Math.abs(n) / 1000, 1)}k` : L.dynasty || inCash(L) ? show(n) : signed0(n), say: even ? `${a} and ${b} are even.` : `${a} is ${show(n)}${L.dynasty ? " in market value" : inCash(L) ? "" : " points"} against ${b}.` };
+        },
+        `Read across: how far each manager is up or down on every trade with that partner, ${since(L)} on${L.dynasty ? ", in market value today" : inCash(L) ? "" : ", in points"}. Blue is up, red is down. Tap a tile to see the trades. A dot means no trades with a value.`,
+        open,
       ),
     ),
   ];
