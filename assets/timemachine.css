@@ -391,7 +391,10 @@ textarea { resize: vertical; line-height: 1.45; }
 .terms :focus-visible { outline-color: var(--ink); }
 .terms .pop-head h2 { font-size: 1.7rem; }
 .terms-for { padding-bottom: 12px; border-bottom: 1px dashed rgba(44, 33, 17, 0.35); font-weight: 600; color: #6a5328; }
-.terms-text { padding: 14px 0 6px; font-size: 1.05rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.terms-list { margin: 0; padding: 14px 0 4px 1.7em; font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; }
+.terms-list li { padding: 0 0 10px 4px; }
+.terms-list li::marker { font-weight: 800; }
+.terms-note { padding: 12px 0 4px; border-top: 1px dashed rgba(44, 33, 17, 0.35); font-size: 0.92rem; color: #5b4620; }
 .form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
 .go { width: 100%; }
