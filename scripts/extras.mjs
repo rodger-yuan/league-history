@@ -771,16 +771,30 @@ export function deriveExtras(cfg, entries, extras, sleeperPlayers) {
     bySeason.set(year, out);
   });
 
-  // Draft surplus: points above what that position and price usually returned,
-  // measured separately for auction and snake drafts.
-  for (const auction of [true, false]) {
-    const drafts = [...bySeason.values()].filter((o) => Boolean(o.auction) === auction).flatMap((o) => o.draft.filter((p) => p[6] != null && p[8] == null));
-    const price = (p) => (auction ? Math.sqrt(p[5]) : Math.log(p[4]));
-    for (const pos of new Set(drafts.map((p) => p[2]))) {
-      const same = drafts.filter((p) => p[2] === pos);
-      const line = fit(same.map((p) => [price(p), p[6]]));
-      if (line) for (const p of same) p[7] = round2(p[6] - Math.max(0, line(price(p))));
+  // Auction edge: run each auction again knowing how the season went. The same
+  // players at a position are ranked by season points and handed the same price
+  // tags in that order; edge is that hindsight price minus what was paid.
+  for (const o of bySeason.values()) {
+    if (!o.auction) continue;
+    const graded = o.draft.filter((p) => p[6] != null && p[8] == null);
+    for (const pos of new Set(graded.map((p) => p[2]))) {
+      const same = graded.filter((p) => p[2] === pos).sort((a, b) => b[6] - a[6]);
+      const tags = same.map((p) => p[5]).sort((a, b) => b - a);
+      for (let i = 0, j; i < same.length; i = j) {
+        // Level on points: share the tags.
+        for (j = i; j < same.length && same[j][6] === same[i][6]; ) j++;
+        const worth = tags.slice(i, j).reduce((a, b) => a + b, 0) / (j - i);
+        for (const p of same.slice(i, j)) p[7] = round2(worth - p[5]);
+      }
     }
+  }
+
+  // Snake draft edge: points above what that position usually returned at that pick.
+  const snake = [...bySeason.values()].filter((o) => !o.auction).flatMap((o) => o.draft.filter((p) => p[6] != null));
+  for (const pos of new Set(snake.map((p) => p[2]))) {
+    const same = snake.filter((p) => p[2] === pos);
+    const line = fit(same.map((p) => [Math.log(p[4]), p[6]]));
+    if (line) for (const p of same) p[7] = round2(p[6] - Math.max(0, line(Math.log(p[4]))));
   }
 
   const nemesis = {};
