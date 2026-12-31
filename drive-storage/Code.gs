@@ -6,7 +6,7 @@ const PASSWORD = "CHANGE ME"; // the league password; keep the quotes
 const FIRST_YEAR = 2016;
 const FOLDER = "Sacko Time Machine";
 const MB = 1024 * 1024;
-const LIMIT = { photo: 25 * MB, video: 500 * MB };
+const LIMIT = { photo: 25 * MB, video: 10 * MB };
 const PIECE = 256 * 1024; // Drive takes uploads in multiples of this
 const DAY = 864e5;
 
@@ -162,7 +162,7 @@ function start(d) {
   const size = Number(d.size);
   const year = yearOf(d.year);
   if (!(size > 0)) no("That file is empty.");
-  if (size > LIMIT.video) no("Videos can be up to 500 MB.");
+  if (size > LIMIT.video) no("Videos can be up to 10 MB. Put bigger ones on YouTube and add the link.");
   const id = newId();
   CacheService.getScriptCache().put(`u:${id}`, JSON.stringify({ id, year, size, at: 0, caption: text(d.caption, 200), by: text(d.by, 30) }), 21600);
   return { upload: id };

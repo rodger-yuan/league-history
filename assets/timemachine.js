@@ -139,6 +139,7 @@ const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const API = LOCAL ? "http://localhost:4191/" : STORE;
 const LEAGUE = "espn-806354";
 const FIRST = 2016;
+const VIDEO_MB = 10; // longer videos go on YouTube, as a link
 const PIECE = 4 * 1024 * 1024; // Drive wants multiples of 256 KB
 const photoUrl = (id, w) => (LOCAL ? `${API}file/${id}` : `https://drive.google.com/thumbnail?id=${id}&sz=w${w}`);
 
@@ -661,12 +662,21 @@ function addFiles() {
       }),
     );
   };
+  const big = h("div", { class: "big", role: "alert" });
   pick.addEventListener("change", () => {
-    files.push(...pick.files);
+    const over = [...pick.files].filter((f) => f.type.startsWith("video/") && f.size > VIDEO_MB * 1024 * 1024);
+    files.push(...[...pick.files].filter((f) => !over.includes(f)));
     pick.value = "";
     show();
+    big.replaceChildren();
+    if (!over.length) return;
+    const size = Math.ceil(over[0].size / 1024 / 1024);
+    big.append(
+      h("p", {}, `${over.length > 1 ? `${over.length} videos are` : `That video is ${size} MB,`} over the ${VIDEO_MB} MB limit. Upload ${over.length > 1 ? "them" : "it"} to YouTube as Unlisted, then add the link here.`),
+      h("div", { class: "big-row" }, h("a", { class: "key", href: "https://www.youtube.com/upload", target: "_blank", rel: "noopener noreferrer" }, "Open YouTube"), files.length ? null : h("button", { class: "key", type: "button", onclick: () => (box.close(), addLink()) }, "Add the link")),
+    );
   });
-  const box = formPopup(`Add to ${y}`, "Upload", [h("label", { class: "drop", for: "pick" }, icon("photo"), h("b", {}, "Choose photos or videos"), h("small", {}, "Videos up to 500 MB")), pick, list, field("Caption (optional)", cap), name.el], async (signal, say) => {
+  const box = formPopup(`Add to ${y}`, "Upload", [h("label", { class: "drop", for: "pick" }, icon("photo"), h("b", {}, "Choose photos or videos"), h("small", {}, `Videos up to ${VIDEO_MB} MB. Put bigger ones on YouTube.`)), pick, big, list, field("Caption (optional)", cap), name.el], async (signal, say) => {
     if (!files.length) throw new Error("Choose at least one photo or video.");
     box.classList.add("busy");
     const total = files.length;
@@ -675,7 +685,6 @@ function addFiles() {
         const f = files[0];
         const bar = list.querySelector(".bar");
         const at = total > 1 ? ` ${total - files.length + 1} of ${total}` : "";
-        if (f.size > 500 * 1024 * 1024) throw new Error(`${f.name} is over 500 MB. Trim it and try again.`);
         const item = await sendFile(f, { year: y, caption: cap.value, by: name.get() }, signal, (n) => {
           say(`Uploading${at}…${n ? ` ${Math.round(n * 100)}%` : ""}`);
           bar.style.setProperty("--done", n);

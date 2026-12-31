@@ -400,8 +400,12 @@ textarea { resize: vertical; line-height: 1.45; }
 .go { width: 100%; }
 .drop { display: grid; justify-items: center; gap: 2px; padding: 20px; border: 2px dashed #6d8076; border-radius: 14px; cursor: pointer; }
 .drop .ico { width: 30px; height: 30px; color: var(--brass-light); }
-.drop small { color: var(--dim); }
+.drop small { color: var(--dim); text-align: center; text-wrap: balance; }
 .drop:hover, .hidden:focus-visible + .drop { border-color: var(--brass-light); }
+.big:empty { display: none; }
+.big { padding: 14px; border-radius: 12px; background: #33291a; box-shadow: inset 0 0 0 1px var(--brass); }
+.big-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.big-row .key { flex: 1; }
 .picked { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0; list-style: none; }
 .picked:empty { display: none; }
 .picked li { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 9px; background: #0f1613; }
